@@ -8,6 +8,14 @@ unsichtbar die Antwortzeit pro Aufgabe, speichert sie im Browser und übt geziel
 die langsamen Aufgaben, mit eingestreuten gut laufenden. Eine Auswertung zeigt
 Eltern und Kind, wo es hapert und wie viel geübt wurde.
 
+<p>
+  <img src="bilder/start.png" width="19%" alt="Startbildschirm mit Schnabeltier, Auswahl von Modus, Reihen und Anzahl">
+  <img src="bilder/richtig.png" width="19%" alt="Richtige Antwort: Das Schnabeltier freut sich">
+  <img src="bilder/falsch.png" width="19%" alt="Falsche Antwort: Das Schnabeltier zeigt die Lösung in der Sprechblase">
+  <img src="bilder/bild.png" width="19%" alt="Rundenende mit dem Einmaleins-Bild">
+  <img src="bilder/auswertung.png" width="19%" alt="Auswertung mit Übungszeiten">
+</p>
+
 ## Bedienung
 
 - `index.html` im Browser öffnen (lokal oder vom Webserver). Auf dem Handy am
@@ -134,6 +142,7 @@ Oberste Regel: Der Spielstand darf nie kaputtgehen. Alles liegt im
 - `vorschau.png` – Bild der Link-Vorschau (1200×630); die App selbst lädt es nie.
 - `build.mjs` – setzt `index.html` aus `src/` zusammen, mit Selbsttest und
   Probestart (braucht Node und `chromium`, keine Pakete).
+- `bilder/` – Bildschirmfotos für diese README, mit erfundenen Übungsdaten.
 - `src/index.html` – Gerüst: Kopf, Icons, die Bildschirme. Zeilen
   `@include <Datei>` werden durch den Dateiinhalt ersetzt.
 - `src/hilfe.html` – der Bildschirm „Hilfe“.
