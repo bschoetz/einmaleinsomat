@@ -6,8 +6,6 @@ unsichtbar die Antwortzeit pro Aufgabe, speichert sie im Browser und übt geziel
 die langsamen Aufgaben, mit eingestreuten gut laufenden. Eine Auswertung zeigt
 Eltern und Kind, wo es hapert und wie viel geübt wurde.
 
-Live: `https://example.org/` (der Nutzer lädt selbst hoch, siehe „Hochladen“).
-
 ## Bedienung
 
 - `index.html` im Browser öffnen (lokal oder vom Webserver). Auf dem Handy am
@@ -172,8 +170,8 @@ Bei einem Fehler endet er mit Exit-Code 1, `index.html` bleibt unverändert und
   Ordner, erneut nur, wenn sich das Bild geändert hat.
 - Messenger und soziale Medien speichern Vorschauen eine Weile zwischen; nach
   einer Änderung kann dort noch die alte erscheinen.
-- Die Adresse `https://example.org/` steht fest im Kopf von
-  `src/index.html` (`og:url`, `og:image`). Bei einem Umzug dort anpassen.
+- Die Adresse der App steht fest im Kopf von `src/index.html`
+  (`og:url`, `og:image`). Bei einem Umzug dort anpassen.
 
 ## Stolperfallen
 
