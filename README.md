@@ -209,3 +209,7 @@ Bei einem Fehler endet er mit Exit-Code 1, `index.html` bleibt unverändert und
   Import, Zurückholen, Löschen und das Zusammenspiel der Tabs haben keinen Test im Repo.
 - Auf echten Geräten nie getestet, nur headless (Chromium mit Touch-Emulation,
   Desktop-Firefox).
+
+## Lizenz
+
+MIT, siehe [LICENSE](LICENSE).
