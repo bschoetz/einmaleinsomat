@@ -93,8 +93,8 @@ Oberste Regel: Der Spielstand darf nie kaputtgehen. Alles liegt im
 
 - `index.html` – die fertige App in einer Datei, inklusive Icons, Favicon und
   Selbsttest. **Generiert**, nie von Hand ändern; nur diese Datei wird hochgeladen.
-- `build.mjs` – setzt `index.html` aus `src/` zusammen und führt den Selbsttest
-  aus (braucht Node und `chromium`, keine Pakete).
+- `build.mjs` – setzt `index.html` aus `src/` zusammen, mit Selbsttest und
+  Probestart (braucht Node und `chromium`, keine Pakete).
 - `src/index.html` – Gerüst: Kopf, Icons, die vier Bildschirme. Zeilen
   `@include <Datei>` werden durch den Dateiinhalt ersetzt.
 - `src/style.css` – alle Stile.
@@ -112,11 +112,13 @@ Oberste Regel: Der Spielstand darf nie kaputtgehen. Alles liegt im
 ## Bauen
 
 ```sh
-node build.mjs   # erwartet „N Tests ok“
+node build.mjs   # erwartet „N Tests ok, App startet“
 ```
 
-Bei einem Fehler endet der Build mit Exit-Code 1. `index.html` ist dann trotzdem
-schon geschrieben: nicht hochladen, erst beheben und neu bauen.
+Der Build schreibt erst `index.neu.html`, führt darin den Selbsttest aus und
+startet die App einmal normal. Nur wenn beides klappt, ersetzt sie die `index.html`.
+Bei einem Fehler endet er mit Exit-Code 1, `index.html` bleibt unverändert und
+`index.neu.html` zum Nachsehen liegen.
 
 ## Stolperfallen
 

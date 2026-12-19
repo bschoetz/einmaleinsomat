@@ -26,7 +26,7 @@ schaut in die Auswertung. Fachliche Logik, Bedienung und Stolperfallen stehen in
 ## Arbeitsweise
 
 - Sprache: Deutsch, auch UI-Texte (echte Umlaute), Commit-Messages ohne Umlaute.
-- Nach jeder Änderung: `node build.mjs` (baut und testet, → „N Tests ok“), dann
+- Nach jeder Änderung: `node build.mjs` (baut und testet, → „N Tests ok, App startet“), dann
   `src/` und `index.html` zusammen committen (kein Remote, kein Push).
 - Neue Logik als reine Funktion schreiben und im Selbsttest (`runTests()`) abdecken.
 - Sichtbare Änderungen headless rendern und ansehen (360×640), nie ein sichtbares
