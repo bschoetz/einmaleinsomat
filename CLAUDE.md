@@ -93,6 +93,9 @@ Dateiliste in `docs/entwicklung.md`, Abschnitt „Dateien“.
   (Review-Befund; Beides nach 20 Runden 185 statt 148 Felder, Wiederholung nicht höher).
 - Pausengrenze bei neuen Aufgaben 60 s statt 20 s, und nur die erste lange Zeit wird verworfen (19.12.2026, Vorgabe
   des Nutzers): Bei einem langsam rechnenden Kind zählte sonst nie etwas.
+- Die Wiederholung nach einer verworfenen Zeit zählt in derselben Runde immer, außer die App war im Hintergrund
+  (19.12.2026, vom Nutzer bestätigt): sonst blieben verlernte Aufgaben für immer flott.
+- `.vorher` behält den größten Stand, nicht den letzten (19.12.2026, vom Nutzer bestätigt, siehe `docs/spielstand.md`).
 - Über 66 % flotte Felder einer Rechenart: `pick()` nimmt dort `level` statt `tempo` (19.12.2026, Vorgabe
   des Nutzers: die letzten gelben Felder kamen kaum noch dran).
 - Zurück-Geste (19.12.2026, vom Nutzer gewählt): beendet die Runde wie ✕, ohne Rückfrage. `show()` hält
@@ -154,6 +157,8 @@ Dateiliste in `docs/entwicklung.md`, Abschnitt „Dateien“.
   Export im gesperrten Zustand.
 - 19.12.2026, Opus-Audit des ganzen Repos: neun Befunde, alle behoben, u. a. keine Sicherung nach „Alles löschen“,
   leerer Start bei unlesbarem Stand trotz Sicherung, voriger Stand nicht erreichbar.
+- 19.12.2026, Fable-Audit danach: sechs Befunde, alle behoben. Der schwerste kam aus dem Audit-Commit `b4dad17`:
+  „Sicherung zurückholen“ konnte einige Tage nach dem Löschen den alten Stand endgültig überschreiben.
 
 ## Offen / nie geprüft
 

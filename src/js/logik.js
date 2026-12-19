@@ -75,10 +75,11 @@ function byOrder(x, y) {
   return rank(x) - rank(y) || (a.kind === 't' ? a.n - b.n : a.kind === 'm' ? a.answer - b.answer || a.b - b.b : a.p - b.p || a.t - b.t);
 }
 
+// wiederholt: Wiedervorlage nach einer Pause. Ist es wieder so langsam, war es keine Pause, sondern die Aufgabe ist verlernt.
 // Bei neuen Aufgaben wird nur die erste lange Zeit verworfen: Wer immer so lange rechnet, käme sonst nie voran.
-function isPause(ms, wasHidden, rec, extra = 0) {
+function isPause(ms, wasHidden, rec, extra = 0, wiederholt = false) {
   const v = value(rec);
-  return wasHidden || (v != null ? ms > 10000 && ms > 3 * v : !rec?.paused && ms > 60000 + extra);
+  return wasHidden || !wiederholt && (v != null ? ms > 10000 && ms > 3 * v : !rec?.paused && ms > 60000 + extra);
 }
 
 // ~50 % Fokus, ~30 % übrige langsam/mittel, ~20 % schnell; leere Töpfe: Fokus → mittel → schnell → neu.
@@ -130,10 +131,11 @@ function nextTask(q, units, pool, rnd, now) {
   return { key: pick(units, pool, q.recent, rnd, now), scored: true };
 }
 function schedule(q, key, why) {
+  const nachPause = why === 'pause';
   q.queue = q.queue.filter(e => e.key !== key);
-  if (isPrim(key)) q.queue.push({ key, at: q.i + PRIM_PAUSE, scored: true });
+  if (isPrim(key)) q.queue.push({ key, at: q.i + PRIM_PAUSE, scored: true, nachPause });
   else if (why === 'wrong') q.queue.push({ key, at: q.i + 3, scored: false }, { key, at: q.i + 7, scored: true });
-  else q.queue.push({ key, at: q.i + 4, scored: true });
+  else q.queue.push({ key, at: q.i + 4, scored: true, nachPause });
 }
 
 function dayKey(ms) {

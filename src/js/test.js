@@ -44,6 +44,7 @@ function runTests() {
   ok(!isPause(11000, false, rec([4000])), 'keine Pause (b) unter 3x');
   ok(!isPause(9000, false, rec([2000])), 'keine Pause (b) unter 10 s');
   ok(isPause(61000, false, undefined) && !isPause(59000, false, undefined), 'Pause (c) neue Einheit > 60 s');
+  ok(!isPause(12000, false, rec([2000]), 0, true) && isPause(1000, true, rec([2000]), 0, true), 'Pause: Wiederholung zählt, außer verborgen');
   ok(!isPause(61000, false, { times: [], paused: 1 }) && isPause(1000, true, { times: [], paused: 1 }), 'Pause (c) nur beim ersten Mal, verborgen immer');
 
   const units = {}, pool = buildPool({}, { mode: 'mal', rows: all });
@@ -102,7 +103,7 @@ function runTests() {
   ok(!seen.some(([i]) => i < 3), 'keine Wiedervorlage vor Ablauf');
   const q2 = { i: 5, queue: [] };
   schedule(q2, 'm:3:4', 'pause');
-  ok(q2.queue.length === 1 && q2.queue[0].at === 9 && q2.queue[0].scored, 'Pause: einmal nach 3, gewertet');
+  ok(q2.queue.length === 1 && q2.queue[0].at === 9 && q2.queue[0].scored && q2.queue[0].nachPause, 'Pause: einmal nach 3, gewertet, als Wiederholung vermerkt');
 
   ok(level('t:97', rec([7900])) === 'schnell' && level('t:97', rec([10100])) === 'langsam' && tol('t:7') === 1000
     && !isPause(64000, false, undefined, tol('t:97')), 'Primzahlen: Zuschlag fürs Durchprüfen');

@@ -9,14 +9,14 @@ export function testSpeicher(code) {
   const gleich = (ist, soll, msg) => { n++; assert.deepEqual(ist, soll, msg); };
   // App mit eigenem Speicher laden; lesbar/schreibbar = false: getItem bzw. setItem werfen.
   const starte = (inhalt, { lesbar = true, schreibbar = true } = {}) => {
-    const app = { inhalt: { ...inhalt } };
+    const app = { inhalt: { ...inhalt }, lesbar, schreibbar };
     const localStorage = {
-      getItem(k) { if (!lesbar) throw Error('Lesefehler'); return app.inhalt[k] ?? null; },
+      getItem(k) { if (!app.lesbar) throw Error('Lesefehler'); return app.inhalt[k] ?? null; },
       removeItem(k) { delete app.inhalt[k]; },
-      setItem(k, v) { if (!schreibbar) throw Error('voll'); app.inhalt[k] = String(v); },
+      setItem(k, v) { if (!app.schreibbar) throw Error('voll'); app.inhalt[k] = String(v); },
     };
     const teile = new Function('localStorage', 'toast', `'use strict';${code}
-      data = load(); return { data, save, ersetze, empty, dayKey, gesperrt: () => readFailed };`)(localStorage, () => {});
+      data = load(); return { data, save, ersetze, empty, dayKey, gesperrt: () => readFailed, umfang: () => stateSize(data) };`)(localStorage, () => {});
     return Object.assign(app, teile);
   };
   const stand = (anzahl, rest) => JSON.stringify({ v: 1, settings: { mode: 'beides', rows: [2, 5], len: 20 },
@@ -71,5 +71,18 @@ export function testSpeicher(code) {
   const spaeter = starte({ ...weggeworfen.inhalt, [STORE]: stand(1), [TAG]: '2026-01-01', [ERSETZT]: '2026-01-01' }).inhalt;
   gleich([spaeter[BACKUP], spaeter[ALT], ERSETZT in spaeter], [stand(1), raw, false], 'ab dem Tag danach wird auch der kleinere Stand gesichert');
   gleich(starte({ ...spaeter, [STORE]: leerRaw, [TAG]: '2026-01-01' }).inhalt[BACKUP], stand(1), 'danach gilt der Größenschutz wieder');
+  // Der Stand von vor dem Löschen übersteht Tage mit kleinem Stand und den falschen Knopf.
+  const falsch = starte({ [STORE]: stand(3), [BACKUP]: stand(2), [TAG]: heute, [VORHER]: raw });
+  falsch.ersetze(JSON.parse(stand(2)));
+  gleich([falsch.inhalt[STORE], falsch.inhalt[VORHER]], [stand(2), raw], 'kleinerer Stand verdrängt den aufgehobenen nicht');
+  falsch.ersetze(JSON.parse(stand(9))); falsch.ersetze(falsch.empty());
+  gleich(falsch.inhalt[VORHER], stand(9), 'größerer Stand wird aufgehoben');
+  const kurz = starte({ [STORE]: raw, [BACKUP]: stand(2), [TAG]: heute }, { lesbar: false });
+  gleich([kurz.ersetze(JSON.parse(stand(2))), kurz.inhalt[STORE], kurz.gesperrt()], [false, raw, true], 'solange Lesen scheitert, wird nichts ersetzt');
+  kurz.lesbar = true;
+  gleich([kurz.ersetze(JSON.parse(stand(2))), kurz.inhalt[STORE], kurz.inhalt[VORHER]], [true, stand(2), raw], 'nach kurzem Lesefehler wird der echte Stand aufgehoben');
+  const voll = starte({ [STORE]: raw, [BACKUP]: raw, [TAG]: heute });
+  voll.schreibbar = false;
+  gleich([voll.ersetze(voll.empty()), voll.umfang(), voll.inhalt[STORE]], [false, 6, raw], 'gelingt das Aufheben nicht, bleibt der Stand');
   return n;
 }

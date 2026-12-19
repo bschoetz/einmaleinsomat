@@ -1,5 +1,5 @@
 // Rundenzustand
-let Q = null, quitTs = -Infinity;
+let Q = null;
 const PRELL_MS = 300; // der zweite Tipp eines Doppeltipps auf "Los!" trifft sonst eine Taste und zählt als Antwort
 const prellt = (c, ts) => Q.i === 0 && c.phase === 'ask' && ts - c.start < PRELL_MS;
 function startRound() {
@@ -88,7 +88,7 @@ function judge(c, ok, ts) {
     const ms = (ts >= c.start ? ts : performance.now()) - c.start;
     c.firstTry = ok;
     if (c.scored) {
-      const pause = ok && isPause(ms, c.hidden, data.units[c.key], tol(c.key));
+      const pause = ok && isPause(ms, c.hidden, data.units[c.key], tol(c.key), c.nachPause);
       record(data, c.key, { ms, correct: ok, pause }, Date.now());
       if (pause) schedule(Q, c.key, 'pause');
     }
@@ -135,8 +135,7 @@ function finish() {
   Q = null;
   showBild(runde);
 }
-function quit(e) {
-  quitTs = e.timeStamp;
+function quit() {
   Q = null;
   zeigeTier('ruhe');
   renderStart();

@@ -23,8 +23,8 @@
   werden ignoriert, damit nichts in die nächste Aufgabe rutscht.
 - Punkte oben: auf Anhieb richtige werden grün und höher, andere bleiben kleine gelbe Punkte.
   Ab 30 Aufgaben in zwei Zeilen.
-- Doppeltipps: In den ersten 0,3 s einer Runde zählt keine Eingabe, und 0,4 s nach ✕
-  öffnet der Kopf des Starts das Bild nicht.
+- Doppeltipps: In den ersten 0,3 s einer Runde zählt keine Eingabe, und der Start nimmt in den
+  ersten 0,4 s nach der Rückkehr keinen Tipp an.
 - Zurück-Geste oder -Taste des Handys: führt von jedem Bildschirm zum Start, mitten in der
   Runde wie ✕ (Gelöstes ist gespeichert). Erst vom Start aus verlässt sie die App.
 - Rote Warnung am Start: Der Spielstand ist gerade nicht lesbar. „Los!“, „Exportieren“ und „Alles löschen“ sind dann
@@ -49,8 +49,8 @@
   - Übungszeiten: die letzten 5 Sitzungen mit Start, Ende, Dauer, Aufgaben, richtig.
   - Tagesverlauf: die letzten 7 Tage mit Aufgaben, Anteil richtig, mittlerer Zeit, Übungsdauer.
     Beide Listen wachsen mit „Mehr anzeigen“.
-  - Daten: Exportieren, Importieren, Sicherung zurückholen, Vorigen Stand zurückholen (macht den letzten
-    Import, das letzte Zurückholen oder Löschen rückgängig; erst dann sichtbar), Alles löschen.
+  - Daten: Exportieren, Importieren, Sicherung zurückholen, Vorigen Stand zurückholen (der Stand von vor
+    Import, Zurückholen oder Löschen; erst dann sichtbar), Alles löschen.
 - „Hilfe“ (am Start neben „Auswertung“): oben fürs Kind, ohne Sekunden; darunter
   aufklappbar für Eltern mit den Regeln der Wertung. Wer Grenzen oder Regeln in
   `logik.js` ändert, muss die Texte in `src/hilfe.html` mitziehen.

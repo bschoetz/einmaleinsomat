@@ -758,7 +758,7 @@ td small { color: var(--soft); }
   <header>
     <button id="helpBack" class="plain" aria-label="Zurück">←</button>
     <h2>Hilfe</h2>
-    <p id="build" class="muted">Build 31<br>19.12.2026, 22:49</p>
+    <p id="build" class="muted">Build 32<br>19.12.2026, 23:13</p>
   </header>
   <!-- Ufer und Schnabeltier kopiert init() hierher, wie auf dem Start. -->
   <div class="ufer"><p class="blase">Hallo! So übst du hier das Einmaleins.</p></div>
@@ -804,7 +804,7 @@ td small { color: var(--soft); }
     <p>Bei Teilern gibt es 1 s mehr für jede Zahl, die außer der 1 anzutippen ist. Die Grenzen sind Faustregeln.</p>
     <p><b>Es zählt der mittlere Wert der letzten 5 Zeiten, ein Fehler gilt als 15 s.</b> Beispiel 7 · 8: Aus 3,1 · Fehler · 2,9 · 3,3 · 3,0 s wird 3,1 s, also flott. Ein einzelner Fehler schadet hier nicht. Bei neuen Aufgaben mit wenigen Zeiten wiegt er schwerer.</p>
     <p><b>Flott wird eine Aufgabe frühestens mit der zweiten gewerteten Zeit.</b> Eine einzelne schnelle Antwort kann Glück sein und zählt erst als fast flott, auch wenn der Wert schon gut ist.</p>
-    <p><b>Pausen:</b> Bei einer richtigen Antwort wird die Zeit verworfen, wenn die App im Hintergrund war oder es auffällig lange gedauert hat. Die Aufgabe kommt dann später noch mal. Auffällig heißt: über 10 s und mehr als dreimal so lang wie üblich, bei neuen Aufgaben über 60 s plus Zuschlag wie in der Tabelle, und das nur beim ersten Mal. Danach zählt auch eine so lange Zeit.</p>
+    <p><b>Pausen:</b> Bei einer richtigen Antwort wird die Zeit verworfen, wenn die App im Hintergrund war oder es auffällig lange gedauert hat. Die Aufgabe kommt dann später noch mal. Auffällig heißt: über 10 s und mehr als dreimal so lang wie üblich, bei neuen Aufgaben über 60 s plus Zuschlag wie in der Tabelle, und das nur beim ersten Mal. Danach zählt auch eine so lange Zeit. Ist die Wiederholung in derselben Runde wieder so langsam, zählt sie ebenfalls.</p>
   </details>
   <details>
     <summary>Was drankommt</summary>
@@ -822,7 +822,7 @@ td small { color: var(--soft); }
     <summary>Spielstand sichern</summary>
     <p>Der Spielstand liegt nur in diesem Browser und gehört zu dieser Web-Adresse. Ein anderer Browser, ein anderes Gerät oder eine andere Adresse fängt leer an. Werden die Website-Daten gelöscht, ist er weg, samt der täglichen automatischen Sicherung.</p>
     <p>Darum ab und zu unter „Auswertung“ ganz unten <b>Exportieren</b> und die Datei woanders aufheben. <b>Importieren</b> holt sie zurück, auch auf einem neuen Gerät, und ersetzt dort den ganzen Stand.</p>
-    <p>Aus Versehen importiert, zurückgeholt oder gelöscht? <b>Vorigen Stand zurückholen</b> macht den letzten dieser Schritte rückgängig.</p>
+    <p>Aus Versehen importiert, zurückgeholt oder gelöscht? <b>Vorigen Stand zurückholen</b> holt den Stand von davor zurück. Aufgehoben wird immer nur der mit den meisten Übungen.</p>
   </details>
   <details>
     <summary>Rote Warnung am Start</summary>
@@ -916,10 +916,11 @@ function byOrder(x, y) {
   return rank(x) - rank(y) || (a.kind === 't' ? a.n - b.n : a.kind === 'm' ? a.answer - b.answer || a.b - b.b : a.p - b.p || a.t - b.t);
 }
 
+// wiederholt: Wiedervorlage nach einer Pause. Ist es wieder so langsam, war es keine Pause, sondern die Aufgabe ist verlernt.
 // Bei neuen Aufgaben wird nur die erste lange Zeit verworfen: Wer immer so lange rechnet, käme sonst nie voran.
-function isPause(ms, wasHidden, rec, extra = 0) {
+function isPause(ms, wasHidden, rec, extra = 0, wiederholt = false) {
   const v = value(rec);
-  return wasHidden || (v != null ? ms > 10000 && ms > 3 * v : !rec?.paused && ms > 60000 + extra);
+  return wasHidden || !wiederholt && (v != null ? ms > 10000 && ms > 3 * v : !rec?.paused && ms > 60000 + extra);
 }
 
 // ~50 % Fokus, ~30 % übrige langsam/mittel, ~20 % schnell; leere Töpfe: Fokus → mittel → schnell → neu.
@@ -971,10 +972,11 @@ function nextTask(q, units, pool, rnd, now) {
   return { key: pick(units, pool, q.recent, rnd, now), scored: true };
 }
 function schedule(q, key, why) {
+  const nachPause = why === 'pause';
   q.queue = q.queue.filter(e => e.key !== key);
-  if (isPrim(key)) q.queue.push({ key, at: q.i + PRIM_PAUSE, scored: true });
+  if (isPrim(key)) q.queue.push({ key, at: q.i + PRIM_PAUSE, scored: true, nachPause });
   else if (why === 'wrong') q.queue.push({ key, at: q.i + 3, scored: false }, { key, at: q.i + 7, scored: true });
-  else q.queue.push({ key, at: q.i + 4, scored: true });
+  else q.queue.push({ key, at: q.i + 4, scored: true, nachPause });
 }
 
 function dayKey(ms) {
@@ -1146,16 +1148,22 @@ function backupDaily() {
     localStorage.removeItem(BACKUP + '.ersetzt');
   } catch {} // scheitert die Sicherung (Speicher voll), bleibt der Stand selbst unberührt
 }
-// Import, Zurückholen und Löschen: ersetzt den Stand bewusst und hebt den bisherigen eine Stufe lang auf.
-// Ein leerer Stand verdrängt den aufgehobenen nicht, sonst wäre er nach zweimal Löschen weg.
+const unlesbarAufheben = raw => localStorage.setItem(`${STORE}.unlesbar.${raw.length}`, raw); // Länge statt Zeit: wiederholtes Laden stapelt keine Kopien
+// Import, Zurückholen und Löschen: hebt den bisherigen Stand auf und ersetzt ihn. Gelingt das Aufheben nicht, bleibt alles, wie es war (false).
 function ersetze(neu) {
   try {
-    if (!readFailed && stateSize(data)) localStorage.setItem(STORE + '.vorher', JSON.stringify(data));
+    // Aus dem Speicher statt aus data: Nach einem Lesefehler ist data leer, der echte Stand aber vielleicht wieder lesbar.
+    const raw = localStorage.getItem(STORE), alt = raw && parseStored(raw);
+    const vorher = parseStored(localStorage.getItem(STORE + '.vorher'));
+    if (raw && !alt) unlesbarAufheben(raw);
+    // Ein kleinerer Stand verdrängt nie einen größeren, sonst wäre der nach zwei falschen Tipps weg.
+    if (alt && stateSize(alt) >= (vorher ? stateSize(vorher) : 1)) localStorage.setItem(STORE + '.vorher', raw);
     localStorage.setItem(BACKUP + '.ersetzt', dayKey(Date.now()));
-  } catch {}
+  } catch { return false; }
   readFailed = false;
   data = neu;
   save();
+  return true;
 }
 function load() {
   let raw = null, ok = null;
@@ -1167,8 +1175,7 @@ function load() {
     if (!ok && localStorage.getItem(BACKUP) != null) readFailed = true;
   } catch { readFailed = true; }
   // Unlesbaren Stand aufheben, statt ihn zu überschreiben; gelingt das nicht, wird nicht gespeichert.
-  // Länge im Namen statt Zeit: wiederholtes Laden stapelt keine Kopien.
-  if (raw && !ok) try { localStorage.setItem(`${STORE}.unlesbar.${raw.length}`, raw); } catch { readFailed = true; }
+  if (raw && !ok) try { unlesbarAufheben(raw); } catch { readFailed = true; }
   backupDaily();
   return ok || empty();
 }
@@ -1190,6 +1197,10 @@ const hhmm = ms => new Date(ms).toLocaleTimeString('de-DE', { hour: '2-digit', m
 const ddmm = ms => new Date(ms).toLocaleDateString('de-DE', { day: '2-digit', month: '2-digit' });
 function show(id) {
   for (const s of document.querySelectorAll('.screen')) s.hidden = s.id !== id;
+  if (id === 'start') { // der zweite Tipp eines Doppeltipps auf ✕, ← oder Fertig träfe sonst hier einen Knopf
+    $(id).style.pointerEvents = 'none';
+    setTimeout(() => { $(id).style.pointerEvents = ''; }, 400);
+  }
   // Genau ein Verlaufseintrag, solange nicht der Start zu sehen ist: Die Zurück-Geste führt dann dorthin statt aus der App.
   if (id !== 'start' && history.state !== 'offen') history.pushState('offen', '');
   else if (id === 'start' && history.state === 'offen') history.back();
@@ -1234,7 +1245,7 @@ function setzeTier(name) { // '' = Ruhe
 }
 
 // Rundenzustand
-let Q = null, quitTs = -Infinity;
+let Q = null;
 const PRELL_MS = 300; // der zweite Tipp eines Doppeltipps auf "Los!" trifft sonst eine Taste und zählt als Antwort
 const prellt = (c, ts) => Q.i === 0 && c.phase === 'ask' && ts - c.start < PRELL_MS;
 function startRound() {
@@ -1323,7 +1334,7 @@ function judge(c, ok, ts) {
     const ms = (ts >= c.start ? ts : performance.now()) - c.start;
     c.firstTry = ok;
     if (c.scored) {
-      const pause = ok && isPause(ms, c.hidden, data.units[c.key], tol(c.key));
+      const pause = ok && isPause(ms, c.hidden, data.units[c.key], tol(c.key), c.nachPause);
       record(data, c.key, { ms, correct: ok, pause }, Date.now());
       if (pause) schedule(Q, c.key, 'pause');
     }
@@ -1370,8 +1381,7 @@ function finish() {
   Q = null;
   showBild(runde);
 }
-function quit(e) {
-  quitTs = e.timeStamp;
+function quit() {
   Q = null;
   zeigeTier('ruhe');
   renderStart();
@@ -1532,8 +1542,8 @@ function init() {
   $('again').addEventListener('click', startRound);
   $('done').addEventListener('click', () => { renderStart(); show('start'); });
   $('quit').addEventListener('click', quit);
-  // Ganzer Kopf als Tippfläche, Tastatur über #toBild. Der zweite Tipp eines Doppeltipps auf ✕ landet auch hier.
-  $('brand').addEventListener('click', e => { if (e.timeStamp - quitTs > 400) showBild(null); });
+  // Ganzer Kopf als Tippfläche, Tastatur über #toBild.
+  $('brand').addEventListener('click', () => showBild(null));
   $('bildArt').addEventListener('click', e => {
     const b = e.target.closest('button'); if (!b) return;
     bildKind = b.dataset.art; renderBild();
@@ -1565,13 +1575,15 @@ function init() {
     pad.addEventListener('contextmenu', e => e.preventDefault());
   }
   // Zurück-Geste oder -Taste: zum Start, mitten in der Runde wie ✕.
-  addEventListener('popstate', e => {
+  addEventListener('popstate', () => {
     if (history.state === 'offen') history.back(); // Vorwärts vom Start: Den Bildschirm gibt es nicht mehr.
-    else if ($('start').hidden) quit(e);
+    else if ($('start').hidden) quit();
   });
   if (history.state === 'offen') history.back(); // neu geladen, der Eintrag von vorher ist noch da
   // Anderer Tab hat gespeichert: neu laden, sonst überschreibt dieser Tab dessen Stand mit seinem alten.
   addEventListener('storage', e => { if (e.key === STORE) location.reload(); });
+  // Per Zurück aus dem Zwischenspeicher des Browsers geholt: Das storage-Ereignis kam dort nicht an.
+  addEventListener('pageshow', e => { if (e.persisted) location.reload(); });
   addEventListener('keydown', e => {
     if (!Q || $('quiz').hidden || e.ctrlKey || e.metaKey || e.altKey) return;
     // Gehaltenes Enter würde einen Knopf mit Fokus sonst immer wieder auslösen.
@@ -1606,7 +1618,10 @@ function init() {
     selKey = b.dataset.key; renderStats();
     $('detail').scrollIntoView({ block: 'nearest' });
   });
-  const ersetzeStand = v => { ersetze(v); selKey = null; renderStart(); renderStats(); };
+  const ersetzeStand = v => {
+    if (!ersetze(v)) return alert('Nichts geändert: Der bisherige Stand ließ sich nicht aufheben. Bitte den Browser ganz schließen und neu öffnen.');
+    selKey = null; renderStart(); renderStats();
+  };
   $('export').addEventListener('click', () => {
     const a = document.createElement('a');
     a.href = URL.createObjectURL(new Blob([JSON.stringify(data)], { type: 'application/json' }));
@@ -1627,14 +1642,14 @@ function init() {
     let v = null, tag = '';
     try { v = parseStored(localStorage.getItem(BACKUP)); tag = localStorage.getItem(BACKUP + '.tag') || ''; } catch {}
     if (!v) return alert('Die Sicherung ist nicht lesbar.');
-    if (!confirm(`Stand vom Beginn des ${tag.split('-').reverse().join('.')} zurückholen? Alles danach Geübte geht verloren.`)) return;
+    if (!confirm(`Stand vom Beginn des ${tag.split('-').reverse().join('.')} zurückholen? Er ersetzt den aktuellen, alles danach Geübte fehlt dann.`)) return;
     ersetzeStand(v);
   });
   $('undo').addEventListener('click', () => {
     let v = null;
     try { v = parseStored(localStorage.getItem(STORE + '.vorher')); } catch {}
     if (!v) return alert('Der vorige Stand ist nicht lesbar.');
-    if (confirm('Den Stand von vor dem letzten Importieren, Zurückholen oder Löschen wieder einsetzen? Er ersetzt den aktuellen.')) ersetzeStand(v);
+    if (confirm('Den aufgehobenen Stand von vor dem Importieren, Zurückholen oder Löschen wieder einsetzen? Er ersetzt den aktuellen.')) ersetzeStand(v);
   });
   $('wipe').addEventListener('click', () => {
     if (confirm('Wirklich alle Übungsdaten löschen?')) ersetzeStand(empty());
@@ -1687,6 +1702,7 @@ function runTests() {
   ok(!isPause(11000, false, rec([4000])), 'keine Pause (b) unter 3x');
   ok(!isPause(9000, false, rec([2000])), 'keine Pause (b) unter 10 s');
   ok(isPause(61000, false, undefined) && !isPause(59000, false, undefined), 'Pause (c) neue Einheit > 60 s');
+  ok(!isPause(12000, false, rec([2000]), 0, true) && isPause(1000, true, rec([2000]), 0, true), 'Pause: Wiederholung zählt, außer verborgen');
   ok(!isPause(61000, false, { times: [], paused: 1 }) && isPause(1000, true, { times: [], paused: 1 }), 'Pause (c) nur beim ersten Mal, verborgen immer');
 
   const units = {}, pool = buildPool({}, { mode: 'mal', rows: all });
@@ -1745,7 +1761,7 @@ function runTests() {
   ok(!seen.some(([i]) => i < 3), 'keine Wiedervorlage vor Ablauf');
   const q2 = { i: 5, queue: [] };
   schedule(q2, 'm:3:4', 'pause');
-  ok(q2.queue.length === 1 && q2.queue[0].at === 9 && q2.queue[0].scored, 'Pause: einmal nach 3, gewertet');
+  ok(q2.queue.length === 1 && q2.queue[0].at === 9 && q2.queue[0].scored && q2.queue[0].nachPause, 'Pause: einmal nach 3, gewertet, als Wiederholung vermerkt');
 
   ok(level('t:97', rec([7900])) === 'schnell' && level('t:97', rec([10100])) === 'langsam' && tol('t:7') === 1000
     && !isPause(64000, false, undefined, tol('t:97')), 'Primzahlen: Zuschlag fürs Durchprüfen');

@@ -17,16 +17,22 @@ function backupDaily() {
     localStorage.removeItem(BACKUP + '.ersetzt');
   } catch {} // scheitert die Sicherung (Speicher voll), bleibt der Stand selbst unberührt
 }
-// Import, Zurückholen und Löschen: ersetzt den Stand bewusst und hebt den bisherigen eine Stufe lang auf.
-// Ein leerer Stand verdrängt den aufgehobenen nicht, sonst wäre er nach zweimal Löschen weg.
+const unlesbarAufheben = raw => localStorage.setItem(`${STORE}.unlesbar.${raw.length}`, raw); // Länge statt Zeit: wiederholtes Laden stapelt keine Kopien
+// Import, Zurückholen und Löschen: hebt den bisherigen Stand auf und ersetzt ihn. Gelingt das Aufheben nicht, bleibt alles, wie es war (false).
 function ersetze(neu) {
   try {
-    if (!readFailed && stateSize(data)) localStorage.setItem(STORE + '.vorher', JSON.stringify(data));
+    // Aus dem Speicher statt aus data: Nach einem Lesefehler ist data leer, der echte Stand aber vielleicht wieder lesbar.
+    const raw = localStorage.getItem(STORE), alt = raw && parseStored(raw);
+    const vorher = parseStored(localStorage.getItem(STORE + '.vorher'));
+    if (raw && !alt) unlesbarAufheben(raw);
+    // Ein kleinerer Stand verdrängt nie einen größeren, sonst wäre der nach zwei falschen Tipps weg.
+    if (alt && stateSize(alt) >= (vorher ? stateSize(vorher) : 1)) localStorage.setItem(STORE + '.vorher', raw);
     localStorage.setItem(BACKUP + '.ersetzt', dayKey(Date.now()));
-  } catch {}
+  } catch { return false; }
   readFailed = false;
   data = neu;
   save();
+  return true;
 }
 function load() {
   let raw = null, ok = null;
@@ -38,8 +44,7 @@ function load() {
     if (!ok && localStorage.getItem(BACKUP) != null) readFailed = true;
   } catch { readFailed = true; }
   // Unlesbaren Stand aufheben, statt ihn zu überschreiben; gelingt das nicht, wird nicht gespeichert.
-  // Länge im Namen statt Zeit: wiederholtes Laden stapelt keine Kopien.
-  if (raw && !ok) try { localStorage.setItem(`${STORE}.unlesbar.${raw.length}`, raw); } catch { readFailed = true; }
+  if (raw && !ok) try { unlesbarAufheben(raw); } catch { readFailed = true; }
   backupDaily();
   return ok || empty();
 }

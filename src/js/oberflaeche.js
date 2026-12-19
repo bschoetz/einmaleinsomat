@@ -8,6 +8,10 @@ const hhmm = ms => new Date(ms).toLocaleTimeString('de-DE', { hour: '2-digit', m
 const ddmm = ms => new Date(ms).toLocaleDateString('de-DE', { day: '2-digit', month: '2-digit' });
 function show(id) {
   for (const s of document.querySelectorAll('.screen')) s.hidden = s.id !== id;
+  if (id === 'start') { // der zweite Tipp eines Doppeltipps auf ✕, ← oder Fertig träfe sonst hier einen Knopf
+    $(id).style.pointerEvents = 'none';
+    setTimeout(() => { $(id).style.pointerEvents = ''; }, 400);
+  }
   // Genau ein Verlaufseintrag, solange nicht der Start zu sehen ist: Die Zurück-Geste führt dann dorthin statt aus der App.
   if (id !== 'start' && history.state !== 'offen') history.pushState('offen', '');
   else if (id === 'start' && history.state === 'offen') history.back();

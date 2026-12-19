@@ -43,7 +43,8 @@
 - Ausreißer/Pausen, nur bei richtigen Antworten: App im Hintergrund, oder Zeit > 10 s und > 3× üblicher Wert,
   oder > 60 s plus Zuschlag (wie bei den Stufen) bei neuer Aufgabe, dort aber nur, solange bei ihr noch keine
   Zeit verworfen wurde (auch nicht wegen Hintergrund): Wer immer so lange rechnet, käme sonst nie voran. Die Zeit wird
-  verworfen, die Aufgabe kommt nach 3 Zwischenaufgaben wieder (Primzahlen siehe oben).
+  verworfen, die Aufgabe kommt nach 3 Zwischenaufgaben wieder (Primzahlen siehe oben). Diese Wiederholung
+  zählt immer, außer die App war im Hintergrund: Sonst bliebe eine verlernte Aufgabe für immer flott.
 - „Beides“ = Mal und Geteilt; eine Geteilt-Aufgabe kommt erst, wenn die
   zugehörige Mal-Aufgabe mittel oder schnell ist. Teiler ist ein eigener Modus.
 - Einmaleins-Bild: abgeleitet aus den Stufen. `days[tag].f` merkt sich je Übungstag

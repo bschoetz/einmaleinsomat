@@ -19,8 +19,10 @@ Oberste Regel: Der Spielstand darf nie kaputtgehen. Alles liegt im
   Löschen ist er gewollt und wird ab dem nächsten Tag einmal trotzdem gesichert, sonst hätte ein
   Neuanfang lange keine Sicherung. Die größere liegt dann in `.sicherung.alt`.
 - Import, Zurückholen und Löschen laufen alle über `ersetze()`: bisherigen Stand nach `.vorher`, dann
-  ersetzen. „Vorigen Stand zurückholen“ tauscht beide, lässt sich also selbst rückgängig machen. Ein
-  leerer Stand verdrängt `.vorher` nicht.
+  ersetzen. Gelesen wird er dafür aus dem Speicher, denn nach einem kurzen Lesefehler ist er oft wieder da.
+  Gelingt das Lesen oder Aufheben nicht, wird nichts ersetzt und es kommt eine Meldung.
+- In `.vorher` verdrängt ein kleinerer Stand nie einen größeren. „Vorigen Stand zurückholen“ holt also den
+  größten aufgehobenen Stand, nicht immer den letzten; ein kleinerer aktueller Stand wird dabei nicht aufgehoben.
 - `.sicherung.alt` und `.unlesbar.<Länge>` sind in der App nicht erreichbar, nur über die Entwicklerwerkzeuge.
 - Lesefehler-Sperre: Wirft der Browser beim Lesen einen Fehler, fehlt der Stand
   oder ist er unlesbar, obwohl eine Sicherung da ist, oder lässt sich ein unlesbarer Stand nicht
@@ -32,7 +34,8 @@ Oberste Regel: Der Spielstand darf nie kaputtgehen. Alles liegt im
   greift nicht, und die nächste Aufgabe überschreibt den Stand, falls er nur kurz weg war. Gemessen
   nur in Chromium bei lokal geöffneter Datei (siehe [Stolperfallen](entwicklung.md#stolperfallen)).
 - Zweiter Tab: Speichert ein anderer Tab, lädt dieser neu, statt dessen Stand
-  mit seinem älteren zu überschreiben.
+  mit seinem älteren zu überschreiben. Dasselbe gilt, wenn der Browser die Seite per „Zurück“ aus seinem
+  Zwischenspeicher (bfcache) holt: Dort kommen keine `storage`-Ereignisse an.
 - Einheiten mit unbekanntem Schlüssel bleiben beim Laden erhalten, damit eine
   ältere App-Version keine Daten einer neueren löscht.
 - `days[tag].f` fehlt in älteren Ständen und wird dann weggelassen. Eine ältere

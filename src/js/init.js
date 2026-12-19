@@ -29,8 +29,8 @@ function init() {
   $('again').addEventListener('click', startRound);
   $('done').addEventListener('click', () => { renderStart(); show('start'); });
   $('quit').addEventListener('click', quit);
-  // Ganzer Kopf als Tippfläche, Tastatur über #toBild. Der zweite Tipp eines Doppeltipps auf ✕ landet auch hier.
-  $('brand').addEventListener('click', e => { if (e.timeStamp - quitTs > 400) showBild(null); });
+  // Ganzer Kopf als Tippfläche, Tastatur über #toBild.
+  $('brand').addEventListener('click', () => showBild(null));
   $('bildArt').addEventListener('click', e => {
     const b = e.target.closest('button'); if (!b) return;
     bildKind = b.dataset.art; renderBild();
@@ -62,13 +62,15 @@ function init() {
     pad.addEventListener('contextmenu', e => e.preventDefault());
   }
   // Zurück-Geste oder -Taste: zum Start, mitten in der Runde wie ✕.
-  addEventListener('popstate', e => {
+  addEventListener('popstate', () => {
     if (history.state === 'offen') history.back(); // Vorwärts vom Start: Den Bildschirm gibt es nicht mehr.
-    else if ($('start').hidden) quit(e);
+    else if ($('start').hidden) quit();
   });
   if (history.state === 'offen') history.back(); // neu geladen, der Eintrag von vorher ist noch da
   // Anderer Tab hat gespeichert: neu laden, sonst überschreibt dieser Tab dessen Stand mit seinem alten.
   addEventListener('storage', e => { if (e.key === STORE) location.reload(); });
+  // Per Zurück aus dem Zwischenspeicher des Browsers geholt: Das storage-Ereignis kam dort nicht an.
+  addEventListener('pageshow', e => { if (e.persisted) location.reload(); });
   addEventListener('keydown', e => {
     if (!Q || $('quiz').hidden || e.ctrlKey || e.metaKey || e.altKey) return;
     // Gehaltenes Enter würde einen Knopf mit Fokus sonst immer wieder auslösen.
@@ -103,7 +105,10 @@ function init() {
     selKey = b.dataset.key; renderStats();
     $('detail').scrollIntoView({ block: 'nearest' });
   });
-  const ersetzeStand = v => { ersetze(v); selKey = null; renderStart(); renderStats(); };
+  const ersetzeStand = v => {
+    if (!ersetze(v)) return alert('Nichts geändert: Der bisherige Stand ließ sich nicht aufheben. Bitte den Browser ganz schließen und neu öffnen.');
+    selKey = null; renderStart(); renderStats();
+  };
   $('export').addEventListener('click', () => {
     const a = document.createElement('a');
     a.href = URL.createObjectURL(new Blob([JSON.stringify(data)], { type: 'application/json' }));
@@ -124,14 +129,14 @@ function init() {
     let v = null, tag = '';
     try { v = parseStored(localStorage.getItem(BACKUP)); tag = localStorage.getItem(BACKUP + '.tag') || ''; } catch {}
     if (!v) return alert('Die Sicherung ist nicht lesbar.');
-    if (!confirm(`Stand vom Beginn des ${tag.split('-').reverse().join('.')} zurückholen? Alles danach Geübte geht verloren.`)) return;
+    if (!confirm(`Stand vom Beginn des ${tag.split('-').reverse().join('.')} zurückholen? Er ersetzt den aktuellen, alles danach Geübte fehlt dann.`)) return;
     ersetzeStand(v);
   });
   $('undo').addEventListener('click', () => {
     let v = null;
     try { v = parseStored(localStorage.getItem(STORE + '.vorher')); } catch {}
     if (!v) return alert('Der vorige Stand ist nicht lesbar.');
-    if (confirm('Den Stand von vor dem letzten Importieren, Zurückholen oder Löschen wieder einsetzen? Er ersetzt den aktuellen.')) ersetzeStand(v);
+    if (confirm('Den aufgehobenen Stand von vor dem Importieren, Zurückholen oder Löschen wieder einsetzen? Er ersetzt den aktuellen.')) ersetzeStand(v);
   });
   $('wipe').addEventListener('click', () => {
     if (confirm('Wirklich alle Übungsdaten löschen?')) ersetzeStand(empty());
