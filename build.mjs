@@ -6,7 +6,14 @@ import { testSpeicher } from './src/speicher.test.mjs';
 const src = f => readFileSync(new URL(`src/${f}`, import.meta.url), 'utf8');
 const neu = new URL('index.neu.html', import.meta.url);
 // Ersetzung als Funktion: in einem String würden "$'" und "$&" aus dem Code als Muster gelten.
-const html = src('index.html').replace(/^[ \t]*@include (.+)$/gm, (_, f) => src(f).replace(/\n$/, ''));
+const roh = src('index.html').replace(/^[ \t]*@include (.+)$/gm, (_, f) => src(f).replace(/\n$/, ''));
+
+// Build-Nummer für die Hilfe: Die letzte steht in der bisherigen index.html. Ist sonst alles gleich, bleibt sie samt Zeit stehen.
+const MARKE = '@BUILD@', STEMPEL = /Build (\d+)<br>[\d.]+, [\d:]+/;
+const alt = existsSync(new URL('index.html', import.meta.url)) ? readFileSync(new URL('index.html', import.meta.url), 'utf8') : '';
+const zeit = new Date().toLocaleString('de-DE', { timeZone: 'Europe/Berlin', dateStyle: 'medium', timeStyle: 'short' });
+const stempel = alt.replace(STEMPEL, MARKE) === roh ? alt.match(STEMPEL)[0] : `Build ${+(alt.match(STEMPEL)?.[1] ?? 22) + 1}<br>${zeit}`;
+const html = roh.replace(MARKE, stempel);
 writeFileSync(neu, html);
 
 function open(query) {
@@ -20,6 +27,7 @@ function fail(msg) {
 }
 
 if (html.includes('@include')) fail('Nicht ersetzte @include-Zeile.');
+if (roh.split(MARKE).length !== 2 || html.match(STEMPEL)?.[0] !== stempel) fail('Build-Nummer fehlt oder steht nicht genau einmal in src/.');
 let speicher;
 try { speicher = testSpeicher(src('js/logik.js') + src('js/speicher.js')); } catch (e) { fail(`Speichertest: ${e.message}`); }
 
@@ -31,7 +39,7 @@ const app = open('');
 if (app.errors.length || !app.dom.includes('data-row="10"')) fail(['App startet nicht.', ...app.errors].join('\n'));
 
 renameSync(neu, new URL('index.html', import.meta.url));
-console.log(`${result}, ${speicher} Speichertests ok, App startet`);
+console.log(`${result}, ${speicher} Speichertests ok, App startet, ${stempel.replace('<br>', ' vom ')}`);
 
 // Fassung zum Hochladen: Die Web-Adresse steht nur in adresse.txt (nicht im Repo), Messenger brauchen sie im Bild-Link.
 const pfad = f => new URL(f, import.meta.url);

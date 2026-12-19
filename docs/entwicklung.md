@@ -38,7 +38,7 @@ Alle Pfade ab dem Hauptordner des Repos.
 ## Bauen und testen
 
 ```sh
-node build.mjs   # erwartet „N Tests ok, M Speichertests ok, App startet“
+node build.mjs   # erwartet „N Tests ok, M Speichertests ok, App startet, Build N vom …“
 ```
 
 Der Build schreibt erst `index.neu.html`, prüft `speicher.js` in Node gegen ein
@@ -46,6 +46,12 @@ Ersatzobjekt statt `localStorage`, führt den Selbsttest aus und
 startet die App einmal normal. Nur wenn alles klappt, ersetzt er die `index.html`.
 Bei einem Fehler endet er mit Exit-Code 1, `index.html` bleibt unverändert und
 `index.neu.html` zum Nachsehen liegen.
+
+Build-Nummer (Kopfzeile der Hilfe, Platzhalter `@BUILD@` in `src/hilfe.html`): Der Build liest
+die letzte Nummer aus der bisherigen `index.html` und zählt 1 dazu, mit deutscher Uhrzeit.
+Ändert sich sonst nichts, bleiben Nummer und Zeit stehen. Fehlt die `index.html`, beginnt sie
+wieder bei 23, also nie löschen. Zu welchem Commit eine Nummer gehört:
+`git log --oneline -S'Build 23<br>' -- index.html` (der älteste Treffer).
 
 - Selbsttest der Logik: `index.html?test` öffnen, erwartet „N Tests ok“.
   Headless: `chromium --headless --dump-dom "file://$PWD/index.html?test"`.

@@ -44,5 +44,6 @@
 - „Hilfe“ (am Start neben „Auswertung“): oben fürs Kind, ohne Sekunden; darunter
   aufklappbar für Eltern mit den Regeln der Wertung. Wer Grenzen oder Regeln in
   `logik.js` ändert, muss die Texte in `src/hilfe.html` mitziehen.
+  Rechts oben stehen Nummer und Zeit des Builds, also welche Version gerade läuft.
 - Am Desktop gehen auch die Zifferntasten (Teiler: 0 steht für 10,
   Enter = Fertig; hat ein Knopf den Fokus, löst Enter diesen aus).
