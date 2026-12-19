@@ -27,7 +27,7 @@ function renderBild() {
   $('bild').innerHTML = felder(bildKind).map(k => {
     const lv = level(k, data.units[k]), heute = !!bildRunde && k in bildRunde.before;
     const up = heute && (b.flott.includes(k) || b.hoch.includes(k));
-    return `<button class="s${RANG[lv]}${heute ? ' heute' : ''}${up ? ' up' : ''}" data-key="${k}" aria-label="${unitText(k)}: ${WORT[lv]}${heute ? ', gerade geübt' : ''}">${lv === 'schnell' ? '✓' : ''}</button>`;
+    return `<button class="s${RANG[lv]}${heute ? ' heute' : ''}${up ? ' up' : ''}" data-key="${k}" aria-label="${label(k)}: ${WORT[lv]}${heute ? ', gerade geübt' : ''}">${lv === 'schnell' ? '✓' : ''}</button>`;
   }).join('');
   $('bildInfo').textContent = 'Tipp auf ein Feld.';
 

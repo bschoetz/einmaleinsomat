@@ -8,15 +8,25 @@ function backupDaily() {
     const raw = localStorage.getItem(STORE), cur = raw && parseStored(raw), today = dayKey(Date.now());
     if (!cur || localStorage.getItem(BACKUP + '.tag') === today) return;
     const old = localStorage.getItem(BACKUP), prev = old && parseStored(old);
-    if (prev && stateSize(cur) < stateSize(prev)) return;
+    // Nach Import oder Löschen ist der kleinere Stand gewollt: ab dem nächsten Tag wird er gesichert.
+    const ersetzt = localStorage.getItem(BACKUP + '.ersetzt');
+    if (prev && stateSize(cur) < stateSize(prev) && !(ersetzt && ersetzt < today)) return;
     if (old) localStorage.setItem(BACKUP + '.alt', old);
     localStorage.setItem(BACKUP, raw);
     localStorage.setItem(BACKUP + '.tag', today);
+    localStorage.removeItem(BACKUP + '.ersetzt');
   } catch {} // scheitert die Sicherung (Speicher voll), bleibt der Stand selbst unberührt
 }
-// Vor Import, Zurückholen und Löschen: den ersetzten Stand eine Stufe lang aufheben.
-function keepBefore() {
-  if (!readFailed) try { localStorage.setItem(STORE + '.vorher', JSON.stringify(data)); } catch {}
+// Import, Zurückholen und Löschen: ersetzt den Stand bewusst und hebt den bisherigen eine Stufe lang auf.
+// Ein leerer Stand verdrängt den aufgehobenen nicht, sonst wäre er nach zweimal Löschen weg.
+function ersetze(neu) {
+  try {
+    if (!readFailed && stateSize(data)) localStorage.setItem(STORE + '.vorher', JSON.stringify(data));
+    localStorage.setItem(BACKUP + '.ersetzt', dayKey(Date.now()));
+  } catch {}
+  readFailed = false;
+  data = neu;
+  save();
 }
 function load() {
   let raw = null, ok = null;
@@ -24,8 +34,8 @@ function load() {
   // sonst würde ein leerer Stand den echten überschreiben, sobald der Speicher wieder geht.
   try {
     raw = localStorage.getItem(STORE); ok = raw && parseStored(raw);
-    // Stand fehlt, Sicherung aber da: Der Speicher klemmt eher, als dass er leer ist.
-    if (raw == null && localStorage.getItem(BACKUP) != null) readFailed = true;
+    // Stand fehlt oder ist unlesbar, Sicherung aber da: nicht leer weiterüben, sondern warnen.
+    if (!ok && localStorage.getItem(BACKUP) != null) readFailed = true;
   } catch { readFailed = true; }
   // Unlesbaren Stand aufheben, statt ihn zu überschreiben; gelingt das nicht, wird nicht gespeichert.
   // Länge im Namen statt Zeit: wiederholtes Laden stapelt keine Kopien.

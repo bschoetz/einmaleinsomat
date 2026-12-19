@@ -30,7 +30,8 @@
   frustrierend. Darum kommt sie nach Fehler oder Pause auch erst 10 Aufgaben
   später wieder statt nach 2 und 6. Ist der Platz frei, wird mit 15 % Chance eine gezogen.
 - Ausreißer/Pausen: App im Hintergrund, oder Zeit > 10 s und > 3× üblicher Wert,
-  oder > 20 s plus Zuschlag (wie bei den Stufen) bei neuer Aufgabe. Die Zeit wird
+  oder > 60 s plus Zuschlag (wie bei den Stufen) bei neuer Aufgabe, dort aber nur, solange noch keine
+  Zeit verworfen wurde: Wer immer so lange rechnet, käme sonst nie voran. Die Zeit wird
   verworfen, die Aufgabe kommt nach 3 Zwischenaufgaben wieder (Primzahlen siehe oben).
 - „Beides“ = Mal und Geteilt; eine Geteilt-Aufgabe kommt erst, wenn die
   zugehörige Mal-Aufgabe mittel oder schnell ist. Teiler ist ein eigener Modus.
@@ -41,7 +42,8 @@
 - Fällt eine Aufgabe zurück, sinken Bild und Zahl ehrlich mit, dazu steht
   „braucht noch mal Übung“. Bewusst keine Punkte, Serien oder Abzeichen.
 - Sitzung = eine Runde, auch abgebrochen; Dauer = aktive Zeit (Hintergrundzeit
-  abgezogen). Nach jeder Aufgabe fortgeschrieben. Bis zu 10000 Sitzungen.
+  abgezogen). Nach jeder Aufgabe fortgeschrieben und bis zur letzten als abgebrochen vermerkt, also
+  auch nach Neuladen oder wenn das Handy die App beendet. Bis zu 10000 Sitzungen.
 - Übungszeiten-Liste: Runden mit weniger als 15 min Abstand werden zu einer
   Zeile zusammengefasst (nur Anzeige); die Dauer bleibt die Summe der aktiven
   Zeiten.

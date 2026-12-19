@@ -75,9 +75,10 @@ function byOrder(x, y) {
   return rank(x) - rank(y) || (a.kind === 't' ? a.n - b.n : a.kind === 'm' ? a.answer - b.answer || a.b - b.b : a.p - b.p || a.t - b.t);
 }
 
+// Bei neuen Aufgaben wird nur die erste lange Zeit verworfen: Wer immer so lange rechnet, käme sonst nie voran.
 function isPause(ms, wasHidden, rec, extra = 0) {
   const v = value(rec);
-  return wasHidden || (v != null ? ms > 10000 && ms > 3 * v : ms > 20000 + extra);
+  return wasHidden || (v != null ? ms > 10000 && ms > 3 * v : !rec?.paused && ms > 60000 + extra);
 }
 
 // ~50 % Fokus, ~30 % übrige langsam/mittel, ~20 % schnell; leere Töpfe: Fokus → mittel → schnell → neu.

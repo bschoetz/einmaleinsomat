@@ -72,7 +72,7 @@ Dateiliste in `docs/entwicklung.md`, Abschnitt „Dateien“.
     `pick`, `nextTask`, `schedule`, `isPause`, `record`, `press`, `sameSet`,
     `isPrim`, `activeMs`, `groupSessions`, `practiceSums`, `validate`, `parseStored`;
     fürs Bild `felder`, `flottAlle`, `bilanz`, `neueReihen`, `fazit`, `damals`, `startText`.
-  - **Speicher** (`speicher.js`): `load`, `save`, `backupDaily`, `keepBefore`, `stateSize`, Schalter
+  - **Speicher** (`speicher.js`): `load`, `save`, `backupDaily`, `ersetze` (einziger Weg, den ganzen Stand auszutauschen), `stateSize`, Schalter
     `readFailed` (Schlüssel-Tabelle in `docs/spielstand.md`).
   - **Oberfläche:** `oberflaeche.js`: `show`, `toast`, `renderStart`; `tier.js`: `zeigeTier` (reine Zierde, ändert nie Wertung oder Daten); `runde.js`: `startRound` → `ask` → `key`/`tkey` → `judge` →
     `complete` → `finish`, `falscheEingabe` (rot stehen lassen); `bild.js`: `showBild`, `renderBild`, `tippBild`; `auswertung.js`: `openStats`, `renderStats`, `renderDetail`;
@@ -91,6 +91,8 @@ Dateiliste in `docs/entwicklung.md`, Abschnitt „Dateien“.
   (simuliert, Kind kann alles: mit `level` rund 41 % Wiederholung, mit `tempo` unverändert rund 30 %).
   Im Topf „schnell“ zählen Aufgaben mit erst einer Zeit vierfach, sonst wächst das Bild zu langsam
   (Review-Befund; Beides nach 20 Runden 185 statt 148 Felder, Wiederholung nicht höher).
+- Pausengrenze bei neuen Aufgaben 60 s statt 20 s, und nur die erste lange Zeit wird verworfen (19.12.2026, Vorgabe
+  des Nutzers): Bei einem langsam rechnenden Kind zählte sonst nie etwas.
 - Über 66 % flotte Felder einer Rechenart: `pick()` nimmt dort `level` statt `tempo` (19.12.2026, Vorgabe
   des Nutzers: die letzten gelben Felder kamen kaum noch dran).
 - Zurück-Geste (19.12.2026, vom Nutzer gewählt): beendet die Runde wie ✕, ohne Rückfrage. `show()` hält
@@ -150,13 +152,17 @@ Dateiliste in `docs/entwicklung.md`, Abschnitt „Dateien“.
   Wertung oder Spielstand; behoben: Bild wuchs zu langsam, Testlücken bei `bilanz`/`neueReihen`/`fazit`, Hilfetext.
 - 19.12.2026, Opus-Review der UX-Umsetzung (`3013439`): fünf kleine Befunde, behoben in `9265a82`, u. a. leerer
   Export im gesperrten Zustand.
+- 19.12.2026, Opus-Audit des ganzen Repos: neun Befunde, alle behoben, u. a. keine Sicherung nach „Alles löschen“,
+  leerer Start bei unlesbarem Stand trotz Sicherung, voriger Stand nicht erreichbar.
 
 ## Offen / nie geprüft
 
 - Schutzlücke: Sind Stand und Sicherungen zugleich weg, greift die Sperre nicht (`docs/spielstand.md`). Noch keine
   Lösung vorgeschlagen; vor einem Umbau den Nutzer fragen.
-- Import, Zurückholen, Löschen und zweiter Tab haben keinen Test im Repo (`load`, `save` und
-  tägliche Sicherung seit 19.12.2026 schon).
+- Zweiter Tab und die Knöpfe für Import, Zurückholen und Löschen haben keinen Test im Repo (`load`, `save`, `ersetze` und
+  tägliche Sicherung schon; Import, Löschen und Vorigen Stand zurückholen prüft `entwurf/pruefung/`).
+- Sind drei Aufgaben langsam und keine mittel oder schnell, kommen nur diese drei (Fokus-Regel). Simuliert: 200 Antworten
+  zu je 22 s, nur 3 verschiedene Aufgaben. Ob dann neue nachrücken sollen, entscheidet der Nutzer.
 - Querformat ist nicht gestaltet (Sprechblase verdeckt Tasten); bei 320 px Breite wird es eng.
 - `entwurf/` (Entwürfe, UX-Konzept, Prüfwerkzeug) liegt nur auf dem Rechner des Nutzers, ohne Sicherung.
 - Echte Geräte: alles ist nur headless (Chromium mit Touch-Emulation, Desktop-

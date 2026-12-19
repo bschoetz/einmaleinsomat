@@ -9,16 +9,23 @@ Oberste Regel: Der Spielstand darf nie kaputtgehen. Alles liegt im
 |---|---|
 | `einmaleinsomat` | der Spielstand (JSON, Format siehe `validate()`) |
 | `einmaleinsomat.sicherung` | tägliche Sicherung, Datum in `.sicherung.tag` |
+| `einmaleinsomat.sicherung.ersetzt` | Tag des letzten Imports, Zurückholens oder Löschens, bis zur nächsten Sicherung |
 | `einmaleinsomat.sicherung.alt` | die Sicherung davor |
-| `einmaleinsomat.vorher` | Stand vor dem letzten Import, Zurückholen oder Löschen |
+| `einmaleinsomat.vorher` | Stand vor dem letzten Import, Zurückholen oder Löschen („Vorigen Stand zurückholen“) |
 | `einmaleinsomat.unlesbar.<Länge>` | aufgehobener Stand, den die App nicht lesen konnte |
 
 - Tägliche Sicherung: beim ersten Laden und beim ersten Rundenstart des Tages.
-  Ein kleinerer Stand ersetzt nie eine größere Sicherung.
+  Ein kleinerer Stand ersetzt nie eine größere Sicherung. Ausnahme: Nach Import, Zurückholen oder
+  Löschen ist er gewollt und wird ab dem nächsten Tag einmal trotzdem gesichert, sonst hätte ein
+  Neuanfang lange keine Sicherung. Die größere liegt dann in `.sicherung.alt`.
+- Import, Zurückholen und Löschen laufen alle über `ersetze()`: bisherigen Stand nach `.vorher`, dann
+  ersetzen. „Vorigen Stand zurückholen“ tauscht beide, lässt sich also selbst rückgängig machen. Ein
+  leerer Stand verdrängt `.vorher` nicht.
+- `.sicherung.alt` und `.unlesbar.<Länge>` sind in der App nicht erreichbar, nur über die Entwicklerwerkzeuge.
 - Lesefehler-Sperre: Wirft der Browser beim Lesen einen Fehler, fehlt der Stand
-  obwohl eine Sicherung da ist, oder lässt sich ein unlesbarer Stand nicht
+  oder ist er unlesbar, obwohl eine Sicherung da ist, oder lässt sich ein unlesbarer Stand nicht
   aufheben, zeigt der Start eine rote Warnung. Dann startet keine Runde und es
-  wird nichts gespeichert. „Los!“ und „Exportieren“ sind gesperrt (der Export wäre leer),
+  wird nichts gespeichert. „Los!“, „Exportieren“ und „Alles löschen“ sind gesperrt (der Export wäre leer),
   ein Knopf in der Warnung führt zu „Daten“. Ausweg: Browser neu starten, sonst „Sicherung
   zurückholen“ oder Import (beides hebt die Sperre bewusst auf).
 - Lücke: Fehlen Stand und Sicherungen zugleich, sieht das aus wie ein erster Start. Die Sperre

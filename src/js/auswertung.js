@@ -10,14 +10,15 @@ function renderStats() {
       `<tr${s[5] ? ' class="abort"' : ''}><td>${ddmm(s[0])} ${hhmm(s[0])}–${hhmm(s[1])}${s[5] ? ' <small>abgebr.</small>' : ''}</td><td>${mmss(s[2])}</td><td>${s[3]}</td><td>${s[4]}</td></tr>`
     ).join('')}</tbody></table>` : '<p class="muted">Noch keine Übungsrunden.</p>';
   $('more').hidden = sessShown >= G.length;
-  let hasBackup = false;
-  try { hasBackup = !!localStorage.getItem(BACKUP); } catch {}
-  $('restore').hidden = !hasBackup;
+  for (const [id, k] of [['restore', BACKUP], ['undo', STORE + '.vorher']]) {
+    $(id).hidden = true;
+    try { $(id).hidden = !localStorage.getItem(k); } catch {}
+  }
 
   for (const b of $('kind').children) b.setAttribute('aria-pressed', b.dataset.kind === statKind);
   const cell = (k, text) => {
     const lv = level(k, data.units[k]);
-    return `<button class="lv-${lv}${k === selKey ? ' sel' : ''}" data-key="${k}" aria-label="${unitText(k)}: ${lv}">${text ?? LV_SYM[lv]}</button>`;
+    return `<button class="lv-${lv}${k === selKey ? ' sel' : ''}" data-key="${k}" aria-label="${label(k)}: ${lv}">${text ?? LV_SYM[lv]}</button>`;
   };
   let h = '';
   if (statKind === 't') for (const k of ALL) { if (k[0] === 't') h += cell(k, parts(k).n); }

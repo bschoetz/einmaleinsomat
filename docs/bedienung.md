@@ -27,7 +27,7 @@
   öffnet der Kopf des Starts das Bild nicht.
 - Zurück-Geste oder -Taste des Handys: führt von jedem Bildschirm zum Start, mitten in der
   Runde wie ✕ (Gelöstes ist gespeichert). Erst vom Start aus verlässt sie die App.
-- Rote Warnung am Start: Der Spielstand ist gerade nicht lesbar. „Los!“ und „Exportieren“ sind dann
+- Rote Warnung am Start: Der Spielstand ist gerade nicht lesbar. „Los!“, „Exportieren“ und „Alles löschen“ sind dann
   gesperrt, ein Knopf führt zu „Daten“ in der Auswertung (siehe [Spielstand](spielstand.md)).
 - Rundenende: wie viele richtig, ein Satz zum Fortschritt und das Einmaleins-Bild.
 - Einmaleins-Bild (fürs Kind; am Rundenende oder am Start per Tipp auf die
@@ -49,7 +49,8 @@
   - Übungszeiten: die letzten 5 Sitzungen mit Start, Ende, Dauer, Aufgaben, richtig.
   - Tagesverlauf: die letzten 7 Tage mit Aufgaben, Anteil richtig, mittlerer Zeit, Übungsdauer.
     Beide Listen wachsen mit „Mehr anzeigen“.
-  - Daten: Exportieren, Importieren, Sicherung zurückholen, Alles löschen.
+  - Daten: Exportieren, Importieren, Sicherung zurückholen, Vorigen Stand zurückholen (macht den letzten
+    Import, das letzte Zurückholen oder Löschen rückgängig; erst dann sichtbar), Alles löschen.
 - „Hilfe“ (am Start neben „Auswertung“): oben fürs Kind, ohne Sekunden; darunter
   aufklappbar für Eltern mit den Regeln der Wertung. Wer Grenzen oder Regeln in
   `logik.js` ändert, muss die Texte in `src/hilfe.html` mitziehen.

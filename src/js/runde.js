@@ -121,7 +121,7 @@ function complete(c) {
   // Nach jeder Aufgabe fortschreiben, damit Neuladen mitten in der Runde nichts verliert.
   const now = Date.now();
   if (!Q.sess) data.sessions.push(Q.sess = []);
-  Q.sess.splice(0, 6, Q.start, now, activeMs(Q.start, now, Q.hidden), Q.i, Q.results.filter(r => r.ok).length, 0);
+  Q.sess.splice(0, 6, Q.start, now, activeMs(Q.start, now, Q.hidden), Q.i, Q.results.filter(r => r.ok).length, +(Q.i < Q.len)); // bis zur letzten Aufgabe gilt sie als abgebrochen
   save();
   zeigeTier(c.firstTry ? 'freude' : 'mut');
   // Während des Blitzes werden Eingaben ignoriert, damit nichts in die nächste Aufgabe rutscht.
@@ -137,7 +137,6 @@ function finish() {
 }
 function quit(e) {
   quitTs = e.timeStamp;
-  if (Q?.sess && Q.i < Q.len) { Q.sess[5] = 1; save(); }
   Q = null;
   zeigeTier('ruhe');
   renderStart();

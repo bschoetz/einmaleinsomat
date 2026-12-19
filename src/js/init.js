@@ -103,6 +103,7 @@ function init() {
     selKey = b.dataset.key; renderStats();
     $('detail').scrollIntoView({ block: 'nearest' });
   });
+  const ersetzeStand = v => { ersetze(v); selKey = null; renderStart(); renderStats(); };
   $('export').addEventListener('click', () => {
     const a = document.createElement('a');
     a.href = URL.createObjectURL(new Blob([JSON.stringify(data)], { type: 'application/json' }));
@@ -117,20 +118,22 @@ function init() {
     const v = parseStored(await f.text());
     if (!v) return alert('Diese Datei ist keine gültige Einmal-Eins-O-Mat-Sicherung.');
     if (!confirm('Alle aktuellen Übungsdaten durch die Datei ersetzen?')) return;
-    keepBefore(); readFailed = false; // bewusste Entscheidung, den Stand zu ersetzen
-    data = v; selKey = null; save(); renderStart(); renderStats();
+    ersetzeStand(v);
   });
   $('restore').addEventListener('click', () => {
     let v = null, tag = '';
     try { v = parseStored(localStorage.getItem(BACKUP)); tag = localStorage.getItem(BACKUP + '.tag') || ''; } catch {}
     if (!v) return alert('Die Sicherung ist nicht lesbar.');
     if (!confirm(`Stand vom Beginn des ${tag.split('-').reverse().join('.')} zurückholen? Alles danach Geübte geht verloren.`)) return;
-    keepBefore(); readFailed = false; // bewusste Entscheidung, den Stand zu ersetzen
-    data = v; selKey = null; save(); renderStart(); renderStats();
+    ersetzeStand(v);
+  });
+  $('undo').addEventListener('click', () => {
+    let v = null;
+    try { v = parseStored(localStorage.getItem(STORE + '.vorher')); } catch {}
+    if (!v) return alert('Der vorige Stand ist nicht lesbar.');
+    if (confirm('Den Stand von vor dem letzten Importieren, Zurückholen oder Löschen wieder einsetzen? Er ersetzt den aktuellen.')) ersetzeStand(v);
   });
   $('wipe').addEventListener('click', () => {
-    if (!confirm('Wirklich alle Übungsdaten löschen?')) return;
-    keepBefore();
-    data = empty(); selKey = null; save(); renderStart(); renderStats();
+    if (confirm('Wirklich alle Übungsdaten löschen?')) ersetzeStand(empty());
   });
 }

@@ -18,11 +18,11 @@ Alle Pfade ab dem Hauptordner des Repos.
 - `src/hilfe.html` – der Bildschirm „Hilfe“.
 - `src/style.css` – alle Stile außer denen des Schnabeltiers.
 - `src/tier.svg`, `src/tier.css` – das Schnabeltier und seine Animationen; `src/ufer.svg` – der Hintergrund.
-- `src/vorschau.html` – Quelle von `vorschau.png`, Renderbefehl steht darin; nicht Teil des Builds.
-  Figur und Ufer sind darin eine Kopie: Änderungen an `src/tier.svg` kommen nicht von selbst ins Bild.
+- `src/vorschau.html` – Quelle von `vorschau.png`, neu rendern mit `node build.mjs vorschau`.
+  Figur und Ufer kommen per `@include` aus `src/`; nach Änderungen daran das Bild neu rendern.
 - `src/js/` – das Skript, in dieser Reihenfolge eingebunden:
   - `logik.js` – reine Logik inkl. `validate()`
-  - `speicher.js` – Laden, Speichern, Sicherung
+  - `speicher.js` – Laden, Speichern, Sicherung, Ersetzen
   - `oberflaeche.js` – Hilfsfunktionen, Bildschirmwechsel, Startbildschirm
   - `tier.js` – Steuerung des Schnabeltiers
   - `runde.js` – Übungsrunde
@@ -104,6 +104,6 @@ wieder bei 23, also nie löschen. Zu welchem Commit eine Nummer gehört:
   Querformat ist nicht gestaltet: Bei 640×360 verdeckt die Sprechblase die Tasten 1 bis 3.
 - `?test` deckt nur die reine Logik ab und darf den `localStorage` nie anfassen: Es läuft
   live neben dem echten Spielstand. Speichertests gehören darum in `src/speicher.test.mjs`.
-  Import, Zurückholen, Löschen und das Zusammenspiel der Tabs haben keinen Test im Repo.
+  Das Ersetzen des Stands (`ersetze()`) ist dort geprüft. Die Knöpfe dazu und das Zusammenspiel der Tabs haben keinen Test im Repo.
 - Auf echten Geräten nie getestet, nur headless (Chromium mit Touch-Emulation,
   Desktop-Firefox).

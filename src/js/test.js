@@ -15,7 +15,7 @@ function runTests() {
   ok(buildPool({}, { mode: 'teiler', rows: all }).length === 62 && buildPool({}, { mode: 'teiler', rows: [7] }).filter(k => !isPrim(k)).join() === 't:7,t:14,t:21,t:28,t:35,t:42,t:49,t:56,t:63,t:70', 'Pool Teiler');
   ok(sameSet([1, 2, 5, 10], new Set([1, 10, 5, 2])) && !sameSet([1, 2, 5, 10], new Set([1, 2, 5])) && !sameSet([1, 7], new Set([1, 7, 3])), 'Teiler: Auswahl prüfen');
   ok(tol('t:24') === 5000 && level('t:24', rec([7900])) === 'schnell' && level('t:24', rec([10100])) === 'langsam', 'Teiler: Zeitzuschlag pro Teiler');
-  ok(!isPause(24000, false, undefined, 5000) && isPause(26000, false, undefined, 5000), 'Teiler: Pausengrenze mit Zuschlag');
+  ok(!isPause(64000, false, undefined, 5000) && isPause(66000, false, undefined, 5000), 'Teiler: Pausengrenze mit Zuschlag');
   const dt = { units: {}, days: {} };
   record(dt, 't:24', { ms: 6000, correct: true, pause: false }, 1e12);
   ok(dt.units['t:24'].times[0] === 6000 && dt.days[dayKey(1e12)].r === 1 && !dt.days[dayKey(1e12)].t.length, 'Teiler: zählt am Tag, aber nicht in die Tageszeit');
@@ -43,7 +43,8 @@ function runTests() {
   ok(isPause(11000, false, rec([2000])), 'Pause (b) > 10 s und > 3x');
   ok(!isPause(11000, false, rec([4000])), 'keine Pause (b) unter 3x');
   ok(!isPause(9000, false, rec([2000])), 'keine Pause (b) unter 10 s');
-  ok(isPause(21000, false, undefined) && !isPause(19000, false, undefined), 'Pause (c) neue Einheit > 20 s');
+  ok(isPause(61000, false, undefined) && !isPause(59000, false, undefined), 'Pause (c) neue Einheit > 60 s');
+  ok(!isPause(61000, false, { times: [], paused: 1 }) && isPause(1000, true, { times: [], paused: 1 }), 'Pause (c) nur beim ersten Mal, verborgen immer');
 
   const units = {}, pool = buildPool({}, { mode: 'mal', rows: all });
   for (const k of pool) units[k] = rec([2000]);
@@ -104,7 +105,7 @@ function runTests() {
   ok(q2.queue.length === 1 && q2.queue[0].at === 9 && q2.queue[0].scored, 'Pause: einmal nach 3, gewertet');
 
   ok(level('t:97', rec([7900])) === 'schnell' && level('t:97', rec([10100])) === 'langsam' && tol('t:7') === 1000
-    && !isPause(24000, false, undefined, tol('t:97')), 'Primzahlen: Zuschlag fürs Durchprüfen');
+    && !isPause(64000, false, undefined, tol('t:97')), 'Primzahlen: Zuschlag fürs Durchprüfen');
   // Teiler: in 10 Aufgaben hintereinander höchstens eine Primzahl über 10, auch mit Fehlern und Pausen.
   const tPool = buildPool({}, { mode: 'teiler', rows: [2] }), tq = { i: 0, queue: [], recent: [] }, prims = [], gezeigt = new Set();
   rnd = seeded(11);

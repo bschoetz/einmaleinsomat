@@ -2,7 +2,7 @@
 // echten Spielstand und darf den localStorage nicht anfassen. Hier gibt es nur das Ersatzobjekt.
 import assert from 'node:assert/strict';
 
-const STORE = 'einmaleinsomat', BACKUP = STORE + '.sicherung', TAG = BACKUP + '.tag', ALT = BACKUP + '.alt';
+const STORE = 'einmaleinsomat', BACKUP = STORE + '.sicherung', TAG = BACKUP + '.tag', ALT = BACKUP + '.alt', ERSETZT = BACKUP + '.ersetzt', VORHER = STORE + '.vorher';
 
 export function testSpeicher(code) {
   let n = 0;
@@ -12,10 +12,11 @@ export function testSpeicher(code) {
     const app = { inhalt: { ...inhalt } };
     const localStorage = {
       getItem(k) { if (!lesbar) throw Error('Lesefehler'); return app.inhalt[k] ?? null; },
+      removeItem(k) { delete app.inhalt[k]; },
       setItem(k, v) { if (!schreibbar) throw Error('voll'); app.inhalt[k] = String(v); },
     };
     const teile = new Function('localStorage', 'toast', `'use strict';${code}
-      data = load(); return { data, save, keepBefore, dayKey, gesperrt: () => readFailed };`)(localStorage, () => {});
+      data = load(); return { data, save, ersetze, empty, dayKey, gesperrt: () => readFailed };`)(localStorage, () => {});
     return Object.assign(app, teile);
   };
   const stand = (anzahl, rest) => JSON.stringify({ v: 1, settings: { mode: 'beides', rows: [2, 5], len: 20 },
@@ -34,7 +35,7 @@ export function testSpeicher(code) {
   gleich(normal.inhalt[STORE], raw, 'Speichern ohne Änderung schreibt denselben Stand');
 
   const lesefehler = starte({ [STORE]: raw }, { lesbar: false });
-  lesefehler.save(); lesefehler.keepBefore();
+  lesefehler.save();
   gleich([lesefehler.gesperrt(), lesefehler.inhalt], [true, { [STORE]: raw }], 'Lesefehler sperrt jedes Schreiben');
 
   const fehlt = { [BACKUP]: raw, [TAG]: '2026-01-01' }, weg = starte(fehlt);
@@ -53,5 +54,22 @@ export function testSpeicher(code) {
   const fremd = { [STORE]: stand(5, { v: 2 }) };
   gleich(starte(fremd).inhalt[`${STORE}.unlesbar.${fremd[STORE].length}`], fremd[STORE], 'Stand mit fremder Version wird aufgehoben');
   gleich(starte({ [STORE]: '{kaputt' }, { schreibbar: false }).gesperrt(), true, 'lässt sich ein unlesbarer Stand nicht aufheben, ist gesperrt');
+  const defekt = { [STORE]: '{kaputt', [BACKUP]: raw, [TAG]: heute }, gesperrt = starte(defekt);
+  gesperrt.save();
+  gleich([gesperrt.gesperrt(), gesperrt.inhalt], [true, { ...defekt, [`${STORE}.unlesbar.7`]: '{kaputt' }], 'unlesbarer Stand trotz Sicherung sperrt das Speichern');
+  gesperrt.ersetze(JSON.parse(raw));
+  gleich([gesperrt.gesperrt(), gesperrt.inhalt[STORE], VORHER in gesperrt.inhalt], [false, raw, false], 'Zurückholen hebt die Sperre auf und hebt den leeren Stand nicht auf');
+
+  // Import, Zurückholen, Löschen
+  const weggeworfen = starte({ [STORE]: raw });
+  weggeworfen.ersetze(weggeworfen.empty());
+  const leerRaw = weggeworfen.inhalt[STORE];
+  gleich([weggeworfen.inhalt[VORHER], weggeworfen.inhalt[BACKUP], JSON.parse(leerRaw).sessions], [raw, raw, []], 'Löschen hebt den bisherigen Stand auf');
+  weggeworfen.ersetze(weggeworfen.empty());
+  gleich(weggeworfen.inhalt[VORHER], raw, 'zweimal Löschen behält den aufgehobenen Stand');
+  gleich(starte(weggeworfen.inhalt).inhalt[BACKUP], raw, 'am Tag des Löschens bleibt die Sicherung');
+  const spaeter = starte({ ...weggeworfen.inhalt, [STORE]: stand(1), [TAG]: '2026-01-01', [ERSETZT]: '2026-01-01' }).inhalt;
+  gleich([spaeter[BACKUP], spaeter[ALT], ERSETZT in spaeter], [stand(1), raw, false], 'ab dem Tag danach wird auch der kleinere Stand gesichert');
+  gleich(starte({ ...spaeter, [STORE]: leerRaw, [TAG]: '2026-01-01' }).inhalt[BACKUP], stand(1), 'danach gilt der Größenschutz wieder');
   return n;
 }

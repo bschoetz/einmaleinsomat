@@ -747,6 +747,7 @@ td small { color: var(--soft); }
       <button class="plain" id="export"><svg class="ic" aria-hidden="true"><use href="#i-down"/></svg>Exportieren</button>
       <button class="plain" id="import"><svg class="ic" aria-hidden="true"><use href="#i-up"/></svg>Importieren</button>
       <button class="plain" id="restore" hidden><svg class="ic" aria-hidden="true"><use href="#i-back"/></svg>Sicherung zurückholen</button>
+      <button class="plain" id="undo" hidden><svg class="ic" aria-hidden="true"><use href="#i-back"/></svg>Vorigen Stand zurückholen</button>
       <button class="plain danger" id="wipe"><svg class="ic" aria-hidden="true"><use href="#i-trash"/></svg>Alles löschen</button>
       <input type="file" id="file" accept="application/json,.json" hidden>
     </div>
@@ -757,7 +758,7 @@ td small { color: var(--soft); }
   <header>
     <button id="helpBack" class="plain" aria-label="Zurück">←</button>
     <h2>Hilfe</h2>
-    <p id="build" class="muted">Build 29<br>19.12.2026, 22:28</p>
+    <p id="build" class="muted">Build 31<br>19.12.2026, 22:49</p>
   </header>
   <!-- Ufer und Schnabeltier kopiert init() hierher, wie auf dem Start. -->
   <div class="ufer"><p class="blase">Hallo! So übst du hier das Einmaleins.</p></div>
@@ -803,7 +804,7 @@ td small { color: var(--soft); }
     <p>Bei Teilern gibt es 1 s mehr für jede Zahl, die außer der 1 anzutippen ist. Die Grenzen sind Faustregeln.</p>
     <p><b>Es zählt der mittlere Wert der letzten 5 Zeiten, ein Fehler gilt als 15 s.</b> Beispiel 7 · 8: Aus 3,1 · Fehler · 2,9 · 3,3 · 3,0 s wird 3,1 s, also flott. Ein einzelner Fehler schadet hier nicht. Bei neuen Aufgaben mit wenigen Zeiten wiegt er schwerer.</p>
     <p><b>Flott wird eine Aufgabe frühestens mit der zweiten gewerteten Zeit.</b> Eine einzelne schnelle Antwort kann Glück sein und zählt erst als fast flott, auch wenn der Wert schon gut ist.</p>
-    <p><b>Pausen:</b> Bei einer richtigen Antwort wird die Zeit verworfen, wenn die App im Hintergrund war oder es auffällig lange gedauert hat. Die Aufgabe kommt dann später noch mal. Auffällig heißt: über 10 s und mehr als dreimal so lang wie üblich, bei neuen Aufgaben über 20 s plus Zuschlag wie in der Tabelle.</p>
+    <p><b>Pausen:</b> Bei einer richtigen Antwort wird die Zeit verworfen, wenn die App im Hintergrund war oder es auffällig lange gedauert hat. Die Aufgabe kommt dann später noch mal. Auffällig heißt: über 10 s und mehr als dreimal so lang wie üblich, bei neuen Aufgaben über 60 s plus Zuschlag wie in der Tabelle, und das nur beim ersten Mal. Danach zählt auch eine so lange Zeit.</p>
   </details>
   <details>
     <summary>Was drankommt</summary>
@@ -821,6 +822,7 @@ td small { color: var(--soft); }
     <summary>Spielstand sichern</summary>
     <p>Der Spielstand liegt nur in diesem Browser und gehört zu dieser Web-Adresse. Ein anderer Browser, ein anderes Gerät oder eine andere Adresse fängt leer an. Werden die Website-Daten gelöscht, ist er weg, samt der täglichen automatischen Sicherung.</p>
     <p>Darum ab und zu unter „Auswertung“ ganz unten <b>Exportieren</b> und die Datei woanders aufheben. <b>Importieren</b> holt sie zurück, auch auf einem neuen Gerät, und ersetzt dort den ganzen Stand.</p>
+    <p>Aus Versehen importiert, zurückgeholt oder gelöscht? <b>Vorigen Stand zurückholen</b> macht den letzten dieser Schritte rückgängig.</p>
   </details>
   <details>
     <summary>Rote Warnung am Start</summary>
@@ -914,9 +916,10 @@ function byOrder(x, y) {
   return rank(x) - rank(y) || (a.kind === 't' ? a.n - b.n : a.kind === 'm' ? a.answer - b.answer || a.b - b.b : a.p - b.p || a.t - b.t);
 }
 
+// Bei neuen Aufgaben wird nur die erste lange Zeit verworfen: Wer immer so lange rechnet, käme sonst nie voran.
 function isPause(ms, wasHidden, rec, extra = 0) {
   const v = value(rec);
-  return wasHidden || (v != null ? ms > 10000 && ms > 3 * v : ms > 20000 + extra);
+  return wasHidden || (v != null ? ms > 10000 && ms > 3 * v : !rec?.paused && ms > 60000 + extra);
 }
 
 // ~50 % Fokus, ~30 % übrige langsam/mittel, ~20 % schnell; leere Töpfe: Fokus → mittel → schnell → neu.
@@ -1134,15 +1137,25 @@ function backupDaily() {
     const raw = localStorage.getItem(STORE), cur = raw && parseStored(raw), today = dayKey(Date.now());
     if (!cur || localStorage.getItem(BACKUP + '.tag') === today) return;
     const old = localStorage.getItem(BACKUP), prev = old && parseStored(old);
-    if (prev && stateSize(cur) < stateSize(prev)) return;
+    // Nach Import oder Löschen ist der kleinere Stand gewollt: ab dem nächsten Tag wird er gesichert.
+    const ersetzt = localStorage.getItem(BACKUP + '.ersetzt');
+    if (prev && stateSize(cur) < stateSize(prev) && !(ersetzt && ersetzt < today)) return;
     if (old) localStorage.setItem(BACKUP + '.alt', old);
     localStorage.setItem(BACKUP, raw);
     localStorage.setItem(BACKUP + '.tag', today);
+    localStorage.removeItem(BACKUP + '.ersetzt');
   } catch {} // scheitert die Sicherung (Speicher voll), bleibt der Stand selbst unberührt
 }
-// Vor Import, Zurückholen und Löschen: den ersetzten Stand eine Stufe lang aufheben.
-function keepBefore() {
-  if (!readFailed) try { localStorage.setItem(STORE + '.vorher', JSON.stringify(data)); } catch {}
+// Import, Zurückholen und Löschen: ersetzt den Stand bewusst und hebt den bisherigen eine Stufe lang auf.
+// Ein leerer Stand verdrängt den aufgehobenen nicht, sonst wäre er nach zweimal Löschen weg.
+function ersetze(neu) {
+  try {
+    if (!readFailed && stateSize(data)) localStorage.setItem(STORE + '.vorher', JSON.stringify(data));
+    localStorage.setItem(BACKUP + '.ersetzt', dayKey(Date.now()));
+  } catch {}
+  readFailed = false;
+  data = neu;
+  save();
 }
 function load() {
   let raw = null, ok = null;
@@ -1150,8 +1163,8 @@ function load() {
   // sonst würde ein leerer Stand den echten überschreiben, sobald der Speicher wieder geht.
   try {
     raw = localStorage.getItem(STORE); ok = raw && parseStored(raw);
-    // Stand fehlt, Sicherung aber da: Der Speicher klemmt eher, als dass er leer ist.
-    if (raw == null && localStorage.getItem(BACKUP) != null) readFailed = true;
+    // Stand fehlt oder ist unlesbar, Sicherung aber da: nicht leer weiterüben, sondern warnen.
+    if (!ok && localStorage.getItem(BACKUP) != null) readFailed = true;
   } catch { readFailed = true; }
   // Unlesbaren Stand aufheben, statt ihn zu überschreiben; gelingt das nicht, wird nicht gespeichert.
   // Länge im Namen statt Zeit: wiederholtes Laden stapelt keine Kopien.
@@ -1175,7 +1188,6 @@ const mins = ms => `${Math.round(ms / 60000)} min`;
 const mmss = ms => { const s = Math.round(ms / 1000); return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`; };
 const hhmm = ms => new Date(ms).toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' });
 const ddmm = ms => new Date(ms).toLocaleDateString('de-DE', { day: '2-digit', month: '2-digit' });
-const unitText = key => label(key, false);
 function show(id) {
   for (const s of document.querySelectorAll('.screen')) s.hidden = s.id !== id;
   // Genau ein Verlaufseintrag, solange nicht der Start zu sehen ist: Die Zurück-Geste führt dann dorthin statt aus der App.
@@ -1189,7 +1201,7 @@ function toast(msg) {
 
 function renderStart() {
   $('warn').hidden = !readFailed;
-  $('go').disabled = $('export').disabled = readFailed; // der Export wäre leer und sähe aus wie eine Sicherung
+  $('go').disabled = $('export').disabled = $('wipe').disabled = readFailed; // der Export wäre leer und sähe aus wie eine Sicherung
   $('toBild').innerHTML = startText(data.units).replace(/^\d+ Aufgaben?/, '<b>$&</b>');
   for (const b of $('mode').children) b.setAttribute('aria-pressed', b.dataset.mode === data.settings.mode);
   for (const b of $('len').children) b.setAttribute('aria-pressed', +b.dataset.len === data.settings.len);
@@ -1344,7 +1356,7 @@ function complete(c) {
   // Nach jeder Aufgabe fortschreiben, damit Neuladen mitten in der Runde nichts verliert.
   const now = Date.now();
   if (!Q.sess) data.sessions.push(Q.sess = []);
-  Q.sess.splice(0, 6, Q.start, now, activeMs(Q.start, now, Q.hidden), Q.i, Q.results.filter(r => r.ok).length, 0);
+  Q.sess.splice(0, 6, Q.start, now, activeMs(Q.start, now, Q.hidden), Q.i, Q.results.filter(r => r.ok).length, +(Q.i < Q.len)); // bis zur letzten Aufgabe gilt sie als abgebrochen
   save();
   zeigeTier(c.firstTry ? 'freude' : 'mut');
   // Während des Blitzes werden Eingaben ignoriert, damit nichts in die nächste Aufgabe rutscht.
@@ -1360,7 +1372,6 @@ function finish() {
 }
 function quit(e) {
   quitTs = e.timeStamp;
-  if (Q?.sess && Q.i < Q.len) { Q.sess[5] = 1; save(); }
   Q = null;
   zeigeTier('ruhe');
   renderStart();
@@ -1396,7 +1407,7 @@ function renderBild() {
   $('bild').innerHTML = felder(bildKind).map(k => {
     const lv = level(k, data.units[k]), heute = !!bildRunde && k in bildRunde.before;
     const up = heute && (b.flott.includes(k) || b.hoch.includes(k));
-    return `<button class="s${RANG[lv]}${heute ? ' heute' : ''}${up ? ' up' : ''}" data-key="${k}" aria-label="${unitText(k)}: ${WORT[lv]}${heute ? ', gerade geübt' : ''}">${lv === 'schnell' ? '✓' : ''}</button>`;
+    return `<button class="s${RANG[lv]}${heute ? ' heute' : ''}${up ? ' up' : ''}" data-key="${k}" aria-label="${label(k)}: ${WORT[lv]}${heute ? ', gerade geübt' : ''}">${lv === 'schnell' ? '✓' : ''}</button>`;
   }).join('');
   $('bildInfo').textContent = 'Tipp auf ein Feld.';
 
@@ -1433,14 +1444,15 @@ function renderStats() {
       `<tr${s[5] ? ' class="abort"' : ''}><td>${ddmm(s[0])} ${hhmm(s[0])}–${hhmm(s[1])}${s[5] ? ' <small>abgebr.</small>' : ''}</td><td>${mmss(s[2])}</td><td>${s[3]}</td><td>${s[4]}</td></tr>`
     ).join('')}</tbody></table>` : '<p class="muted">Noch keine Übungsrunden.</p>';
   $('more').hidden = sessShown >= G.length;
-  let hasBackup = false;
-  try { hasBackup = !!localStorage.getItem(BACKUP); } catch {}
-  $('restore').hidden = !hasBackup;
+  for (const [id, k] of [['restore', BACKUP], ['undo', STORE + '.vorher']]) {
+    $(id).hidden = true;
+    try { $(id).hidden = !localStorage.getItem(k); } catch {}
+  }
 
   for (const b of $('kind').children) b.setAttribute('aria-pressed', b.dataset.kind === statKind);
   const cell = (k, text) => {
     const lv = level(k, data.units[k]);
-    return `<button class="lv-${lv}${k === selKey ? ' sel' : ''}" data-key="${k}" aria-label="${unitText(k)}: ${lv}">${text ?? LV_SYM[lv]}</button>`;
+    return `<button class="lv-${lv}${k === selKey ? ' sel' : ''}" data-key="${k}" aria-label="${label(k)}: ${lv}">${text ?? LV_SYM[lv]}</button>`;
   };
   let h = '';
   if (statKind === 't') for (const k of ALL) { if (k[0] === 't') h += cell(k, parts(k).n); }
@@ -1594,6 +1606,7 @@ function init() {
     selKey = b.dataset.key; renderStats();
     $('detail').scrollIntoView({ block: 'nearest' });
   });
+  const ersetzeStand = v => { ersetze(v); selKey = null; renderStart(); renderStats(); };
   $('export').addEventListener('click', () => {
     const a = document.createElement('a');
     a.href = URL.createObjectURL(new Blob([JSON.stringify(data)], { type: 'application/json' }));
@@ -1608,21 +1621,23 @@ function init() {
     const v = parseStored(await f.text());
     if (!v) return alert('Diese Datei ist keine gültige Einmal-Eins-O-Mat-Sicherung.');
     if (!confirm('Alle aktuellen Übungsdaten durch die Datei ersetzen?')) return;
-    keepBefore(); readFailed = false; // bewusste Entscheidung, den Stand zu ersetzen
-    data = v; selKey = null; save(); renderStart(); renderStats();
+    ersetzeStand(v);
   });
   $('restore').addEventListener('click', () => {
     let v = null, tag = '';
     try { v = parseStored(localStorage.getItem(BACKUP)); tag = localStorage.getItem(BACKUP + '.tag') || ''; } catch {}
     if (!v) return alert('Die Sicherung ist nicht lesbar.');
     if (!confirm(`Stand vom Beginn des ${tag.split('-').reverse().join('.')} zurückholen? Alles danach Geübte geht verloren.`)) return;
-    keepBefore(); readFailed = false; // bewusste Entscheidung, den Stand zu ersetzen
-    data = v; selKey = null; save(); renderStart(); renderStats();
+    ersetzeStand(v);
+  });
+  $('undo').addEventListener('click', () => {
+    let v = null;
+    try { v = parseStored(localStorage.getItem(STORE + '.vorher')); } catch {}
+    if (!v) return alert('Der vorige Stand ist nicht lesbar.');
+    if (confirm('Den Stand von vor dem letzten Importieren, Zurückholen oder Löschen wieder einsetzen? Er ersetzt den aktuellen.')) ersetzeStand(v);
   });
   $('wipe').addEventListener('click', () => {
-    if (!confirm('Wirklich alle Übungsdaten löschen?')) return;
-    keepBefore();
-    data = empty(); selKey = null; save(); renderStart(); renderStats();
+    if (confirm('Wirklich alle Übungsdaten löschen?')) ersetzeStand(empty());
   });
 }
 
@@ -1643,7 +1658,7 @@ function runTests() {
   ok(buildPool({}, { mode: 'teiler', rows: all }).length === 62 && buildPool({}, { mode: 'teiler', rows: [7] }).filter(k => !isPrim(k)).join() === 't:7,t:14,t:21,t:28,t:35,t:42,t:49,t:56,t:63,t:70', 'Pool Teiler');
   ok(sameSet([1, 2, 5, 10], new Set([1, 10, 5, 2])) && !sameSet([1, 2, 5, 10], new Set([1, 2, 5])) && !sameSet([1, 7], new Set([1, 7, 3])), 'Teiler: Auswahl prüfen');
   ok(tol('t:24') === 5000 && level('t:24', rec([7900])) === 'schnell' && level('t:24', rec([10100])) === 'langsam', 'Teiler: Zeitzuschlag pro Teiler');
-  ok(!isPause(24000, false, undefined, 5000) && isPause(26000, false, undefined, 5000), 'Teiler: Pausengrenze mit Zuschlag');
+  ok(!isPause(64000, false, undefined, 5000) && isPause(66000, false, undefined, 5000), 'Teiler: Pausengrenze mit Zuschlag');
   const dt = { units: {}, days: {} };
   record(dt, 't:24', { ms: 6000, correct: true, pause: false }, 1e12);
   ok(dt.units['t:24'].times[0] === 6000 && dt.days[dayKey(1e12)].r === 1 && !dt.days[dayKey(1e12)].t.length, 'Teiler: zählt am Tag, aber nicht in die Tageszeit');
@@ -1671,7 +1686,8 @@ function runTests() {
   ok(isPause(11000, false, rec([2000])), 'Pause (b) > 10 s und > 3x');
   ok(!isPause(11000, false, rec([4000])), 'keine Pause (b) unter 3x');
   ok(!isPause(9000, false, rec([2000])), 'keine Pause (b) unter 10 s');
-  ok(isPause(21000, false, undefined) && !isPause(19000, false, undefined), 'Pause (c) neue Einheit > 20 s');
+  ok(isPause(61000, false, undefined) && !isPause(59000, false, undefined), 'Pause (c) neue Einheit > 60 s');
+  ok(!isPause(61000, false, { times: [], paused: 1 }) && isPause(1000, true, { times: [], paused: 1 }), 'Pause (c) nur beim ersten Mal, verborgen immer');
 
   const units = {}, pool = buildPool({}, { mode: 'mal', rows: all });
   for (const k of pool) units[k] = rec([2000]);
@@ -1732,7 +1748,7 @@ function runTests() {
   ok(q2.queue.length === 1 && q2.queue[0].at === 9 && q2.queue[0].scored, 'Pause: einmal nach 3, gewertet');
 
   ok(level('t:97', rec([7900])) === 'schnell' && level('t:97', rec([10100])) === 'langsam' && tol('t:7') === 1000
-    && !isPause(24000, false, undefined, tol('t:97')), 'Primzahlen: Zuschlag fürs Durchprüfen');
+    && !isPause(64000, false, undefined, tol('t:97')), 'Primzahlen: Zuschlag fürs Durchprüfen');
   // Teiler: in 10 Aufgaben hintereinander höchstens eine Primzahl über 10, auch mit Fehlern und Pausen.
   const tPool = buildPool({}, { mode: 'teiler', rows: [2] }), tq = { i: 0, queue: [], recent: [] }, prims = [], gezeigt = new Set();
   rnd = seeded(11);
