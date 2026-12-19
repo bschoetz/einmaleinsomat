@@ -12,7 +12,7 @@ Alle Pfade ab dem Hauptordner des Repos.
 - `build.mjs` – setzt `index.html` aus `src/` zusammen, mit Selbsttest und
   Probestart (braucht Node und `chromium`, keine Pakete).
 - `bilder/` – Bildschirmfotos für die README, mit erfundenen Übungsdaten.
-  Von Hand aufgenommen (360×640, doppelte Auflösung), bei sichtbaren Änderungen erneuern.
+  360×640 in doppelter Auflösung, bei sichtbaren Änderungen erneuern.
 - `src/index.html` – Gerüst: Kopf, Icons, die Bildschirme. Zeilen
   `@include <Datei>` werden durch den Dateiinhalt ersetzt.
 - `src/hilfe.html` – der Bildschirm „Hilfe“.
@@ -75,6 +75,10 @@ wieder bei 23, also nie löschen. Zu welchem Commit eine Nummer gehört:
 - Daten hängen an Browser und Adresse. Anderer Browser, andere URL oder
   `file://` statt Web-Adresse = leerer Stand; per Export/Import übertragen.
   Safari kann Daten nach 7 Tagen ohne Besuch löschen.
+- Lokal geöffnete Datei in Chrome/Chromium, gemessen am 19.12.2026 unter Last: Nach dem Neuladen war der
+  `localStorage` bei etwa 3 % ganz leer (42 von 1426) und beim nächsten Laden fast immer wieder da. Da auch die
+  Sicherung fehlt, greift die Lesefehler-Sperre nicht; wer dann weiterübt, überschreibt den Stand. Über http
+  (über 3200-mal Chromium) und in Firefox (über 1800-mal) kam es nie vor. Also über einen Webserver nutzen.
 - Firefox für Android, 19.12.2026: Nach einem Upload war mehrfach die
   Auswertung leer oder die App reagierte nicht, `?test` lief, ein
   Firefox-Neustart brachte alles zurück. Nie reproduziert; Verdacht: der

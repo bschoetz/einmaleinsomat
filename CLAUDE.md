@@ -33,6 +33,9 @@ die passende Seite lesen und danach mitpflegen. Die `README.md` ist nur die kurz
 - Neue Logik als reine Funktion schreiben und im Selbsttest (`runTests()`) abdecken.
   Speichertests nur in `src/speicher.test.mjs` (Node, Ersatzobjekt): `?test` läuft live neben
   dem echten Spielstand und darf den `localStorage` nie anfassen.
+- Nach Änderungen an Oberfläche oder Abläufen nach dem Build: `node entwurf/pruefung/pruefen.mjs` (nur lokal, nicht im Repo;
+  erwartet „N Prüfungen ok“, rund 15 s, Chromium und Firefox, 360×640 und 320×560). Neue Abläufe dort ergänzen.
+  `… pruefen.mjs fotos` nimmt `bilder/` neu auf, danach ansehen. Schlägt etwas nur manchmal fehl, die Ursache suchen.
 - Sichtbare Änderungen headless rendern und ansehen (360×640), nie ein sichtbares
   Fenster öffnen. Chromium lässt sich per CDP mit Touch-Emulation steuern;
   Firefox nur per `--headless --screenshot` mit eigenem `--profile --no-remote`
@@ -137,6 +140,7 @@ Dateiliste in `docs/entwicklung.md`, Abschnitt „Dateien“.
   die Lücken zweiter Tab, fälschlich leeres Lesen, voller Speicher, veraltete
   App-Version (behoben in `6bb016e`); Eingabe/Bedienung fand nur Kosmetik.
   Nachstell-Skripte lagen im Sitzungs-Scratchpad und sind nicht im Repo.
+- 19.12.2026, Opus-Review der UX-Umsetzung (`3013439`): fünf kleine Befunde behoben, u. a. leerer Export im gesperrten Zustand.
 - 19.12.2026, drei Opus-Reviews nach Einmaleins-Bild und Schnabeltier: zwölf Befunde, alle
   behoben (u. a. Doppeltipp auf „Los!“ und ✕, „gewachsen“ nach lauter Fehlern, Enter bei
   Knopf mit Fokus, Kontraste, Speichertests im Build).
@@ -151,7 +155,7 @@ Dateiliste in `docs/entwicklung.md`, Abschnitt „Dateien“.
 - Echte Geräte: alles ist nur headless (Chromium mit Touch-Emulation, Desktop-
   Firefox) getestet, nie auf echtem Android oder iOS.
 - Export/Import mit echter Datei auf dem Handy.
-- Zurück-Geste auf echtem Handy. Der Build prüft nur Hilfe und Runde, nicht Bild, Auswertung und Neuladen.
+- Zurück-Geste auf echtem Handy. Headless prüft `entwurf/pruefung/` alle Bildschirme, der Build nur Hilfe und Runde.
 - Link-Vorschau in echten Messengern; neuer Start, Rundenende und Hilfe in Firefox.
 - Ob das Schnabeltier beim Rechnen ablenkt und ob die Zuschläge für Primzahlen passen:
   nach einigen Runden in der Auswertung nachsehen.

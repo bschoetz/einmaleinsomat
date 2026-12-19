@@ -60,7 +60,7 @@ h1, h2, h3 { margin: 0; line-height: 1.15; }
 .danger { color: var(--bad); }
 svg.ic { width: .9em; height: .9em; margin-right: .4em; vertical-align: -.08em; fill: currentColor; pointer-events: none; }
 i.ic { font-style: normal; margin-right: .35em; pointer-events: none; }
-.big:disabled { opacity: .4; pointer-events: none; }
+.big:disabled, .plain:disabled { opacity: .4; pointer-events: none; }
 
 /* Start */
 #start { display: flex; flex-direction: column; gap: 12px; }
@@ -128,8 +128,10 @@ legend { font-size: 18px; font-weight: 800; margin-bottom: 8px; padding: 0; }
   min-width: 2.4em; height: 1.35em; padding: 0 0.25em; border-radius: 18px;
   border: 3px dashed var(--line); background: var(--bg);
   font-weight: 900; line-height: 1.2; font-variant-numeric: tabular-nums; color: var(--teal);
-  transition: border-color 0.24s, color 0.24s;
+  transition: border-color 0.24s;
 }
+/* Nur Rot und Grün blenden ein; die nächste Ziffer ist sofort türkis, sonst sähe sie kurz falsch aus. */
+#quiz.fix #entry.falsch, #quiz.ok #entry { transition: border-color 0.24s, color 0.24s; }
 #quiz.fix #tpad button { transition: background-color 0.24s; }
 #quiz.ok #entry { border-style: solid; border-color: var(--good); color: var(--good); }
 #quiz.fix #entry { border-color: var(--bad); }
@@ -216,8 +218,8 @@ legend { font-size: 18px; font-weight: 800; margin-bottom: 8px; padding: 0; }
 #bild .s2 { --h: 60%; }
 #bild .s3 { --h: 100%; border-color: var(--teal); }
 #bild .heute { outline: 2px solid var(--ink); }
-#bild .up { outline-color: var(--accent); animation: wachsen 0.5s ease-out; }
-#bild .sel { outline: 3px solid var(--ink); transform: scale(1.3); z-index: 1; pointer-events: none; } /* verdeckt sonst die Nachbarn */
+#bild .up { z-index: 1; outline-color: var(--accent); animation: wachsen 0.5s ease-out; }
+#bild .sel { outline: 3px solid var(--ink); transform: scale(1.3); z-index: 2; pointer-events: none; } /* verdeckt sonst die Nachbarn */
 @media (max-height: 720px) { /* so hoch, dass auch zweizeilige Sätze ohne Scrollen passen (ab 320×560) */
   #end { gap: 5px; }
   #end h2 { font-size: 24px; }
@@ -566,7 +568,7 @@ td small { color: var(--soft); }
   </div>
   <div id="warn" hidden>
     Der Spielstand konnte gerade nicht gelesen werden. Er ist nicht gelöscht. Bitte den Browser ganz schließen und neu öffnen. Bis dahin wird nichts gespeichert.
-    <button id="toDaten" class="plain">Hilft das nicht: zur Sicherung</button>
+    <button id="toDaten" class="plain">Hilft das nicht: zu den Daten</button>
   </div>
   <fieldset>
     <legend>Was üben?</legend>
@@ -755,7 +757,7 @@ td small { color: var(--soft); }
   <header>
     <button id="helpBack" class="plain" aria-label="Zurück">←</button>
     <h2>Hilfe</h2>
-    <p id="build" class="muted">Build 28<br>19.12.2026, 22:25</p>
+    <p id="build" class="muted">Build 29<br>19.12.2026, 22:28</p>
   </header>
   <!-- Ufer und Schnabeltier kopiert init() hierher, wie auf dem Start. -->
   <div class="ufer"><p class="blase">Hallo! So übst du hier das Einmaleins.</p></div>
@@ -825,7 +827,7 @@ td small { color: var(--soft); }
     <p>Die App konnte den Spielstand nicht lesen. Damit nichts überschrieben wird, startet sie keine Runde und speichert nichts.</p>
     <ol>
       <li>Browser ganz schließen und neu öffnen.</li>
-      <li>Bleibt die Warnung: den Knopf darin antippen (er führt zu „Daten“ in der Auswertung), dann „Sicherung zurückholen“ wählen oder eine exportierte Datei importieren. Was nach dieser Sicherung geübt wurde, fehlt dann.</li>
+      <li>Bleibt die Warnung: den Knopf darin antippen (er führt zu „Daten“ in der Auswertung), dann „Sicherung zurückholen“ wählen, falls angezeigt, oder eine exportierte Datei importieren. Was nach dieser Sicherung geübt wurde, fehlt dann.</li>
     </ol>
   </details>
   <p class="muted">Der Quelltext der App liegt auf GitHub: <a href="https://github.com/bschoetz/einmaleinsomat" target="_blank" rel="noopener">bschoetz/einmaleinsomat</a><br>© 2026 Benjamin Schötz, <a href="https://github.com/bschoetz/einmaleinsomat/blob/master/LICENSE" target="_blank" rel="noopener">MIT-Lizenz</a></p>
@@ -1187,7 +1189,7 @@ function toast(msg) {
 
 function renderStart() {
   $('warn').hidden = !readFailed;
-  $('go').disabled = readFailed;
+  $('go').disabled = $('export').disabled = readFailed; // der Export wäre leer und sähe aus wie eine Sicherung
   $('toBild').innerHTML = startText(data.units).replace(/^\d+ Aufgaben?/, '<b>$&</b>');
   for (const b of $('mode').children) b.setAttribute('aria-pressed', b.dataset.mode === data.settings.mode);
   for (const b of $('len').children) b.setAttribute('aria-pressed', +b.dataset.len === data.settings.len);

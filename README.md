@@ -11,7 +11,7 @@ Eine Auswertung zeigt, wo es hapert und wie viel geübt wurde.
   <img src="bilder/richtig.png" width="19%" alt="Richtige Antwort: Das Schnabeltier freut sich">
   <img src="bilder/falsch.png" width="19%" alt="Falsche Antwort: Das Schnabeltier zeigt die Lösung in der Sprechblase">
   <img src="bilder/bild.png" width="19%" alt="Rundenende mit dem Einmaleins-Bild">
-  <img src="bilder/auswertung.png" width="19%" alt="Auswertung mit Übungszeiten">
+  <img src="bilder/auswertung.png" width="19%" alt="Auswertung mit Übungszeit und dem Raster der Mal-Aufgaben">
 </p>
 
 - Ohne sichtbaren Timer, Punkte oder Serien; ein Einmaleins-Bild zeigt den Fortschritt.
@@ -20,7 +20,8 @@ Eine Auswertung zeigt, wo es hapert und wie viel geübt wurde.
 
 ## Loslegen
 
-`index.html` herunterladen und im Browser öffnen oder auf einen Webserver legen. Auf dem
+`index.html` herunterladen und auf einen Webserver legen. Zum Ausprobieren reicht es, die Datei im
+Browser zu öffnen; in Chrome kann dabei aber der Spielstand verloren gehen. Auf dem
 Handy am besten „Zum Home-Bildschirm hinzufügen“. Modus, Reihen und Anzahl wählen, dann
 „Los!“. Regeln für Kind und Eltern stehen in der App unter „Hilfe“.
 
