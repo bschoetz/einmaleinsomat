@@ -417,7 +417,7 @@ function activeMs(start, end, hidden) {
 function groupSessions(sessions, gap = 15 * 60000) {
   const out = [];
   for (const s of sessions) {
-    const g = out.at(-1);
+    const g = out[out.length - 1];
     if (g && s[0] - g[1] < gap) { g[1] = s[1]; g[2] += s[2]; g[3] += s[3]; g[4] += s[4]; g[5] &= s[5]; }
     else out.push([...s]);
   }
@@ -470,8 +470,12 @@ function parseStored(raw) { try { return validate(JSON.parse(raw)); } catch { re
 // ---------- Speicher ----------
 let data, warned = false, persistAsked = false;
 function load() {
-  try { const raw = localStorage.getItem(STORE); return (raw && parseStored(raw)) || empty(); }
-  catch { return empty(); }
+  try {
+    const raw = localStorage.getItem(STORE), ok = raw && parseStored(raw);
+    // Unlesbaren Altbestand aufheben, statt ihn beim nächsten Speichern zu überschreiben.
+    if (raw && !ok) localStorage.setItem(STORE + '.unlesbar', raw);
+    return ok || empty();
+  } catch { return empty(); }
 }
 function save() {
   for (const k of Object.keys(data.days).sort().reverse().slice(DAYS_KEPT)) delete data.days[k];
@@ -718,7 +722,10 @@ function init() {
     if (document.visibilityState === 'hidden') {
       if (Q.cur) Q.cur.hidden = true;
       Q.hidden.push([Date.now()]);
-    } else if (Q.hidden.length && Q.hidden.at(-1).length === 1) Q.hidden.at(-1).push(Date.now());
+    } else {
+      const h = Q.hidden[Q.hidden.length - 1];
+      if (h && h.length === 1) h.push(Date.now());
+    }
   });
 
   $('kind').addEventListener('click', e => {
