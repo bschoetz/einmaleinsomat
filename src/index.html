@@ -47,7 +47,10 @@
     <h1>Einmal-Eins-<span>O</span>-Mat</h1>
     <button id="toBild" class="blase"></button>
   </div>
-  <p id="warn" hidden style="margin:0;padding:12px 14px;border-radius:14px;background:var(--bad);color:var(--accent-ink);font-weight:700">Der Spielstand konnte gerade nicht gelesen werden. Er ist nicht gelöscht. Bitte den Browser ganz schließen und neu öffnen. Bis dahin wird nichts gespeichert. Hilft das nicht: Auswertung öffnen und „Sicherung zurückholen“.</p>
+  <div id="warn" hidden>
+    Der Spielstand konnte gerade nicht gelesen werden. Er ist nicht gelöscht. Bitte den Browser ganz schließen und neu öffnen. Bis dahin wird nichts gespeichert.
+    <button id="toDaten" class="plain">Hilft das nicht: zur Sicherung</button>
+  </div>
   <fieldset>
     <legend>Was üben?</legend>
     <div class="seg" id="mode">
@@ -112,7 +115,7 @@
   <div id="bildArt">
     <button data-art="m" aria-label="Mal">×</button><button data-art="d" aria-label="Geteilt">÷</button><button data-art="t" aria-label="Teiler">∣</button>
   </div>
-  <div id="bild"></div>
+  <div id="bildRahmen"><div id="bild"></div></div>
   <p id="bildInfo" aria-live="polite"></p>
   <p id="bildSum"></p>
   <div class="row2">
@@ -127,10 +130,8 @@
     <h2>Auswertung</h2>
   </header>
   <div>
-    <h3>Übungszeiten</h3>
+    <h3>Übungszeit</h3>
     <div class="sums" id="sums"></div>
-    <div id="sessions"></div>
-    <button id="more" class="plain" hidden><svg class="ic" aria-hidden="true"><use href="#i-more"/></svg>Mehr anzeigen</button>
   </div>
   <div class="tabs" id="kind">
     <button class="plain" data-kind="m"><i class="ic" aria-hidden="true">×</i>Mal</button>
@@ -147,8 +148,17 @@
   </div>
   <div id="detail"><span class="muted">Tippe auf ein Feld für Details.</span></div>
   <div><h3>Hier hapert's</h3><ol class="list" id="worst"></ol></div>
-  <div><h3>Tagesverlauf</h3><div id="days"></div></div>
   <div>
+    <h3>Übungszeiten</h3>
+    <div id="sessions"></div>
+    <button id="more" class="plain" hidden><svg class="ic" aria-hidden="true"><use href="#i-more"/></svg>Mehr anzeigen</button>
+  </div>
+  <div>
+    <h3>Tagesverlauf</h3>
+    <div id="days"></div>
+    <button id="moreDays" class="plain" hidden><svg class="ic" aria-hidden="true"><use href="#i-more"/></svg>Mehr anzeigen</button>
+  </div>
+  <div id="daten">
     <h3>Daten</h3>
     <div class="tools">
       <button class="plain" id="export"><svg class="ic" aria-hidden="true"><use href="#i-down"/></svg>Exportieren</button>

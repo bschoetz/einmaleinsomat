@@ -19,6 +19,8 @@ function toast(msg) {
 }
 
 function renderStart() {
+  $('warn').hidden = !readFailed;
+  $('go').disabled = readFailed;
   $('toBild').innerHTML = startText(data.units).replace(/^\d+ Aufgaben?/, '<b>$&</b>');
   for (const b of $('mode').children) b.setAttribute('aria-pressed', b.dataset.mode === data.settings.mode);
   for (const b of $('len').children) b.setAttribute('aria-pressed', +b.dataset.len === data.settings.len);

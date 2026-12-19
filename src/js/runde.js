@@ -7,6 +7,7 @@ function startRound() {
   if (readFailed) return alert('Der Spielstand konnte nicht gelesen werden. Bitte den Browser ganz schließen und neu öffnen.');
   Q = { len: data.settings.len, i: 0, queue: [], recent: [], results: [], before: {}, cur: null, start: Date.now(), hidden: [], sess: null };
   $('dots').innerHTML = '<i></i>'.repeat(Q.len);
+  $('dots').style.setProperty('--spalten', Q.len < 30 ? Q.len : Math.ceil(Q.len / 2)); // lange Runden in zwei Zeilen
   show('quiz');
   ask();
 }
@@ -52,7 +53,16 @@ function renderT() {
     b.classList.toggle('bad', fix && c.sel.has(n) && !c.want.includes(n));
   }
 }
-function renderEntry() { $('entry').textContent = Q.cur.entry || '\u00a0'; }
+function renderEntry() {
+  $('entry').textContent = Q.cur.entry || '\u00a0';
+  $('entry').classList.remove('falsch');
+}
+// Die falsche Eingabe bleibt rot stehen, bis die nächste Taste kommt: So sieht das Kind, ob es vertippt oder verrechnet war.
+function falscheEingabe(c, satz) {
+  c.entry = '';
+  $('entry').classList.add('falsch');
+  $('hint').innerHTML = `<b>${c.text} = ${c.answer}</b>${satz}`;
+}
 
 function key(k, ts) {
   const c = Q?.cur;
@@ -94,15 +104,12 @@ function judge(c, ok, ts) {
         : 'Grün umrandet ist richtig. Stell es so ein und tipp Fertig.';
       return renderT();
     }
-    c.entry = '';
-    $('hint').innerHTML = `<b>${c.text} = ${c.answer}</b>Tipp die ${c.answer} einmal ab.`;
-    return renderEntry();
+    return falscheEingabe(c, `Tipp die ${c.answer} einmal ab.`);
   }
   if (ok) return complete(c);
   if (c.want && isPrim(c.key)) return; // die Erklärung zur Primzahl bleibt stehen
   if (c.want) { $('hint').textContent = 'Noch nicht ganz: grün umrandete antippen, rote wieder weg.'; return renderT(); }
-  c.entry = '';
-  renderEntry();
+  falscheEingabe(c, `Noch nicht. Tipp die ${c.answer}.`);
 }
 function complete(c) {
   c.phase = 'flash';

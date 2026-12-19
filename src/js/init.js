@@ -1,7 +1,6 @@
 function init() {
   data = load();
   data.settings.mode = 'beides'; // bei jedem Laden, damit nicht unbemerkt nur Mal geübt wird
-  $('warn').hidden = !readFailed;
   $('rows').innerHTML = Array.from({ length: 10 }, (_, i) => `<button data-row="${i + 1}">${i + 1}</button>`).join('');
   renderStart();
   for (const ufer of [$('brand'), document.querySelector('#help .ufer')]) {
@@ -39,11 +38,13 @@ function init() {
   $('bild').addEventListener('click', e => {
     const b = e.target.closest('button'); if (b) tippBild(b);
   });
-  $('toStats').addEventListener('click', () => { sessShown = 30; renderStats(); show('stats'); $('stats').scrollTop = 0; });
+  $('toStats').addEventListener('click', openStats);
+  $('toDaten').addEventListener('click', () => { openStats(); $('daten').scrollIntoView(); });
   $('back').addEventListener('click', () => show('start'));
   $('toHelp').addEventListener('click', () => { show('help'); $('help').scrollTop = 0; });
   $('helpBack').addEventListener('click', () => show('start'));
   $('more').addEventListener('click', () => { sessShown += 30; renderStats(); });
+  $('moreDays').addEventListener('click', () => { daysShown += 30; renderStats(); });
 
   for (const [pad, fn, attr] of [[$('pad'), key, 'k'], [$('tpad'), tkey, 't']]) {
     // pointerdown statt click: zählt sofort beim Aufsetzen, auch bei überlappenden Fingern.
@@ -100,6 +101,7 @@ function init() {
   $('grid').addEventListener('click', e => {
     const b = e.target.closest('button'); if (!b) return;
     selKey = b.dataset.key; renderStats();
+    $('detail').scrollIntoView({ block: 'nearest' });
   });
   $('export').addEventListener('click', () => {
     const a = document.createElement('a');
@@ -115,7 +117,7 @@ function init() {
     const v = parseStored(await f.text());
     if (!v) return alert('Diese Datei ist keine gültige Einmal-Eins-O-Mat-Sicherung.');
     if (!confirm('Alle aktuellen Übungsdaten durch die Datei ersetzen?')) return;
-    keepBefore(); readFailed = false; $('warn').hidden = true; // bewusste Entscheidung, den Stand zu ersetzen
+    keepBefore(); readFailed = false; // bewusste Entscheidung, den Stand zu ersetzen
     data = v; selKey = null; save(); renderStart(); renderStats();
   });
   $('restore').addEventListener('click', () => {
@@ -123,7 +125,7 @@ function init() {
     try { v = parseStored(localStorage.getItem(BACKUP)); tag = localStorage.getItem(BACKUP + '.tag') || ''; } catch {}
     if (!v) return alert('Die Sicherung ist nicht lesbar.');
     if (!confirm(`Stand vom Beginn des ${tag.split('-').reverse().join('.')} zurückholen? Alles danach Geübte geht verloren.`)) return;
-    keepBefore(); readFailed = false; $('warn').hidden = true; // bewusste Entscheidung, den Stand zu ersetzen
+    keepBefore(); readFailed = false; // bewusste Entscheidung, den Stand zu ersetzen
     data = v; selKey = null; save(); renderStart(); renderStats();
   });
   $('wipe').addEventListener('click', () => {

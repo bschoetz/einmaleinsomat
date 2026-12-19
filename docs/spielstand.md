@@ -18,7 +18,7 @@ Oberste Regel: Der Spielstand darf nie kaputtgehen. Alles liegt im
 - Lesefehler-Sperre: Wirft der Browser beim Lesen einen Fehler, fehlt der Stand
   obwohl eine Sicherung da ist, oder lässt sich ein unlesbarer Stand nicht
   aufheben, zeigt der Start eine rote Warnung. Dann startet keine Runde und es
-  wird nichts gespeichert. Ausweg: Browser neu starten, sonst „Sicherung
+  wird nichts gespeichert („Los!“ ist gesperrt, ein Knopf in der Warnung führt zu „Daten“). Ausweg: Browser neu starten, sonst „Sicherung
   zurückholen“ oder Import (beides hebt die Sperre bewusst auf).
 - Zweiter Tab: Speichert ein anderer Tab, lädt dieser neu, statt dessen Stand
   mit seinem älteren zu überschreiben.

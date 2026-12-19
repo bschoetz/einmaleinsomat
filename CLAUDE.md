@@ -94,6 +94,8 @@ Dateiliste in `docs/entwicklung.md`, Abschnitt „Dateien“.
   des Nutzers: die letzten gelben Felder kamen kaum noch dran).
 - Zurück-Geste (19.12.2026, vom Nutzer gewählt): beendet die Runde wie ✕, ohne Rückfrage. `show()` hält
   genau einen Verlaufseintrag (`'offen'`), `popstate` in `init.js` führt zum Start. Kein `beforeunload`.
+- UX-Review (19.12.2026, Fable, Konzept in `entwurf/ux-review/`, nur lokal): Raster vor den Listen, Bild groß, falsche
+  Eingabe bleibt stehen, vom Nutzer bestätigt. Abgelehnt: Knopf „Alle“ bei den Reihen, Zahlen am Rand des Bildes.
 - Kein `navigator.storage.persist()` und kein `Array.prototype.at()`.
 - Übungszeiten werden nur für die Anzeige zusammengefasst (< 15 min Abstand);
   gespeichert bleiben Einzelrunden, die Dauer ist die Summe der aktiven Zeiten.

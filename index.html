@@ -60,10 +60,14 @@ h1, h2, h3 { margin: 0; line-height: 1.15; }
 .danger { color: var(--bad); }
 svg.ic { width: .9em; height: .9em; margin-right: .4em; vertical-align: -.08em; fill: currentColor; pointer-events: none; }
 i.ic { font-style: normal; margin-right: .35em; pointer-events: none; }
+.big:disabled { opacity: .4; pointer-events: none; }
 
 /* Start */
 #start { display: flex; flex-direction: column; gap: 12px; }
 #go { min-height: 76px; }
+#warn { padding: 12px 14px; border-radius: 14px; background: var(--bad); color: var(--accent-ink); font-weight: 700; }
+#warn[hidden] { display: none; }
+#warn button { display: block; width: 100%; margin-top: 8px; padding: 0 8px; color: var(--ink); font-size: 16px; }
 #brand {
   --th: clamp(68px, calc(25dvh - 72px), 88px); --tw: calc(var(--th) * 1.099);
   flex: none; height: var(--th); cursor: pointer;
@@ -98,8 +102,11 @@ legend { font-size: 18px; font-weight: 800; margin-bottom: 8px; padding: 0; }
   width: 44px; height: 44px; flex: none; border: 0; border-radius: 14px;
   background: var(--card); font-size: 22px; color: var(--soft);
 }
-#dots { display: flex; align-items: center; gap: 3px; flex: 1; min-width: 0; justify-content: center; }
-#dots i { flex: 1; max-width: 8px; aspect-ratio: 1; border-radius: 50%; background: var(--line); }
+#dots {
+  display: grid; grid-template-columns: repeat(var(--spalten), minmax(0, 8px)); grid-auto-rows: 12px; gap: 3px;
+  align-items: center; flex: 1; min-width: 0; justify-content: center;
+}
+#dots i { width: 100%; aspect-ratio: 1; border-radius: 50%; background: color-mix(in srgb, var(--soft) 60%, var(--bg)); }
 #dots i.done { background: var(--good); aspect-ratio: auto; height: 12px; border-radius: 4px; } /* höher: nicht nur an der Farbe erkennbar */
 #dots i.miss { background: var(--mittel); }
 /* Rechentafel und darunter das Ufer mit dem Schnabeltier; --tf Schrift der Tafel, --th/--tw Höhe/Breite des Tiers. */
@@ -126,6 +133,7 @@ legend { font-size: 18px; font-weight: 800; margin-bottom: 8px; padding: 0; }
 #quiz.fix #tpad button { transition: background-color 0.24s; }
 #quiz.ok #entry { border-style: solid; border-color: var(--good); color: var(--good); }
 #quiz.fix #entry { border-color: var(--bad); }
+#quiz.fix #entry.falsch { color: var(--bad); }
 .ufer { position: relative; flex: 1; width: 100%; min-height: var(--th); }
 .ufer .st { position: absolute; right: 0; bottom: -1px; width: var(--tw); }
 .szene {
@@ -185,6 +193,7 @@ legend { font-size: 18px; font-weight: 800; margin-bottom: 8px; padding: 0; }
 #end p:empty { display: none; }
 #end #endMsg { font-size: 18px; font-weight: 700; }
 #endMore, #bildInfo { color: var(--soft); }
+#end #bildInfo { min-height: 2.6em; line-height: 1.3; } /* Platz für zwei Zeilen, sonst ändert das Bild beim Antippen seine Größe */
 #bildSum { font-weight: 700; }
 #bildArt { display: flex; justify-content: center; gap: 8px; }
 #bildArt[hidden] { display: none; }
@@ -194,25 +203,27 @@ legend { font-size: 18px; font-weight: 800; margin-bottom: 8px; padding: 0; }
 }
 #bildArt button[aria-pressed="true"] { background: var(--teal); border-color: var(--teal); color: var(--bg); }
 /* Füllhöhe = Stufe, dazu ein Haken: nicht nur über die Farbe lesbar. */
-#bild { display: grid; grid-template-columns: repeat(10, 1fr); gap: 3px; width: min(100%, 40dvh); margin: 0 auto; }
+/* Der Rahmen nimmt den freien Platz, das Bild wird darin so groß, wie es ohne Scrollen geht. */
+#bildRahmen { flex: 1 1 0; min-height: 36dvh; max-height: min(100vw - 32px, 448px); container-type: size; }
+#bild { display: grid; grid-template-columns: repeat(10, 1fr); gap: 3px; width: min(100%, 36dvh); width: min(100cqw, 100cqh); margin: 0 auto; }
 #bild button {
-  aspect-ratio: 1; min-width: 0; padding: 0; border: 1.5px solid var(--neu); border-radius: 4px; color: var(--bg);
+  position: relative; aspect-ratio: 1; min-width: 0; padding: 0; border: 1.5px solid var(--neu); border-radius: 4px; color: var(--bg);
   font-size: 11px; font-weight: 900; line-height: 1;
   background: linear-gradient(to top, var(--teal) var(--h, 0%), var(--card) 0);
 }
+#bild button::after { content: ""; position: absolute; inset: -3px; } /* Rand und halbe Lücke nehmen den Tipp mit an */
 #bild .s1 { --h: 30%; }
 #bild .s2 { --h: 60%; }
 #bild .s3 { --h: 100%; border-color: var(--teal); }
 #bild .heute { outline: 2px solid var(--ink); }
 #bild .up { outline-color: var(--accent); animation: wachsen 0.5s ease-out; }
-#bild .sel { outline: 3px solid var(--ink); transform: scale(1.3); z-index: 1; }
+#bild .sel { outline: 3px solid var(--ink); transform: scale(1.3); z-index: 1; pointer-events: none; } /* verdeckt sonst die Nachbarn */
 @media (max-height: 720px) { /* so hoch, dass auch zweizeilige Sätze ohne Scrollen passen (ab 320×560) */
   #end { gap: 5px; }
   #end h2 { font-size: 24px; }
   #end p { font-size: 14px; }
   #end .big, #end .plain { min-height: 52px; }
 }
-@media (max-height: 600px) { #bild { width: min(100%, 36dvh); } }
 @keyframes wachsen { 40% { transform: scale(1.5); } }
 @media (prefers-reduced-motion: reduce) { #bild .up { animation: none; } }
 .list { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
@@ -261,7 +272,7 @@ th:first-child, td:first-child { text-align: left; }
 th { color: var(--soft); font-weight: 700; font-size: 13px; }
 tr.abort td { color: var(--soft); }
 td small { color: var(--soft); }
-#more { width: 100%; margin-top: 8px; }
+#more, #moreDays { width: 100%; margin-top: 8px; }
 .tools { display: flex; flex-wrap: wrap; gap: 8px; }
 
 /* Hilfe */
@@ -286,7 +297,9 @@ td small { color: var(--soft); }
 #help details table { width: calc(100% - 28px); font-size: 14px; }
 #help details th { vertical-align: bottom; line-height: 1.25; font-size: 12px; }
 #help details th small { display: block; font-size: 12px; font-weight: 400; }
-#help details td:not(:first-child), #help details th { white-space: nowrap; padding-inline: 2px 0; }
+#help details td:not(:first-child), #help details th { white-space: nowrap; padding-inline: 8px 0; }
+#help details tr > :first-child { padding-inline: 0; }
+@media (max-width: 340px) { #help details table, #help details th, #help details th small { font-size: 11.5px; } }
 #help a { color: var(--teal); }
 
 #toast {
@@ -551,7 +564,10 @@ td small { color: var(--soft); }
     <h1>Einmal-Eins-<span>O</span>-Mat</h1>
     <button id="toBild" class="blase"></button>
   </div>
-  <p id="warn" hidden style="margin:0;padding:12px 14px;border-radius:14px;background:var(--bad);color:var(--accent-ink);font-weight:700">Der Spielstand konnte gerade nicht gelesen werden. Er ist nicht gelöscht. Bitte den Browser ganz schließen und neu öffnen. Bis dahin wird nichts gespeichert. Hilft das nicht: Auswertung öffnen und „Sicherung zurückholen“.</p>
+  <div id="warn" hidden>
+    Der Spielstand konnte gerade nicht gelesen werden. Er ist nicht gelöscht. Bitte den Browser ganz schließen und neu öffnen. Bis dahin wird nichts gespeichert.
+    <button id="toDaten" class="plain">Hilft das nicht: zur Sicherung</button>
+  </div>
   <fieldset>
     <legend>Was üben?</legend>
     <div class="seg" id="mode">
@@ -680,7 +696,7 @@ td small { color: var(--soft); }
   <div id="bildArt">
     <button data-art="m" aria-label="Mal">×</button><button data-art="d" aria-label="Geteilt">÷</button><button data-art="t" aria-label="Teiler">∣</button>
   </div>
-  <div id="bild"></div>
+  <div id="bildRahmen"><div id="bild"></div></div>
   <p id="bildInfo" aria-live="polite"></p>
   <p id="bildSum"></p>
   <div class="row2">
@@ -695,10 +711,8 @@ td small { color: var(--soft); }
     <h2>Auswertung</h2>
   </header>
   <div>
-    <h3>Übungszeiten</h3>
+    <h3>Übungszeit</h3>
     <div class="sums" id="sums"></div>
-    <div id="sessions"></div>
-    <button id="more" class="plain" hidden><svg class="ic" aria-hidden="true"><use href="#i-more"/></svg>Mehr anzeigen</button>
   </div>
   <div class="tabs" id="kind">
     <button class="plain" data-kind="m"><i class="ic" aria-hidden="true">×</i>Mal</button>
@@ -715,8 +729,17 @@ td small { color: var(--soft); }
   </div>
   <div id="detail"><span class="muted">Tippe auf ein Feld für Details.</span></div>
   <div><h3>Hier hapert's</h3><ol class="list" id="worst"></ol></div>
-  <div><h3>Tagesverlauf</h3><div id="days"></div></div>
   <div>
+    <h3>Übungszeiten</h3>
+    <div id="sessions"></div>
+    <button id="more" class="plain" hidden><svg class="ic" aria-hidden="true"><use href="#i-more"/></svg>Mehr anzeigen</button>
+  </div>
+  <div>
+    <h3>Tagesverlauf</h3>
+    <div id="days"></div>
+    <button id="moreDays" class="plain" hidden><svg class="ic" aria-hidden="true"><use href="#i-more"/></svg>Mehr anzeigen</button>
+  </div>
+  <div id="daten">
     <h3>Daten</h3>
     <div class="tools">
       <button class="plain" id="export"><svg class="ic" aria-hidden="true"><use href="#i-down"/></svg>Exportieren</button>
@@ -732,7 +755,7 @@ td small { color: var(--soft); }
   <header>
     <button id="helpBack" class="plain" aria-label="Zurück">←</button>
     <h2>Hilfe</h2>
-    <p id="build" class="muted">Build 26<br>19.12.2026, 21:58</p>
+    <p id="build" class="muted">Build 28<br>19.12.2026, 22:25</p>
   </header>
   <!-- Ufer und Schnabeltier kopiert init() hierher, wie auf dem Start. -->
   <div class="ufer"><p class="blase">Hallo! So übst du hier das Einmaleins.</p></div>
@@ -802,7 +825,7 @@ td small { color: var(--soft); }
     <p>Die App konnte den Spielstand nicht lesen. Damit nichts überschrieben wird, startet sie keine Runde und speichert nichts.</p>
     <ol>
       <li>Browser ganz schließen und neu öffnen.</li>
-      <li>Bleibt die Warnung: „Auswertung“ öffnen und ganz unten „Sicherung zurückholen“ antippen oder eine exportierte Datei importieren. Was nach dieser Sicherung geübt wurde, fehlt dann.</li>
+      <li>Bleibt die Warnung: den Knopf darin antippen (er führt zu „Daten“ in der Auswertung), dann „Sicherung zurückholen“ wählen oder eine exportierte Datei importieren. Was nach dieser Sicherung geübt wurde, fehlt dann.</li>
     </ol>
   </details>
   <p class="muted">Der Quelltext der App liegt auf GitHub: <a href="https://github.com/bschoetz/einmaleinsomat" target="_blank" rel="noopener">bschoetz/einmaleinsomat</a><br>© 2026 Benjamin Schötz, <a href="https://github.com/bschoetz/einmaleinsomat/blob/master/LICENSE" target="_blank" rel="noopener">MIT-Lizenz</a></p>
@@ -1163,6 +1186,8 @@ function toast(msg) {
 }
 
 function renderStart() {
+  $('warn').hidden = !readFailed;
+  $('go').disabled = readFailed;
   $('toBild').innerHTML = startText(data.units).replace(/^\d+ Aufgaben?/, '<b>$&</b>');
   for (const b of $('mode').children) b.setAttribute('aria-pressed', b.dataset.mode === data.settings.mode);
   for (const b of $('len').children) b.setAttribute('aria-pressed', +b.dataset.len === data.settings.len);
@@ -1203,6 +1228,7 @@ function startRound() {
   if (readFailed) return alert('Der Spielstand konnte nicht gelesen werden. Bitte den Browser ganz schließen und neu öffnen.');
   Q = { len: data.settings.len, i: 0, queue: [], recent: [], results: [], before: {}, cur: null, start: Date.now(), hidden: [], sess: null };
   $('dots').innerHTML = '<i></i>'.repeat(Q.len);
+  $('dots').style.setProperty('--spalten', Q.len < 30 ? Q.len : Math.ceil(Q.len / 2)); // lange Runden in zwei Zeilen
   show('quiz');
   ask();
 }
@@ -1248,7 +1274,16 @@ function renderT() {
     b.classList.toggle('bad', fix && c.sel.has(n) && !c.want.includes(n));
   }
 }
-function renderEntry() { $('entry').textContent = Q.cur.entry || '\u00a0'; }
+function renderEntry() {
+  $('entry').textContent = Q.cur.entry || '\u00a0';
+  $('entry').classList.remove('falsch');
+}
+// Die falsche Eingabe bleibt rot stehen, bis die nächste Taste kommt: So sieht das Kind, ob es vertippt oder verrechnet war.
+function falscheEingabe(c, satz) {
+  c.entry = '';
+  $('entry').classList.add('falsch');
+  $('hint').innerHTML = `<b>${c.text} = ${c.answer}</b>${satz}`;
+}
 
 function key(k, ts) {
   const c = Q?.cur;
@@ -1290,15 +1325,12 @@ function judge(c, ok, ts) {
         : 'Grün umrandet ist richtig. Stell es so ein und tipp Fertig.';
       return renderT();
     }
-    c.entry = '';
-    $('hint').innerHTML = `<b>${c.text} = ${c.answer}</b>Tipp die ${c.answer} einmal ab.`;
-    return renderEntry();
+    return falscheEingabe(c, `Tipp die ${c.answer} einmal ab.`);
   }
   if (ok) return complete(c);
   if (c.want && isPrim(c.key)) return; // die Erklärung zur Primzahl bleibt stehen
   if (c.want) { $('hint').textContent = 'Noch nicht ganz: grün umrandete antippen, rote wieder weg.'; return renderT(); }
-  c.entry = '';
-  renderEntry();
+  falscheEingabe(c, `Noch nicht. Tipp die ${c.answer}.`);
 }
 function complete(c) {
   c.phase = 'flash';
@@ -1388,7 +1420,7 @@ function tippBild(b) {
 }
 
 // Auswertung
-let statKind = 'm', selKey = null, sessShown = 30;
+let statKind = 'm', selKey = null, sessShown = 5, daysShown = 7;
 const LV_SYM = { neu: '·', langsam: '!', mittel: '~', schnell: '✓' };
 const cellKey = (r, c) => statKind === 'm' ? multOf(r, c) : `d:${r * c}:${r}`;
 function renderStats() {
@@ -1433,11 +1465,13 @@ function renderStats() {
   for (const s of S) perDay[dayKey(s[0])] = (perDay[dayKey(s[0])] || 0) + s[2];
   const days = Object.keys(data.days).sort().reverse();
   $('days').innerHTML = days.length ? `<table><thead><tr><th>Tag</th><th>Aufg.</th><th>richtig</th><th>Zeit</th><th>Übung</th></tr></thead><tbody>${
-    days.map(k => {
+    days.slice(0, daysShown).map(k => {
       const d = data.days[k], m = median(d.t), [, mo, da] = k.split('-');
       return `<tr><td>${da}.${mo}.</td><td>${d.n}</td><td>${d.n ? Math.round(100 * d.r / d.n) : 0} %</td><td>${m == null ? '–' : secs(m)}</td><td>${mins(perDay[k] || 0)}</td></tr>`;
     }).join('')}</tbody></table><p class="muted" style="font-size:13px;margin-top:6px">Zeit = Median pro Aufgabe, Übung = aktive Übungszeit.</p>` : '<p class="muted">Noch keine Übungstage.</p>';
+  $('moreDays').hidden = daysShown >= days.length;
 }
+function openStats() { sessShown = 5; daysShown = 7; renderStats(); show('stats'); $('stats').scrollTop = 0; }
 function renderDetail() {
   if (!selKey) return;
   const k = selKey, u = data.units[k], lv = level(k, u), v = value(u);
@@ -1456,7 +1490,6 @@ function renderDetail() {
 function init() {
   data = load();
   data.settings.mode = 'beides'; // bei jedem Laden, damit nicht unbemerkt nur Mal geübt wird
-  $('warn').hidden = !readFailed;
   $('rows').innerHTML = Array.from({ length: 10 }, (_, i) => `<button data-row="${i + 1}">${i + 1}</button>`).join('');
   renderStart();
   for (const ufer of [$('brand'), document.querySelector('#help .ufer')]) {
@@ -1494,11 +1527,13 @@ function init() {
   $('bild').addEventListener('click', e => {
     const b = e.target.closest('button'); if (b) tippBild(b);
   });
-  $('toStats').addEventListener('click', () => { sessShown = 30; renderStats(); show('stats'); $('stats').scrollTop = 0; });
+  $('toStats').addEventListener('click', openStats);
+  $('toDaten').addEventListener('click', () => { openStats(); $('daten').scrollIntoView(); });
   $('back').addEventListener('click', () => show('start'));
   $('toHelp').addEventListener('click', () => { show('help'); $('help').scrollTop = 0; });
   $('helpBack').addEventListener('click', () => show('start'));
   $('more').addEventListener('click', () => { sessShown += 30; renderStats(); });
+  $('moreDays').addEventListener('click', () => { daysShown += 30; renderStats(); });
 
   for (const [pad, fn, attr] of [[$('pad'), key, 'k'], [$('tpad'), tkey, 't']]) {
     // pointerdown statt click: zählt sofort beim Aufsetzen, auch bei überlappenden Fingern.
@@ -1555,6 +1590,7 @@ function init() {
   $('grid').addEventListener('click', e => {
     const b = e.target.closest('button'); if (!b) return;
     selKey = b.dataset.key; renderStats();
+    $('detail').scrollIntoView({ block: 'nearest' });
   });
   $('export').addEventListener('click', () => {
     const a = document.createElement('a');
@@ -1570,7 +1606,7 @@ function init() {
     const v = parseStored(await f.text());
     if (!v) return alert('Diese Datei ist keine gültige Einmal-Eins-O-Mat-Sicherung.');
     if (!confirm('Alle aktuellen Übungsdaten durch die Datei ersetzen?')) return;
-    keepBefore(); readFailed = false; $('warn').hidden = true; // bewusste Entscheidung, den Stand zu ersetzen
+    keepBefore(); readFailed = false; // bewusste Entscheidung, den Stand zu ersetzen
     data = v; selKey = null; save(); renderStart(); renderStats();
   });
   $('restore').addEventListener('click', () => {
@@ -1578,7 +1614,7 @@ function init() {
     try { v = parseStored(localStorage.getItem(BACKUP)); tag = localStorage.getItem(BACKUP + '.tag') || ''; } catch {}
     if (!v) return alert('Die Sicherung ist nicht lesbar.');
     if (!confirm(`Stand vom Beginn des ${tag.split('-').reverse().join('.')} zurückholen? Alles danach Geübte geht verloren.`)) return;
-    keepBefore(); readFailed = false; $('warn').hidden = true; // bewusste Entscheidung, den Stand zu ersetzen
+    keepBefore(); readFailed = false; // bewusste Entscheidung, den Stand zu ersetzen
     data = v; selKey = null; save(); renderStart(); renderStats();
   });
   $('wipe').addEventListener('click', () => {

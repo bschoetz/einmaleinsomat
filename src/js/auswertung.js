@@ -1,5 +1,5 @@
 // Auswertung
-let statKind = 'm', selKey = null, sessShown = 30;
+let statKind = 'm', selKey = null, sessShown = 5, daysShown = 7;
 const LV_SYM = { neu: '·', langsam: '!', mittel: '~', schnell: '✓' };
 const cellKey = (r, c) => statKind === 'm' ? multOf(r, c) : `d:${r * c}:${r}`;
 function renderStats() {
@@ -44,11 +44,13 @@ function renderStats() {
   for (const s of S) perDay[dayKey(s[0])] = (perDay[dayKey(s[0])] || 0) + s[2];
   const days = Object.keys(data.days).sort().reverse();
   $('days').innerHTML = days.length ? `<table><thead><tr><th>Tag</th><th>Aufg.</th><th>richtig</th><th>Zeit</th><th>Übung</th></tr></thead><tbody>${
-    days.map(k => {
+    days.slice(0, daysShown).map(k => {
       const d = data.days[k], m = median(d.t), [, mo, da] = k.split('-');
       return `<tr><td>${da}.${mo}.</td><td>${d.n}</td><td>${d.n ? Math.round(100 * d.r / d.n) : 0} %</td><td>${m == null ? '–' : secs(m)}</td><td>${mins(perDay[k] || 0)}</td></tr>`;
     }).join('')}</tbody></table><p class="muted" style="font-size:13px;margin-top:6px">Zeit = Median pro Aufgabe, Übung = aktive Übungszeit.</p>` : '<p class="muted">Noch keine Übungstage.</p>';
+  $('moreDays').hidden = daysShown >= days.length;
 }
+function openStats() { sessShown = 5; daysShown = 7; renderStats(); show('stats'); $('stats').scrollTop = 0; }
 function renderDetail() {
   if (!selKey) return;
   const k = selKey, u = data.units[k], lv = level(k, u), v = value(u);

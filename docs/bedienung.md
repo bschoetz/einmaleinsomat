@@ -9,7 +9,8 @@
   Der Modus steht nach jedem Laden wieder auf „Beides“ (Absicht).
 - Rechenmodi: Eingabe über den eigenen Ziffernblock, ohne OK-Taste. Gewertet
   wird, sobald die Ziffernzahl der Lösung erreicht ist. Bei einem Fehler wird
-  die Lösung gezeigt und muss einmal abgetippt werden.
+  die Lösung gezeigt und muss einmal abgetippt werden. Die falsche Eingabe bleibt bis zur
+  nächsten Taste rot stehen, damit das Kind Vertipper und Rechenfehler unterscheiden kann.
 - Das Schnabeltier am Ufer freut sich über Antworten, die auf Anhieb stimmen
   (drei Varianten). Nach einem Fehler bleibt es traurig, bis die richtige Lösung
   eingegeben ist, dann zwinkert es mit Daumen hoch. Hinweise und die Lösung stehen
@@ -20,6 +21,7 @@
 - Nach jeder gelösten Aufgabe ist der Bildschirm 0,5 s grün; Eingaben in dieser Zeit
   werden ignoriert, damit nichts in die nächste Aufgabe rutscht.
 - Punkte oben: auf Anhieb richtige werden grün und höher, andere bleiben kleine gelbe Punkte.
+  Ab 30 Aufgaben in zwei Zeilen.
 - Doppeltipps: In den ersten 0,3 s einer Runde zählt keine Eingabe, und 0,4 s nach ✕
   öffnet der Kopf des Starts das Bild nicht.
 - Zurück-Geste oder -Taste des Handys: führt von jedem Bildschirm zum Start, mitten in der
@@ -33,15 +35,17 @@
     kurz. Eine neue, nur falsch beantwortete Aufgabe gilt nicht als gestiegen.
     Ein Tipp zeigt die Aufgabe und, falls sie schneller wurde,
     „vorher …, jetzt …“.
+  - So groß, wie es ohne Scrollen passt; auch Rand und Lücke nehmen den Tipp an.
   - Umschalter ×, ÷, ∣, sobald mehr als eine Art geübt wurde.
   - Darunter die Zahl flotter Felder und ein früherer Stand zum Vergleich.
 - „Auswertung“:
-  - Übungszeiten: „Heute“ und „Letzte 7 Tage“, darunter die Sitzungen mit
-    Start, Ende, Dauer, Aufgaben, richtig.
+  - Übungszeit: „Heute“ und „Letzte 7 Tage“.
   - Raster je Rechenart (Mal, Geteilt: 10×10; Teiler: 62 Zahlen), eingefärbt
-    nach Stufe; Tipp auf ein Feld zeigt Details.
+    nach Stufe; Tipp auf ein Feld zeigt Details und schiebt sie ins Bild.
   - „Hier hapert's“: die 10 langsamsten Aufgaben, sortiert nach Zeit minus Zuschlag.
-  - Tagesverlauf: Aufgaben, Anteil richtig, mittlere Zeit, Übungsdauer.
+  - Übungszeiten: die letzten 5 Sitzungen mit Start, Ende, Dauer, Aufgaben, richtig.
+  - Tagesverlauf: die letzten 7 Tage mit Aufgaben, Anteil richtig, mittlerer Zeit, Übungsdauer.
+    Beide Listen wachsen mit „Mehr anzeigen“.
   - Daten: Exportieren, Importieren, Sicherung zurückholen, Alles löschen.
 - „Hilfe“ (am Start neben „Auswertung“): oben fürs Kind, ohne Sekunden; darunter
   aufklappbar für Eltern mit den Regeln der Wertung. Wer Grenzen oder Regeln in
