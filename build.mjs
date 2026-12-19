@@ -3,21 +3,22 @@ import { copyFileSync, existsSync, mkdirSync, readFileSync, renameSync, writeFil
 import { spawnSync } from 'node:child_process';
 import { testSpeicher } from './src/speicher.test.mjs';
 
-const src = f => readFileSync(new URL(`src/${f}`, import.meta.url), 'utf8');
-const neu = new URL('index.neu.html', import.meta.url);
+const pfad = f => new URL(f, import.meta.url);
+const src = f => readFileSync(pfad(`src/${f}`), 'utf8');
+const neu = pfad('index.neu.html');
 // Ersetzung als Funktion: in einem String würden "$'" und "$&" aus dem Code als Muster gelten.
 const roh = src('index.html').replace(/^[ \t]*@include (.+)$/gm, (_, f) => src(f).replace(/\n$/, ''));
 
 // Build-Nummer für die Hilfe: Die letzte steht in der bisherigen index.html. Ist sonst alles gleich, bleibt sie samt Zeit stehen.
 const MARKE = '@BUILD@', STEMPEL = /Build (\d+)<br>[\d.]+, [\d:]+/;
-const alt = existsSync(new URL('index.html', import.meta.url)) ? readFileSync(new URL('index.html', import.meta.url), 'utf8') : '';
+const alt = existsSync(pfad('index.html')) ? readFileSync(pfad('index.html'), 'utf8') : '';
 const zeit = new Date().toLocaleString('de-DE', { timeZone: 'Europe/Berlin', dateStyle: 'medium', timeStyle: 'short' });
 const stempel = alt.replace(STEMPEL, MARKE) === roh ? alt.match(STEMPEL)[0] : `Build ${+(alt.match(STEMPEL)?.[1] ?? 22) + 1}<br>${zeit}`;
 const html = roh.replace(MARKE, stempel);
 writeFileSync(neu, html);
 
-function open(query) {
-  const r = spawnSync('chromium', ['--headless', '--enable-logging=stderr', '--dump-dom', neu + query], { encoding: 'utf8', timeout: 60000 });
+function open(query, ...mehr) {
+  const r = spawnSync('chromium', ['--headless', '--enable-logging=stderr', '--dump-dom', ...mehr, neu + query], { encoding: 'utf8', timeout: 60000 });
   if (r.error) throw r.error;
   return { dom: r.stdout, errors: r.stderr.split('\n').filter(l => l.includes('Uncaught')) };
 }
@@ -38,11 +39,24 @@ if (!/^\d+ Tests ok$/.test(result)) fail(result);
 const app = open('');
 if (app.errors.length || !app.dom.includes('data-row="10"')) fail(['App startet nicht.', ...app.errors].join('\n'));
 
-renameSync(neu, new URL('index.html', import.meta.url));
-console.log(`${result}, ${speicher} Speichertests ok, App startet, ${stempel.replace('<br>', ' vom ')}`);
+// Zurück-Geste: muss aus Hilfe und Runde zum Start führen, sonst verlässt sie die App.
+writeFileSync(neu, html.replace('</body>', () => `<script>(async () => {
+  const zurueck = async knopf => {
+    $(knopf).click();
+    if (history.state === 'offen') history.back(); // ohne Eintrag verließe der Test die Seite und hinge
+    await new Promise(r => setTimeout(r, 300));
+    return !$('start').hidden && !Q && history.state === null;
+  };
+  document.body.dataset.zurueck = [await zurueck('toHelp'), await zurueck('go')];
+})()</script></body>`));
+const geste = open('', '--virtual-time-budget=3000').dom.match(/data-zurueck="(.*?)"/)?.[1];
+writeFileSync(neu, html);
+if (geste !== 'true,true') fail(`Zurück-Geste führt nicht zum Start (Hilfe, Runde): ${geste}`);
+
+renameSync(neu, pfad('index.html'));
+console.log(`${result}, ${speicher} Speichertests ok, App startet, Zurück-Geste ok, ${stempel.replace('<br>', ' vom ')}`);
 
 // Fassung zum Hochladen: Die Web-Adresse steht nur in adresse.txt (nicht im Repo), Messenger brauchen sie im Bild-Link.
-const pfad = f => new URL(f, import.meta.url);
 if (existsSync(pfad('adresse.txt'))) {
   const bild = new URL('vorschau.png', readFileSync(pfad('adresse.txt'), 'utf8').trim()).href;
   const fertig = html.replace('property="og:image" content="vorschau.png"', () => `property="og:image" content="${bild}"`);

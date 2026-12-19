@@ -27,7 +27,7 @@ die passende Seite lesen und danach mitpflegen. Die `README.md` ist nur die kurz
 ## Arbeitsweise
 
 - Sprache: Deutsch, auch UI-Texte (echte Umlaute), Commit-Messages ohne Umlaute.
-- Nach jeder Änderung: `node build.mjs` (baut und testet, → „N Tests ok, M Speichertests ok, App startet, Build …“), dann
+- Nach jeder Änderung: `node build.mjs` (baut und testet, → „N Tests ok, M Speichertests ok, App startet, Zurück-Geste ok, Build …“), dann
   `src/` und `index.html` zusammen committen (Remote `origin`: öffentliches GitHub-Repo `bschoetz/einmaleinsomat`, per HTTPS).
 - **Nur pushen, wenn der Nutzer es ausdrücklich sagt**, damit nichts Ungetestetes auf GitHub landet.
 - Neue Logik als reine Funktion schreiben und im Selbsttest (`runTests()`) abdecken.
@@ -147,7 +147,7 @@ Dateiliste in `docs/entwicklung.md`, Abschnitt „Dateien“.
 - Echte Geräte: alles ist nur headless (Chromium mit Touch-Emulation, Desktop-
   Firefox) getestet, nie auf echtem Android oder iOS.
 - Export/Import mit echter Datei auf dem Handy.
-- Zurück-Geste auf echtem Handy; die Abläufe haben keinen Test im Repo.
+- Zurück-Geste auf echtem Handy. Der Build prüft nur Hilfe und Runde, nicht Bild, Auswertung und Neuladen.
 - Link-Vorschau in echten Messengern; neuer Start, Rundenende und Hilfe in Firefox.
 - Ob das Schnabeltier beim Rechnen ablenkt und ob die Zuschläge für Primzahlen passen:
   nach einigen Runden in der Auswertung nachsehen.

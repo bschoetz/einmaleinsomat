@@ -38,12 +38,12 @@ Alle Pfade ab dem Hauptordner des Repos.
 ## Bauen und testen
 
 ```sh
-node build.mjs   # erwartet „N Tests ok, M Speichertests ok, App startet, Build N vom …“
+node build.mjs   # erwartet „N Tests ok, M Speichertests ok, App startet, Zurück-Geste ok, Build N vom …“
 ```
 
 Der Build schreibt erst `index.neu.html`, prüft `speicher.js` in Node gegen ein
 Ersatzobjekt statt `localStorage`, führt den Selbsttest aus und
-startet die App einmal normal. Nur wenn alles klappt, ersetzt er die `index.html`.
+startet die App einmal normal und prüft die Zurück-Geste aus Hilfe und Runde. Nur wenn alles klappt, ersetzt er die `index.html`.
 Bei einem Fehler endet er mit Exit-Code 1, `index.html` bleibt unverändert und
 `index.neu.html` zum Nachsehen liegen.
 
