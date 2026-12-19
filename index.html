@@ -690,6 +690,7 @@ function renderDetail() {
 
 function init() {
   data = load();
+  data.settings.mode = 'beides'; // bei jedem Laden, damit nicht unbemerkt nur Mal geübt wird
   $('warn').hidden = !readFailed;
   $('rows').innerHTML = Array.from({ length: 10 }, (_, i) => `<button data-row="${i + 1}">${i + 1}</button>`).join('');
   renderStart();
