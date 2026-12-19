@@ -47,6 +47,9 @@ Live: `https://example.org/` (der Nutzer lädt selbst hoch, siehe „Hochladen�
   - „Hier hapert's“: die 10 langsamsten Aufgaben.
   - Tagesverlauf: Aufgaben, Anteil richtig, mittlere Zeit, Übungsdauer.
   - Daten: Exportieren, Importieren, Sicherung zurückholen, Alles löschen.
+- „Hilfe“ (am Start neben „Auswertung“): oben fürs Kind, ohne Sekunden; darunter
+  aufklappbar für Eltern mit den Regeln der Wertung. Wer Grenzen oder Regeln in
+  `logik.js` ändert, muss die Texte in `src/hilfe.html` mitziehen.
 - Am Desktop gehen auch die Zifferntasten (Teiler: 0 steht für 10,
   Enter = Fertig; hat ein Knopf den Fokus, löst Enter diesen aus).
 - Selbsttest der Logik: `index.html?test` öffnen, erwartet „N Tests ok“.
@@ -131,8 +134,9 @@ Oberste Regel: Der Spielstand darf nie kaputtgehen. Alles liegt im
 - `vorschau.png` – Bild der Link-Vorschau (1200×630); die App selbst lädt es nie.
 - `build.mjs` – setzt `index.html` aus `src/` zusammen, mit Selbsttest und
   Probestart (braucht Node und `chromium`, keine Pakete).
-- `src/index.html` – Gerüst: Kopf, Icons, die vier Bildschirme. Zeilen
+- `src/index.html` – Gerüst: Kopf, Icons, die Bildschirme. Zeilen
   `@include <Datei>` werden durch den Dateiinhalt ersetzt.
+- `src/hilfe.html` – der Bildschirm „Hilfe“.
 - `src/style.css` – alle Stile außer denen des Schnabeltiers.
 - `src/tier.svg`, `src/tier.css` – das Schnabeltier und seine Animationen; `src/ufer.svg` – der Hintergrund.
 - `src/vorschau.html` – Quelle von `vorschau.png`, Renderbefehl steht darin; nicht Teil des Builds.

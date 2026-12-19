@@ -28,6 +28,7 @@ schaut in die Auswertung. Fachliche Logik, Bedienung und Stolperfallen stehen in
 - Sprache: Deutsch, auch UI-Texte (echte Umlaute), Commit-Messages ohne Umlaute.
 - Nach jeder Änderung: `node build.mjs` (baut und testet, → „N Tests ok, M Speichertests ok, App startet“), dann
   `src/` und `index.html` zusammen committen (Remote `origin`: privates GitHub-Repo `bschoetz/einmaleinsomat`, per HTTPS).
+- **Nur pushen, wenn der Nutzer es ausdrücklich sagt**, damit nichts Ungetestetes auf GitHub landet.
 - Neue Logik als reine Funktion schreiben und im Selbsttest (`runTests()`) abdecken.
   Speichertests nur in `src/speicher.test.mjs` (Node, Ersatzobjekt): `?test` läuft live neben
   dem echten Spielstand und darf den `localStorage` nie anfassen.
@@ -53,7 +54,7 @@ schaut in die Auswertung. Fachliche Logik, Bedienung und Stolperfallen stehen in
 Dateiliste in der README, Abschnitt „Dateien“.
 
 - `src/style.css`: Farben als CSS-Variablen (nur dunkel), ein Abschnitt je Bildschirm.
-- `src/index.html`: vier Bildschirme als `<section class="screen">`: `#start`, `#quiz`, `#end`, `#stats`.
+- `src/index.html`: fünf Bildschirme als `<section class="screen">`: `#start`, `#quiz`, `#end`, `#stats`, `#help` (aus `src/hilfe.html`).
   In `#quiz` gibt es zwei Eingabeblöcke: `#pad` (Ziffern) und `#tpad` (Teiler).
 - Icons: SVG-Sammlung (`<symbol id="i-…">`) direkt nach `<body>`, eingebunden per
   `<svg class="ic"><use href="#i-…"/></svg>`; Modus-Knöpfe und Tabs nutzen

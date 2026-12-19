@@ -4,10 +4,12 @@ function init() {
   $('warn').hidden = !readFailed;
   $('rows').innerHTML = Array.from({ length: 10 }, (_, i) => `<button data-row="${i + 1}">${i + 1}</button>`).join('');
   renderStart();
-  const tier = $('tier').cloneNode(true);
-  tier.removeAttribute('id');
-  $('brand').prepend(document.querySelector('.szene').cloneNode(true));
-  $('brand').append(tier);
+  for (const ufer of [$('brand'), document.querySelector('#help .ufer')]) {
+    const tier = $('tier').cloneNode(true);
+    tier.removeAttribute('id');
+    ufer.prepend(document.querySelector('.szene').cloneNode(true));
+    ufer.append(tier);
+  }
 
   $('mode').addEventListener('click', e => {
     const b = e.target.closest('button'); if (!b) return;
@@ -39,6 +41,8 @@ function init() {
   });
   $('toStats').addEventListener('click', () => { sessShown = 30; renderStats(); show('stats'); $('stats').scrollTop = 0; });
   $('back').addEventListener('click', () => show('start'));
+  $('toHelp').addEventListener('click', () => { show('help'); $('help').scrollTop = 0; });
+  $('helpBack').addEventListener('click', () => show('start'));
   $('more').addEventListener('click', () => { sessShown += 30; renderStats(); });
 
   for (const [pad, fn, attr] of [[$('pad'), key, 'k'], [$('tpad'), tkey, 't']]) {

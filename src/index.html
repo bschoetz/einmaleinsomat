@@ -70,7 +70,10 @@
     </div>
   </fieldset>
   <button id="go" class="big"><svg class="ic" aria-hidden="true"><use href="#i-play"/></svg>Los!</button>
-  <button id="toStats" class="plain"><svg class="ic" aria-hidden="true"><use href="#i-chart"/></svg>Auswertung</button>
+  <div class="fuss">
+    <button id="toStats" class="plain"><svg class="ic" aria-hidden="true"><use href="#i-chart"/></svg>Auswertung</button>
+    <button id="toHelp" class="plain"><i class="ic" aria-hidden="true">?</i>Hilfe</button>
+  </div>
 </section>
 
 <section id="quiz" class="screen" hidden>
@@ -157,6 +160,8 @@
     </div>
   </div>
 </section>
+
+@include hilfe.html
 
 <div id="toast" hidden></div>
 

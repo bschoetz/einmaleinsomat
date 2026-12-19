@@ -84,7 +84,8 @@ legend { font-size: 18px; font-weight: 800; margin-bottom: 8px; padding: 0; }
 .seg button[aria-pressed="true"], .chips button[aria-pressed="true"] {
   background: var(--teal); border-color: var(--teal); color: var(--bg);
 }
-#toStats { margin-top: auto; }
+.fuss { display: grid; grid-template-columns: 1fr auto; gap: 8px; margin-top: auto; }
+.fuss .plain { padding: 0 14px; white-space: nowrap; }
 
 /* Übung */
 #quiz {
@@ -263,6 +264,30 @@ tr.abort td { color: var(--soft); }
 td small { color: var(--soft); }
 #more { width: 100%; margin-top: 8px; }
 .tools { display: flex; flex-wrap: wrap; gap: 8px; }
+
+/* Hilfe */
+#help { display: flex; flex-direction: column; gap: 14px; font-size: 17px; line-height: 1.45; }
+#help header { display: flex; align-items: center; gap: 12px; }
+#help h2 { font-size: 26px; }
+#help h3 { font-size: 20px; margin-top: 6px; }
+#help p, #help ol { margin: 0; }
+#help ol { padding-left: 1.4em; }
+#help > header + .ufer { --th: 88px; --tw: calc(var(--th) * 1.099); flex: none; height: var(--th); }
+#help .blase { color: var(--ink); }
+.felder { display: grid; grid-template-columns: auto 1fr; gap: 8px 12px; align-items: center; margin: 0; }
+.felder dt {
+  width: 30px; height: 30px; display: grid; place-items: center; border: 1.5px solid var(--neu); border-radius: 6px;
+  color: var(--bg); font-weight: 900; background: linear-gradient(to top, var(--teal) var(--h, 0%), var(--card) 0);
+}
+.felder dd { margin: 0; }
+#help details { background: var(--card); border: 2px solid var(--line); border-radius: 16px; font-size: 16px; }
+#help summary { min-height: 52px; padding: 12px 14px; font-size: 18px; font-weight: 700; cursor: pointer; }
+#help details > :not(summary) { margin: 0 14px 12px; }
+#help details table { width: calc(100% - 28px); font-size: 14px; }
+#help details th { vertical-align: bottom; line-height: 1.25; font-size: 12px; }
+#help details th small { display: block; font-size: 12px; font-weight: 400; }
+#help details td:not(:first-child), #help details th { white-space: nowrap; padding-inline: 2px 0; }
+#help a { color: var(--teal); }
 
 #toast {
   position: fixed; left: 50%; bottom: max(16px, env(safe-area-inset-bottom)); transform: translateX(-50%);
@@ -548,7 +573,10 @@ td small { color: var(--soft); }
     </div>
   </fieldset>
   <button id="go" class="big"><svg class="ic" aria-hidden="true"><use href="#i-play"/></svg>Los!</button>
-  <button id="toStats" class="plain"><svg class="ic" aria-hidden="true"><use href="#i-chart"/></svg>Auswertung</button>
+  <div class="fuss">
+    <button id="toStats" class="plain"><svg class="ic" aria-hidden="true"><use href="#i-chart"/></svg>Auswertung</button>
+    <button id="toHelp" class="plain"><i class="ic" aria-hidden="true">?</i>Hilfe</button>
+  </div>
 </section>
 
 <section id="quiz" class="screen" hidden>
@@ -698,6 +726,84 @@ td small { color: var(--soft); }
       <input type="file" id="file" accept="application/json,.json" hidden>
     </div>
   </div>
+</section>
+
+<section id="help" class="screen" hidden>
+  <header>
+    <button id="helpBack" class="plain" aria-label="Zurück">←</button>
+    <h2>Hilfe</h2>
+  </header>
+  <!-- Ufer und Schnabeltier kopiert init() hierher, wie auf dem Start. -->
+  <div class="ufer"><p class="blase">Hallo! So übst du hier das Einmaleins.</p></div>
+
+  <h3>So geht's</h3>
+  <ol>
+    <li>Such aus, was du üben willst: Mal, Geteilt, Beides oder Teiler.</li>
+    <li>Wähle die Reihen und wie viele Aufgaben.</li>
+    <li>Tipp auf „Los!“.</li>
+    <li>Tipp das Ergebnis ein. Eine OK-Taste brauchst du nicht.</li>
+  </ol>
+  <p><b>Etwas war falsch?</b> Nicht schlimm. Das Schnabeltier zeigt dir die Lösung. Du tippst sie einmal ab und weiter geht's. Die Aufgabe kommt später wieder dran.</p>
+  <p><b>Das Schnabeltier</b> freut sich, wenn es gleich beim ersten Mal stimmt. Nach einem Fehler ist es traurig, bis du die Lösung eingetippt hast. Dann zwinkert es dir zu.</p>
+
+  <h3>Teiler</h3>
+  <p>Du siehst eine Zahl. Tipp alle Zahlen an, durch die du sie ohne Rest teilen kannst, und dann auf „Fertig“. Die 1 ist schon an. Bei der 12 sind es 1, 2, 3, 4 und 6.</p>
+  <p>Bei der 13 passt nur die 1. Dann tippst du gleich auf „Fertig“. Die 13 ist eine <b>Primzahl</b>: Sie ist nur durch 1 und sich selbst teilbar.</p>
+
+  <h3>Dein Einmaleins-Bild</h3>
+  <p>Jede Aufgabe hat ein Feld. Beim Üben füllt es sich:</p>
+  <dl class="felder">
+    <dt></dt><dd><b>leer:</b> noch nicht dran</dd>
+    <dt style="--h:30%"></dt><dd><b>angefangen:</b> Die übst du gerade.</dd>
+    <dt style="--h:60%"></dt><dd><b>fast flott:</b> Das klappt schon gut.</dd>
+    <dt style="--h:100%">✓</dt><dd><b>flott:</b> Die Antwort fällt dir schnell ein.</dd>
+  </dl>
+  <p>Lass dir Zeit und rate nicht. Ein Feld kann auch mal wieder leerer werden. Das ist normal, dann übst du die Aufgabe einfach noch mal.</p>
+  <p>Dein Bild siehst du am Ende jeder Runde. Ein oranger Rand heißt: Das Feld ist gerade gewachsen. Am Start tippst du dafür auf das Schnabeltier.</p>
+
+  <h3>Für Eltern</h3>
+  <details>
+    <summary>So wird bewertet</summary>
+    <p>Die App misst unsichtbar, wie lange eine Antwort dauert. Daraus ergibt sich die Stufe, im Bild und in der Auswertung:</p>
+    <table>
+      <thead><tr><th>Sekunden</th><th>flott<small>schnell ✓</small></th><th>fast flott<small>mittel ~</small></th><th>angefangen<small>langsam !</small></th></tr></thead>
+      <tbody>
+        <tr><td>Ergebnis bis 9</td><td>unter 3</td><td>3–5</td><td>über 5</td></tr>
+        <tr><td>Ergebnis ab 10</td><td>unter 3,5</td><td>3,5–5,5</td><td>über 5,5</td></tr>
+        <tr><td>Teiler von 12</td><td>unter 7</td><td>7–9</td><td>über 9</td></tr>
+        <tr><td>Primzahl über 10</td><td>unter 8</td><td>8–10</td><td>über 10</td></tr>
+      </tbody>
+    </table>
+    <p>Bei Teilern gibt es 1 s mehr für jede Zahl, die außer der 1 anzutippen ist. Die Grenzen sind Faustregeln.</p>
+    <p><b>Es zählt der mittlere Wert der letzten 5 Zeiten, ein Fehler gilt als 15 s.</b> Beispiel 7 · 8: Aus 3,1 · Fehler · 2,9 · 3,3 · 3,0 s wird 3,1 s, also flott. Ein einzelner Fehler schadet hier nicht. Bei neuen Aufgaben mit wenigen Zeiten wiegt er schwerer.</p>
+    <p><b>Pausen:</b> Bei einer richtigen Antwort wird die Zeit verworfen, wenn die App im Hintergrund war oder es auffällig lange gedauert hat. Die Aufgabe kommt dann später noch mal. Auffällig heißt: über 10 s und mehr als dreimal so lang wie üblich, bei neuen Aufgaben über 20 s plus Zuschlag wie in der Tabelle.</p>
+  </details>
+  <details>
+    <summary>Was drankommt</summary>
+    <p>Etwa die Hälfte sind die drei langsamsten Aufgaben; gibt es weniger langsame, rücken neue nach. Rund 30 % sind weitere langsame und mittlere, 20 % schnelle, vor allem lange nicht geübte. Fehlt eine Gruppe, springt eine andere ein.</p>
+    <p><b>Nach einem Fehler</b> kommt die Aufgabe nach 2 anderen wieder (ohne Wertung) und nach 6 anderen noch einmal (mit Wertung), solange die Runde läuft.</p>
+    <p><b>Beides:</b> Eine Geteilt-Aufgabe kommt erst, wenn die passende Mal-Aufgabe mittel oder schnell ist: 56 : 7 also erst, wenn 7 · 8 mindestens fast flott ist. Nach jedem Neuladen steht die App wieder auf „Beides“.</p>
+    <p><b>Primzahlen über 10</b> sind bei Teiler immer dabei, egal welche Reihen gewählt sind, aber höchstens eine in 10 Aufgaben. Nach einem Fehler kommt sie deshalb erst 10 Aufgaben später wieder.</p>
+  </details>
+  <details>
+    <summary>Wenn ein Feld zurückfällt</summary>
+    <p>Das Bild zeigt den aktuellen Stand, nicht den besten. Liegen fünf Zeiten vor, fällt eine flotte Aufgabe erst zurück, wenn drei davon zu langsam oder falsch waren. Sie steigt genauso wieder auf.</p>
+    <p>7 · 8 und 8 · 7 sind eine Aufgabe, füllen im Bild aber zwei Felder und steigen oder fallen gemeinsam.</p>
+  </details>
+  <details>
+    <summary>Spielstand sichern</summary>
+    <p>Der Spielstand liegt nur in diesem Browser und gehört zu dieser Web-Adresse. Ein anderer Browser, ein anderes Gerät oder eine andere Adresse fängt leer an. Werden die Website-Daten gelöscht, ist er weg, samt der täglichen automatischen Sicherung.</p>
+    <p>Darum ab und zu unter „Auswertung“ ganz unten <b>Exportieren</b> und die Datei woanders aufheben. <b>Importieren</b> holt sie zurück, auch auf einem neuen Gerät, und ersetzt dort den ganzen Stand.</p>
+  </details>
+  <details>
+    <summary>Rote Warnung am Start</summary>
+    <p>Die App konnte den Spielstand nicht lesen. Damit nichts überschrieben wird, startet sie keine Runde und speichert nichts.</p>
+    <ol>
+      <li>Browser ganz schließen und neu öffnen.</li>
+      <li>Bleibt die Warnung: „Auswertung“ öffnen und ganz unten „Sicherung zurückholen“ antippen oder eine exportierte Datei importieren. Was nach dieser Sicherung geübt wurde, fehlt dann.</li>
+    </ol>
+  </details>
+  <p class="muted">Der Quelltext der App liegt auf GitHub: <a href="https://github.com/bschoetz/einmaleinsomat" target="_blank" rel="noopener">bschoetz/einmaleinsomat</a></p>
 </section>
 
 <div id="toast" hidden></div>
@@ -1337,10 +1443,12 @@ function init() {
   $('warn').hidden = !readFailed;
   $('rows').innerHTML = Array.from({ length: 10 }, (_, i) => `<button data-row="${i + 1}">${i + 1}</button>`).join('');
   renderStart();
-  const tier = $('tier').cloneNode(true);
-  tier.removeAttribute('id');
-  $('brand').prepend(document.querySelector('.szene').cloneNode(true));
-  $('brand').append(tier);
+  for (const ufer of [$('brand'), document.querySelector('#help .ufer')]) {
+    const tier = $('tier').cloneNode(true);
+    tier.removeAttribute('id');
+    ufer.prepend(document.querySelector('.szene').cloneNode(true));
+    ufer.append(tier);
+  }
 
   $('mode').addEventListener('click', e => {
     const b = e.target.closest('button'); if (!b) return;
@@ -1372,6 +1480,8 @@ function init() {
   });
   $('toStats').addEventListener('click', () => { sessShown = 30; renderStats(); show('stats'); $('stats').scrollTop = 0; });
   $('back').addEventListener('click', () => show('start'));
+  $('toHelp').addEventListener('click', () => { show('help'); $('help').scrollTop = 0; });
+  $('helpBack').addEventListener('click', () => show('start'));
   $('more').addEventListener('click', () => { sessShown += 30; renderStats(); });
 
   for (const [pad, fn, attr] of [[$('pad'), key, 'k'], [$('tpad'), tkey, 't']]) {

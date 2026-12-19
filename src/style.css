@@ -59,7 +59,8 @@ legend { font-size: 18px; font-weight: 800; margin-bottom: 8px; padding: 0; }
 .seg button[aria-pressed="true"], .chips button[aria-pressed="true"] {
   background: var(--teal); border-color: var(--teal); color: var(--bg);
 }
-#toStats { margin-top: auto; }
+.fuss { display: grid; grid-template-columns: 1fr auto; gap: 8px; margin-top: auto; }
+.fuss .plain { padding: 0 14px; white-space: nowrap; }
 
 /* Übung */
 #quiz {
@@ -238,6 +239,30 @@ tr.abort td { color: var(--soft); }
 td small { color: var(--soft); }
 #more { width: 100%; margin-top: 8px; }
 .tools { display: flex; flex-wrap: wrap; gap: 8px; }
+
+/* Hilfe */
+#help { display: flex; flex-direction: column; gap: 14px; font-size: 17px; line-height: 1.45; }
+#help header { display: flex; align-items: center; gap: 12px; }
+#help h2 { font-size: 26px; }
+#help h3 { font-size: 20px; margin-top: 6px; }
+#help p, #help ol { margin: 0; }
+#help ol { padding-left: 1.4em; }
+#help > header + .ufer { --th: 88px; --tw: calc(var(--th) * 1.099); flex: none; height: var(--th); }
+#help .blase { color: var(--ink); }
+.felder { display: grid; grid-template-columns: auto 1fr; gap: 8px 12px; align-items: center; margin: 0; }
+.felder dt {
+  width: 30px; height: 30px; display: grid; place-items: center; border: 1.5px solid var(--neu); border-radius: 6px;
+  color: var(--bg); font-weight: 900; background: linear-gradient(to top, var(--teal) var(--h, 0%), var(--card) 0);
+}
+.felder dd { margin: 0; }
+#help details { background: var(--card); border: 2px solid var(--line); border-radius: 16px; font-size: 16px; }
+#help summary { min-height: 52px; padding: 12px 14px; font-size: 18px; font-weight: 700; cursor: pointer; }
+#help details > :not(summary) { margin: 0 14px 12px; }
+#help details table { width: calc(100% - 28px); font-size: 14px; }
+#help details th { vertical-align: bottom; line-height: 1.25; font-size: 12px; }
+#help details th small { display: block; font-size: 12px; font-weight: 400; }
+#help details td:not(:first-child), #help details th { white-space: nowrap; padding-inline: 2px 0; }
+#help a { color: var(--teal); }
 
 #toast {
   position: fixed; left: 50%; bottom: max(16px, env(safe-area-inset-bottom)); transform: translateX(-50%);
