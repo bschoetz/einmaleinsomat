@@ -33,6 +33,8 @@ Eltern und Kind, wo es hapert und wie viel geübt wurde.
 - Teiler: Zu einer Zahl alle Teiler von 1 bis 10 ankreuzen und „Fertig“ tippen;
   die 1 ist vorausgewählt. Bei einem Fehler sind die richtigen grün umrandet,
   falsch angekreuzte rot; das Kind stellt die richtige Auswahl ein.
+- Nach jeder gelösten Aufgabe ist der Bildschirm 0,5 s grün; Eingaben in dieser Zeit
+  werden ignoriert, damit nichts in die nächste Aufgabe rutscht.
 - Punkte oben: auf Anhieb richtige werden grün und höher, andere bleiben kleine gelbe Punkte.
 - Doppeltipps: In den ersten 0,3 s einer Runde zählt keine Eingabe, und 0,4 s nach ✕
   öffnet der Kopf des Starts das Bild nicht.
@@ -52,7 +54,7 @@ Eltern und Kind, wo es hapert und wie viel geübt wurde.
     Start, Ende, Dauer, Aufgaben, richtig.
   - Raster je Rechenart (Mal, Geteilt: 10×10; Teiler: 62 Zahlen), eingefärbt
     nach Stufe; Tipp auf ein Feld zeigt Details.
-  - „Hier hapert's“: die 10 langsamsten Aufgaben.
+  - „Hier hapert's“: die 10 langsamsten Aufgaben, sortiert nach Zeit minus Zuschlag.
   - Tagesverlauf: Aufgaben, Anteil richtig, mittlere Zeit, Übungsdauer.
   - Daten: Exportieren, Importieren, Sicherung zurückholen, Alles löschen.
 - „Hilfe“ (am Start neben „Auswertung“): oben fürs Kind, ohne Sekunden; darunter
@@ -76,7 +78,7 @@ Eltern und Kind, wo es hapert und wie viel geübt wurde.
   +1 s pro anzukreuzendem Teiler; Primzahlen über 10 pauschal +5 s, weil dort
   alle Zahlen durchzuprüfen sind (Schätzwert).
 - Auswahl: ca. 50 % Fokus (die 3 langsamsten, aufgefüllt mit neuen Aufgaben in
-  Reihenfolge 2, 5, 10, 1, 3, 4, 6, 7, 8, 9), 30 % mittlere, 20 % schnelle
+  Reihenfolge 2, 5, 10, 1, 3, 4, 6, 7, 8, 9), 30 % übrige langsame und mittlere, 20 % schnelle
   (lange nicht geübte bevorzugt). Gezogen wird nie eine der letzten 2 Aufgaben;
   nur die Wiedervorlage oder ein zu kleiner Vorrat kann eine davon bringen.
 - Fehler: Wiedervorlage nach 2 Zwischenaufgaben (ungewertet) und nach 6 (gewertet).
@@ -87,8 +89,8 @@ Eltern und Kind, wo es hapert und wie viel geübt wurde.
   frustrierend. Darum kommt sie nach Fehler oder Pause auch erst 10 Aufgaben
   später wieder statt nach 2 und 6. Ist der Platz frei, wird mit 15 % Chance eine gezogen.
 - Ausreißer/Pausen: App im Hintergrund, oder Zeit > 10 s und > 3× üblicher Wert,
-  oder > 20 s bei neuer Aufgabe (Teiler: plus Tippzuschlag). Die Zeit wird
-  verworfen, die Aufgabe kommt nach 3 Zwischenaufgaben wieder.
+  oder > 20 s plus Zuschlag (wie bei den Stufen) bei neuer Aufgabe. Die Zeit wird
+  verworfen, die Aufgabe kommt nach 3 Zwischenaufgaben wieder (Primzahlen siehe oben).
 - „Beides“ = Mal und Geteilt; eine Geteilt-Aufgabe kommt erst, wenn die
   zugehörige Mal-Aufgabe mittel oder schnell ist. Teiler ist ein eigener Modus.
 - Einmaleins-Bild: abgeleitet aus den Stufen. `days[tag].f` merkt sich je Übungstag
@@ -143,12 +145,14 @@ Oberste Regel: Der Spielstand darf nie kaputtgehen. Alles liegt im
 - `build.mjs` – setzt `index.html` aus `src/` zusammen, mit Selbsttest und
   Probestart (braucht Node und `chromium`, keine Pakete).
 - `bilder/` – Bildschirmfotos für diese README, mit erfundenen Übungsdaten.
+  Von Hand aufgenommen (360×640, doppelte Auflösung), bei sichtbaren Änderungen erneuern.
 - `src/index.html` – Gerüst: Kopf, Icons, die Bildschirme. Zeilen
   `@include <Datei>` werden durch den Dateiinhalt ersetzt.
 - `src/hilfe.html` – der Bildschirm „Hilfe“.
 - `src/style.css` – alle Stile außer denen des Schnabeltiers.
 - `src/tier.svg`, `src/tier.css` – das Schnabeltier und seine Animationen; `src/ufer.svg` – der Hintergrund.
 - `src/vorschau.html` – Quelle von `vorschau.png`, Renderbefehl steht darin; nicht Teil des Builds.
+  Figur und Ufer sind darin eine Kopie: Änderungen an `src/tier.svg` kommen nicht von selbst ins Bild.
 - `src/js/` – das Skript, in dieser Reihenfolge eingebunden:
   - `logik.js` – reine Logik inkl. `validate()`
   - `speicher.js` – Laden, Speichern, Sicherung
@@ -191,7 +195,6 @@ Bei einem Fehler endet er mit Exit-Code 1, `index.html` bleibt unverändert und
 - Die Dateien in `src/js/` sind keine Module, sondern werden aneinandergehängt
   und teilen sich einen Gültigkeitsbereich. Namen müssen also über alle Dateien
   eindeutig sein; eine neue Datei braucht eine `@include`-Zeile in `src/index.html`.
-
 - Daten hängen an Browser und Adresse. Anderer Browser, andere URL oder
   `file://` statt Web-Adresse = leerer Stand; per Export/Import übertragen.
   Safari kann Daten nach 7 Tagen ohne Besuch löschen.

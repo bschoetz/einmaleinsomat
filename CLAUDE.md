@@ -39,6 +39,10 @@ schaut in die Auswertung. Fachliche Logik, Bedienung und Stolperfallen stehen in
   `index.html` ein Skript vor `</body>` injizieren).
 - Der Nutzer wünscht für größere Änderungen: Konzept → Opus baut → Review durch
   Opus-Agents. Reviews ausdrücklich an Opus-Subagents geben, wenn er es verlangt.
+- Gestaltung: Fable entwirft erst eine eigene Seite in `entwurf/` (nur lokal, nicht
+  committen), meist drei Varianten als Standbilder; der Nutzer wählt, dann wird eingebaut.
+  Aufträge für Entwürfe klein halten und erst die gewählte Variante gründlich prüfen.
+  Wünsche wörtlich weitergeben, eigene Ideen als solche kennzeichnen.
 - Deployment macht der Nutzer selbst: Er lädt `upload/index.html` hoch (Apache,
   kein Cache-Control); `upload/vorschau.png` nur einmalig und bei geändertem Bild.
   **Die Web-Adresse gehört nie ins Repo** (auch nicht in Commit-Nachrichten), sie
@@ -84,12 +88,21 @@ Dateiliste in der README, Abschnitt „Dateien“.
 - Übungszeiten werden nur für die Anzeige zusammengefasst (< 15 min Abstand);
   gespeichert bleiben Einzelrunden, die Dauer ist die Summe der aktiven Zeiten.
 - Schwellen (3 s / 5 s, 50/30/20, Zuschläge) sind Faustregeln aus der Recherche.
-
 - Einmaleins-Bild (19.12.2026, Konzept von Fable): eine Farbe statt Ampel, Sätze
   über Aufgaben statt Lob fürs Kind, kein „von 100“. Die Ampel bleibt der
-  Auswertung (Elternsicht) vorbehalten.
+  Auswertung (Elternsicht) vorbehalten. Sekunden sieht das Kind nur beim Tipp auf eine
+  Kachel, und nur bei Verbesserung (langsamer ist oft bloß der Fehlerzuschlag).
+  Grundlage: eigene Verbesserung sehen hält bei der Stange (Leonard et al. 2022,
+  doi.org/10.1037/dev0001467), nahe Ziele (Bandura & Schunk 1981), informieren statt
+  belohnen (Deci et al. 1999), Rückmeldung zur Aufgabe statt zur Person (Kluger & DeNisi
+  1996). Nur auf Abstract-Ebene geprüft.
+- Primzahlen über 10: höchstens eine in 10 Aufgaben (Vorgabe des Nutzers, gegen Frust);
+  die 5 s Zuschlag sind geschätzt.
 - Schnabeltier (19.12.2026, entworfen von Fable, vom Nutzer gewünscht): Jubel nur bei `firstTry`,
   traurig bis zur richtigen Eingabe, dann `mut`. Aufruf immer erst nach `record()`/`save()`.
+  Platz gewählt: Übung am Ufer über den Tasten, Start im Kopf (Sprechblase führt zum Bild).
+- Grüne Phase 500 ms und weiches Einblenden von Rot: Wunsch des Nutzers, war ihm zu „blitzig“.
+- Name bleibt „Einmal-Eins-O-Mat“ („Ein-Mal-Eins-O-Mat“ wurde erwogen).
 - Nur dunkel, egal was das System vorgibt (Wunsch des Nutzers, 19.12.2026).
 
 ## Vorgeschichte, die man kennen sollte
@@ -103,6 +116,8 @@ Dateiliste in der README, Abschnitt „Dateien“.
   dem Startbildschirm erscheint (ja = Speicher-Theorie bestätigt).
 - Das Projekt lag anfangs versehentlich in `~/Github/linux/einmaleinsomat` und
   wurde hierher umgezogen; es gehört nicht ins Dotfiles-Repo.
+- 19.12.2026: Veröffentlicht unter MIT. Dabei wurde die Historie ab `Doku: README neu
+  gegliedert …` neu geschrieben, um die Web-Adresse zu entfernen; ältere Klone passen nicht mehr.
 
 ## Reviews bisher
 
@@ -119,9 +134,13 @@ Dateiliste in der README, Abschnitt „Dateien“.
 - Import, Zurückholen, Löschen und zweiter Tab haben keinen Test im Repo (`load`, `save` und
   tägliche Sicherung seit 19.12.2026 schon).
 - Querformat ist nicht gestaltet; bei 320 px Breite wird es eng.
-
 - Echte Geräte: alles ist nur headless (Chromium mit Touch-Emulation, Desktop-
   Firefox) getestet, nie auf echtem Android oder iOS.
 - Export/Import mit echter Datei auf dem Handy.
+- Link-Vorschau in echten Messengern; neuer Start, Rundenende und Hilfe in Firefox.
+- Ob das Schnabeltier beim Rechnen ablenkt und ob die Zuschläge für Primzahlen passen:
+  nach einigen Runden in der Auswertung nachsehen.
+- Ein neues Feld gilt schon nach einer einzigen schnellen Antwort als flott. Dem Nutzer
+  genannt, Änderung nicht verlangt.
 - Vorschlag ohne Antwort: kleine Versionsangabe in der Auswertung, um zu sehen,
   welcher Stand auf dem Handy läuft.
