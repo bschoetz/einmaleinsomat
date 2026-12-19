@@ -18,8 +18,12 @@ Oberste Regel: Der Spielstand darf nie kaputtgehen. Alles liegt im
 - Lesefehler-Sperre: Wirft der Browser beim Lesen einen Fehler, fehlt der Stand
   obwohl eine Sicherung da ist, oder lässt sich ein unlesbarer Stand nicht
   aufheben, zeigt der Start eine rote Warnung. Dann startet keine Runde und es
-  wird nichts gespeichert („Los!“ und „Exportieren“ sind gesperrt, ein Knopf in der Warnung führt zu „Daten“). Ausweg: Browser neu starten, sonst „Sicherung
+  wird nichts gespeichert. „Los!“ und „Exportieren“ sind gesperrt (der Export wäre leer),
+  ein Knopf in der Warnung führt zu „Daten“. Ausweg: Browser neu starten, sonst „Sicherung
   zurückholen“ oder Import (beides hebt die Sperre bewusst auf).
+- Lücke: Fehlen Stand und Sicherungen zugleich, sieht das aus wie ein erster Start. Die Sperre
+  greift nicht, und die nächste Aufgabe überschreibt den Stand, falls er nur kurz weg war. Gemessen
+  nur in Chromium bei lokal geöffneter Datei (siehe [Stolperfallen](entwicklung.md#stolperfallen)).
 - Zweiter Tab: Speichert ein anderer Tab, lädt dieser neu, statt dessen Stand
   mit seinem älteren zu überschreiben.
 - Einheiten mit unbekanntem Schlüssel bleiben beim Laden erhalten, damit eine

@@ -91,6 +91,9 @@ wieder bei 23, also nie löschen. Zu welchem Commit eine Nummer gehört:
 - `hidden` wirkt nicht auf Elemente mit eigenem `display` (darum
   `#pad[hidden], #tpad[hidden] { display: none }`) und nicht auf `<svg>` (die
   Icon-Sammlung hat Größe 0 und `position: absolute`).
+- Das Einmaleins-Bild misst seinen Platz mit Container-Abfragen (`cqw`/`cqh`, Firefox ab 110, Chrome ab 105);
+  ältere Browser zeigen es kleiner. `#bildInfo` hält immer zwei Zeilen frei, sonst ändert das Bild
+  beim Antippen seine Größe.
 - Nur „langsam“ belegt Fokus-Plätze. Würde „mittel“ mitzählen, kämen bei drei
   dauerhaft mittleren Aufgaben nie neue nach.
 - Die Schwellen (3 s, 5 s, 50/30/20, Zuschläge) sind Praxis-Faustregeln, keine
@@ -98,7 +101,7 @@ wieder bei 23, also nie löschen. Zu welchem Commit eine Nummer gehört:
 - Der Tagesverlauf behält 60 Tage, die Sitzungsliste 10000 Einträge.
 - Bei 320 px Breite sind die Teiler-Tasten nur etwa 53 px breit, und der
   Startbildschirm scrollt leicht („Auswertung“ liegt unter dem Rand).
-  Querformat ist nicht gestaltet.
+  Querformat ist nicht gestaltet: Bei 640×360 verdeckt die Sprechblase die Tasten 1 bis 3.
 - `?test` deckt nur die reine Logik ab und darf den `localStorage` nie anfassen: Es läuft
   live neben dem echten Spielstand. Speichertests gehören darum in `src/speicher.test.mjs`.
   Import, Zurückholen, Löschen und das Zusammenspiel der Tabs haben keinen Test im Repo.

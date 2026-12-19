@@ -37,10 +37,8 @@ die passende Seite lesen und danach mitpflegen. Die `README.md` ist nur die kurz
   erwartet „N Prüfungen ok“, rund 15 s, Chromium und Firefox, 360×640 und 320×560). Neue Abläufe dort ergänzen.
   `… pruefen.mjs fotos` nimmt `bilder/` neu auf, danach ansehen. Schlägt etwas nur manchmal fehl, die Ursache suchen.
 - Sichtbare Änderungen headless rendern und ansehen (360×640), nie ein sichtbares
-  Fenster öffnen. Chromium lässt sich per CDP mit Touch-Emulation steuern;
-  Firefox nur per `--headless --screenshot` mit eigenem `--profile --no-remote`
-  (Screenshot entsteht beim load-Event; für Abläufe in einer Kopie der
-  `index.html` ein Skript vor `</body>` injizieren).
+  Fenster öffnen. Dafür Playwright aus `entwurf/pruefung/node_modules` nehmen (Chromium und Firefox, mit Touch).
+  Immer über http testen, nicht per `file://` (siehe Stolperfallen), und nie mit dem echten Spielstand.
 - Der Nutzer wünscht für größere Änderungen: Konzept → Opus baut → Review durch
   Opus-Agents. Reviews ausdrücklich an Opus-Subagents geben, wenn er es verlangt.
 - Gestaltung: Fable entwirft erst eine eigene Seite in `entwurf/` (nur lokal, nicht
@@ -77,7 +75,7 @@ Dateiliste in `docs/entwicklung.md`, Abschnitt „Dateien“.
   - **Speicher** (`speicher.js`): `load`, `save`, `backupDaily`, `keepBefore`, `stateSize`, Schalter
     `readFailed` (Schlüssel-Tabelle in `docs/spielstand.md`).
   - **Oberfläche:** `oberflaeche.js`: `show`, `toast`, `renderStart`; `tier.js`: `zeigeTier` (reine Zierde, ändert nie Wertung oder Daten); `runde.js`: `startRound` → `ask` → `key`/`tkey` → `judge` →
-    `complete` → `finish`; `bild.js`: `showBild`, `renderBild`, `tippBild`; `auswertung.js`: `renderStats`, `renderDetail`;
+    `complete` → `finish`, `falscheEingabe` (rot stehen lassen); `bild.js`: `showBild`, `renderBild`, `tippBild`; `auswertung.js`: `openStats`, `renderStats`, `renderDetail`;
     `init.js`: `init` hängt alle Listener an.
 - Lerneinheiten per Schlüssel: `m:a:b` (Mal, a ≤ b), `d:p:t` (p geteilt durch t),
   `t:N` (Teiler von N). `ALL` listet alle, `VALID` prüft beim Laden.
@@ -99,6 +97,7 @@ Dateiliste in `docs/entwicklung.md`, Abschnitt „Dateien“.
   genau einen Verlaufseintrag (`'offen'`), `popstate` in `init.js` führt zum Start. Kein `beforeunload`.
 - UX-Review (19.12.2026, Fable, Konzept in `entwurf/ux-review/`, nur lokal): Raster vor den Listen, Bild groß, falsche
   Eingabe bleibt stehen, vom Nutzer bestätigt. Abgelehnt: Knopf „Alle“ bei den Reihen, Zahlen am Rand des Bildes.
+  Das Konzept-Paket samt Buchtext, auf dem es beruht, kommt nie ins Repo (urheberrechtlich geschützt).
 - Kein `navigator.storage.persist()` und kein `Array.prototype.at()`.
 - Übungszeiten werden nur für die Anzeige zusammengefasst (< 15 min Abstand);
   gespeichert bleiben Einzelrunden, die Dauer ist die Summe der aktiven Zeiten.
@@ -116,7 +115,8 @@ Dateiliste in `docs/entwicklung.md`, Abschnitt „Dateien“.
 - Schnabeltier (19.12.2026, entworfen von Fable, vom Nutzer gewünscht): Jubel nur bei `firstTry`,
   traurig bis zur richtigen Eingabe, dann `mut`. Aufruf immer erst nach `record()`/`save()`.
   Platz gewählt: Übung am Ufer über den Tasten, Start im Kopf (Sprechblase führt zum Bild).
-- Grüne Phase 500 ms und weiches Einblenden von Rot: Wunsch des Nutzers, war ihm zu „blitzig“.
+- Grüne Phase 500 ms und weiches Einblenden von Rot: Wunsch des Nutzers, war ihm zu „blitzig“. Die nächste
+  Ziffer nach einem Fehler ist dagegen sofort türkis, sonst sähe sie kurz falsch aus.
 - Name bleibt „Einmal-Eins-O-Mat“ („Ein-Mal-Eins-O-Mat“ wurde erwogen).
 - Nur dunkel, egal was das System vorgibt (Wunsch des Nutzers, 19.12.2026).
 
@@ -129,6 +129,9 @@ Dateiliste in `docs/entwicklung.md`, Abschnitt „Dateien“.
   Folge: Lesefehler-Sperre (`readFailed`), tägliche Sicherung, Aufheben
   unlesbarer Stände. Wenn es wieder auftritt: fragen, ob die rote Warnung auf
   dem Startbildschirm erscheint (ja = Speicher-Theorie bestätigt).
+- 19.12.2026: Beim Bau von `entwurf/pruefung/` fiel auf, dass Chromium bei `file://` nach dem Neuladen manchmal
+  einen ganz leeren Speicher liefert (Zahlen in `docs/entwicklung.md`). Erklärt den Firefox-Vorfall nicht:
+  in Firefox und über http nie gesehen.
 - Das Projekt lag anfangs versehentlich in `~/Github/linux/einmaleinsomat` und
   wurde hierher umgezogen; es gehört nicht ins Dotfiles-Repo.
 - 19.12.2026: Veröffentlicht unter MIT. Dabei wurde die Historie ab `Doku: README neu
@@ -140,22 +143,28 @@ Dateiliste in `docs/entwicklung.md`, Abschnitt „Dateien“.
   die Lücken zweiter Tab, fälschlich leeres Lesen, voller Speicher, veraltete
   App-Version (behoben in `6bb016e`); Eingabe/Bedienung fand nur Kosmetik.
   Nachstell-Skripte lagen im Sitzungs-Scratchpad und sind nicht im Repo.
-- 19.12.2026, Opus-Review der UX-Umsetzung (`3013439`): fünf kleine Befunde behoben, u. a. leerer Export im gesperrten Zustand.
 - 19.12.2026, drei Opus-Reviews nach Einmaleins-Bild und Schnabeltier: zwölf Befunde, alle
   behoben (u. a. Doppeltipp auf „Los!“ und ✕, „gewachsen“ nach lauter Fehlern, Enter bei
   Knopf mit Fokus, Kontraste, Speichertests im Build).
 - 19.12.2026, Fable-Review der Flott-Regel (`463e361`), auch mit echtem Spielstand: kein Fehler an
   Wertung oder Spielstand; behoben: Bild wuchs zu langsam, Testlücken bei `bilanz`/`neueReihen`/`fazit`, Hilfetext.
+- 19.12.2026, Opus-Review der UX-Umsetzung (`3013439`): fünf kleine Befunde, behoben in `9265a82`, u. a. leerer
+  Export im gesperrten Zustand.
 
 ## Offen / nie geprüft
 
+- Schutzlücke: Sind Stand und Sicherungen zugleich weg, greift die Sperre nicht (`docs/spielstand.md`). Noch keine
+  Lösung vorgeschlagen; vor einem Umbau den Nutzer fragen.
 - Import, Zurückholen, Löschen und zweiter Tab haben keinen Test im Repo (`load`, `save` und
   tägliche Sicherung seit 19.12.2026 schon).
-- Querformat ist nicht gestaltet; bei 320 px Breite wird es eng.
+- Querformat ist nicht gestaltet (Sprechblase verdeckt Tasten); bei 320 px Breite wird es eng.
+- `entwurf/` (Entwürfe, UX-Konzept, Prüfwerkzeug) liegt nur auf dem Rechner des Nutzers, ohne Sicherung.
 - Echte Geräte: alles ist nur headless (Chromium mit Touch-Emulation, Desktop-
   Firefox) getestet, nie auf echtem Android oder iOS.
 - Export/Import mit echter Datei auf dem Handy.
 - Zurück-Geste auf echtem Handy. Headless prüft `entwurf/pruefung/` alle Bildschirme, der Build nur Hilfe und Runde.
-- Link-Vorschau in echten Messengern; neuer Start, Rundenende und Hilfe in Firefox.
+- Link-Vorschau in echten Messengern.
+- Dem Kind einmal zusehen: Trifft es die Felder im Bild? Merkt es nach einem Fehler, was es getippt hat?
+  Das entscheidet über die UX-Änderungen besser als jede Messung.
 - Ob das Schnabeltier beim Rechnen ablenkt und ob die Zuschläge für Primzahlen passen:
   nach einigen Runden in der Auswertung nachsehen.

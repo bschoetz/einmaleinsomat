@@ -2,8 +2,8 @@
 
 # Bedienung
 
-- `index.html` im Browser öffnen (lokal oder vom Webserver). Auf dem Handy am
-  besten „Zum Home-Bildschirm hinzufügen“.
+- Über einen Webserver öffnen; lokal geöffnet kann in Chrome der Spielstand verloren gehen
+  (siehe [Stolperfallen](entwicklung.md#stolperfallen)). Auf dem Handy am besten „Zum Home-Bildschirm hinzufügen“.
 - Start: Modus (Mal / Geteilt / Beides / Teiler), Reihen und Rundenlänge
   (10, 20, 30 oder 40 Aufgaben, Standard 20) wählen, dann „Los!“.
   Der Modus steht nach jedem Laden wieder auf „Beides“ (Absicht).
@@ -11,6 +11,7 @@
   wird, sobald die Ziffernzahl der Lösung erreicht ist. Bei einem Fehler wird
   die Lösung gezeigt und muss einmal abgetippt werden. Die falsche Eingabe bleibt bis zur
   nächsten Taste rot stehen, damit das Kind Vertipper und Rechenfehler unterscheiden kann.
+  Geht auch das Abtippen daneben, wechselt der Hinweis („Noch nicht …“).
 - Das Schnabeltier am Ufer freut sich über Antworten, die auf Anhieb stimmen
   (drei Varianten). Nach einem Fehler bleibt es traurig, bis die richtige Lösung
   eingegeben ist, dann zwinkert es mit Daumen hoch. Hinweise und die Lösung stehen
@@ -26,6 +27,8 @@
   öffnet der Kopf des Starts das Bild nicht.
 - Zurück-Geste oder -Taste des Handys: führt von jedem Bildschirm zum Start, mitten in der
   Runde wie ✕ (Gelöstes ist gespeichert). Erst vom Start aus verlässt sie die App.
+- Rote Warnung am Start: Der Spielstand ist gerade nicht lesbar. „Los!“ und „Exportieren“ sind dann
+  gesperrt, ein Knopf führt zu „Daten“ in der Auswertung (siehe [Spielstand](spielstand.md)).
 - Rundenende: wie viele richtig, ein Satz zum Fortschritt und das Einmaleins-Bild.
 - Einmaleins-Bild (fürs Kind; am Rundenende oder am Start per Tipp auf die
   Sprechblase des Schnabeltiers bzw. den ganzen Kopf):
