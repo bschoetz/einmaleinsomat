@@ -113,7 +113,7 @@ function complete(c) {
   setTimeout(() => {
     $('quiz').classList.remove('ok');
     if (Q && Q.cur === c) ask();
-  }, 250);
+  }, 500);
 }
 function finish() {
   const runde = { before: Q.before, bilanz: bilanz(Q.before, data.units), len: Q.len, right: Q.results.filter(r => r.ok).length };

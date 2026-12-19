@@ -76,7 +76,7 @@ legend { font-size: 18px; font-weight: 800; margin-bottom: 8px; padding: 0; }
 #quiz {
   display: grid; grid-template-rows: auto 1fr auto; gap: 8px; overflow: hidden;
   user-select: none; -webkit-user-select: none; -webkit-touch-callout: none;
-  transition: background-color 0.12s;
+  transition: background-color 0.24s;
 }
 #quiz.ok { background: color-mix(in srgb, var(--good) 22%, var(--bg)); }
 .bar { display: flex; align-items: center; gap: 12px; }
@@ -107,7 +107,9 @@ legend { font-size: 18px; font-weight: 800; margin-bottom: 8px; padding: 0; }
   min-width: 2.4em; height: 1.35em; padding: 0 0.25em; border-radius: 18px;
   border: 3px dashed var(--line); background: var(--bg);
   font-weight: 900; line-height: 1.2; font-variant-numeric: tabular-nums; color: var(--teal);
+  transition: border-color 0.24s, color 0.24s;
 }
+#quiz.fix #tpad button { transition: background-color 0.24s; }
 #quiz.ok #entry { border-style: solid; border-color: var(--good); color: var(--good); }
 #quiz.fix #entry { border-color: var(--bad); }
 .ufer { position: relative; flex: 1; width: 100%; min-height: var(--th); }
@@ -1169,7 +1171,7 @@ function complete(c) {
   setTimeout(() => {
     $('quiz').classList.remove('ok');
     if (Q && Q.cur === c) ask();
-  }, 250);
+  }, 500);
 }
 function finish() {
   const runde = { before: Q.before, bilanz: bilanz(Q.before, data.units), len: Q.len, right: Q.results.filter(r => r.ok).length };
