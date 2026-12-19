@@ -9,8 +9,8 @@ die langsamen Aufgaben, mit eingestreuten gut laufenden.
 
 - `index.html` im Browser öffnen (lokal oder von einem beliebigen Webserver).
   Auf dem Handy am besten „Zum Home-Bildschirm hinzufügen“.
-- Start: Modus (Mal / Geteilt / Beides) und Reihen wählen, „Los!“.
-- Eine Runde hat 20 Aufgaben. Eingabe über den eigenen Ziffernblock, ohne
+- Start: Modus (Mal / Geteilt / Beides), Reihen und Rundenlänge (10–40) wählen, „Los!“.
+- Eine Runde hat 10, 20, 30 oder 40 Aufgaben (Standard 20). Eingabe über den eigenen Ziffernblock, ohne
   OK-Taste: gewertet wird, sobald die Ziffernzahl der Lösung erreicht ist.
 - Bei einem Fehler wird die Lösung gezeigt und muss einmal abgetippt werden.
 - „Auswertung“: Übungszeiten (Sitzungen mit Start, Ende, Dauer), 10×10-Raster

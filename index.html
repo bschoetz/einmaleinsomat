@@ -210,6 +210,13 @@ td small { color: var(--soft); }
     <legend>Welche Reihen?</legend>
     <div class="chips" id="rows"></div>
   </fieldset>
+  <fieldset>
+    <legend>Wie viele Aufgaben?</legend>
+    <div class="seg" id="len" style="grid-template-columns:repeat(4,1fr)">
+      <button data-len="10">10</button><button data-len="20">20</button>
+      <button data-len="30">30</button><button data-len="40">40</button>
+    </div>
+  </fieldset>
   <button id="toStats" class="plain">Auswertung</button>
 </section>
 
@@ -284,7 +291,7 @@ td small { color: var(--soft); }
 'use strict';
 // ---------- Reine Logik ----------
 const ORDER = [2, 5, 10, 1, 3, 4, 6, 7, 8, 9];
-const ROUND = 20, STORE = 'einmaleinsomat', VERSION = 1, DAYS_KEPT = 60, SESS_KEPT = 10000;
+const MIN_LEN = 10, STORE = 'einmaleinsomat', VERSION = 1, DAYS_KEPT = 60, SESS_KEPT = 10000;
 const ALL = [];
 for (let a = 1; a <= 10; a++) for (let b = a; b <= 10; b++) ALL.push(`m:${a}:${b}`);
 for (let t = 1; t <= 10; t++) for (let q = 1; q <= 10; q++) ALL.push(`d:${t * q}:${t}`);
@@ -439,6 +446,7 @@ function validate(o) {
     settings: {
       mode: ['mal', 'div', 'beides'].includes(s.mode) ? s.mode : 'mal',
       rows: rows.length ? rows.sort((a, b) => a - b) : [1, 2, 3, 4, 5, 6, 7, 8, 9, 10],
+      len: Number.isInteger(s.len) && s.len >= MIN_LEN && s.len <= 100 ? s.len : 20,
     },
     units: {}, days: {},
     sessions: (Array.isArray(o.sessions) ? o.sessions : [])
@@ -489,6 +497,7 @@ function toast(msg) {
 
 function renderStart() {
   for (const b of $('mode').children) b.setAttribute('aria-pressed', b.dataset.mode === data.settings.mode);
+  for (const b of $('len').children) b.setAttribute('aria-pressed', +b.dataset.len === data.settings.len);
   for (const b of $('rows').children) b.setAttribute('aria-pressed', data.settings.rows.includes(+b.dataset.row));
 }
 
@@ -496,13 +505,13 @@ function renderStart() {
 let Q = null;
 function startRound() {
   if (!persistAsked) { persistAsked = true; navigator.storage?.persist?.()?.catch?.(() => {}); }
-  Q = { i: 0, queue: [], recent: [], results: [], before: {}, cur: null, start: Date.now(), hidden: [], sess: null };
-  $('dots').innerHTML = '<i></i>'.repeat(ROUND);
+  Q = { len: data.settings.len, i: 0, queue: [], recent: [], results: [], before: {}, cur: null, start: Date.now(), hidden: [], sess: null };
+  $('dots').innerHTML = '<i></i>'.repeat(Q.len);
   show('quiz');
   ask();
 }
 function ask() {
-  if (Q.i >= ROUND) return finish();
+  if (Q.i >= Q.len) return finish();
   const t = nextTask(Q, data.units, buildPool(data.units, data.settings), Math.random, Date.now());
   const u = parts(t.key), rec = data.units[t.key];
   Q.before[t.key] ??= { v: value(rec), lvl: level(t.key, rec) };
@@ -582,7 +591,7 @@ function finish() {
     if (b.lvl !== 'schnell' && level(k, rec) === 'schnell') nowFast.push(k);
   }
   faster.sort((x, y) => (y[1] - y[2]) - (x[1] - x[2]));
-  $('score').textContent = `${right} von ${ROUND} richtig`;
+  $('score').textContent = `${right} von ${Q.len} richtig`;
   let h = '';
   if (faster.length) h += `<h3>Schneller geworden</h3><ul class="list">${faster.map(([k, a, b]) =>
     `<li><span>${unitText(k)}</span><span>${secs(a)} → ${secs(b)}</span></li>`).join('')}</ul>`;
@@ -665,6 +674,10 @@ function init() {
   $('mode').addEventListener('click', e => {
     const b = e.target.closest('button'); if (!b) return;
     data.settings.mode = b.dataset.mode; save(); renderStart();
+  });
+  $('len').addEventListener('click', e => {
+    const b = e.target.closest('button'); if (!b) return;
+    data.settings.len = +b.dataset.len; save(); renderStart();
   });
   $('rows').addEventListener('click', e => {
     const b = e.target.closest('button'); if (!b) return;
@@ -850,6 +863,8 @@ function runTests() {
   ok(v && Object.keys(v.days).join() === '2026-01-01' && v.days['2026-01-01'].t.length === 1, 'Tage bereinigt');
   ok(v && v.sessions.length === 1, 'Sitzungen bereinigt');
   ok(validate({ v: 1, settings: { rows: [] } }).settings.rows.length === 10, 'leere Reihen → alle');
+  const len = x => validate({ v: 1, settings: { len: x } }).settings.len;
+  ok(len(10) === 10 && len(30) === 30 && len(9) === 20 && len('30') === 20 && len(undefined) === 20, 'Rundenlänge: Minimum 10, sonst Standard 20');
   ok(JSON.stringify([Date.now(), Date.now(), 1234567, 20, 20, 0]).length < 100, 'Sitzung < 100 Bytes');
 
   document.body.innerHTML = `<pre id="testout">${fails.length
