@@ -112,13 +112,25 @@ legend { font-size: 18px; font-weight: 800; margin-bottom: 8px; padding: 0; }
   display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px;
   grid-auto-rows: clamp(56px, 11.5dvh, 86px); touch-action: none;
 }
-#pad button {
+#pad button, #tpad button {
   border: 0; border-radius: 18px; background: var(--key);
   box-shadow: 0 4px 0 var(--key-edge); font-size: clamp(30px, 6dvh, 40px); font-weight: 800;
   touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none;
 }
 #pad button[data-k="back"] { background: var(--line); color: var(--ink); font-size: clamp(26px, 5dvh, 34px); }
-#pad button.hit { animation: hit 0.14s ease-out; }
+#pad button.hit, #tpad button.hit { animation: hit 0.14s ease-out; }
+#pad[hidden], #tpad[hidden] { display: none; }
+#tpad {
+  display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px;
+  grid-auto-rows: clamp(56px, 11.5dvh, 86px); touch-action: none;
+}
+#tpad button[aria-pressed="true"] { background: var(--teal); color: var(--bg); }
+#tpad button.want { outline: 4px solid var(--good); outline-offset: -4px; }
+#tpad button.bad { background: var(--bad); color: #fff; }
+#tpad button[data-t="ok"] { grid-column: 1 / -1; background: var(--accent); color: var(--accent-ink); box-shadow: 0 4px 0 color-mix(in srgb, var(--accent) 60%, #000); }
+#mode button { font-size: 16px; }
+#quiz.teiler #entry { display: none; }
+#quiz.teiler:not(.fix) #hint { color: var(--soft); }
 @keyframes hit {
   from { background: var(--key-hit); transform: translateY(3px); box-shadow: 0 1px 0 var(--key-edge); }
 }
@@ -147,7 +159,8 @@ legend { font-size: 18px; font-weight: 800; margin-bottom: 8px; padding: 0; }
 #stats header { display: flex; align-items: center; gap: 12px; }
 #stats h2 { font-size: 26px; }
 #stats h3 { font-size: 19px; margin-bottom: 8px; }
-.tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.tabs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.tabs .plain { padding: 0 6px; }
 .grid { display: grid; grid-template-columns: repeat(11, 1fr); gap: 2px; }
 .grid > * {
   aspect-ratio: 1; display: grid; place-items: center; border-radius: 5px;
@@ -200,10 +213,11 @@ td small { color: var(--soft); }
   <p id="warn" hidden style="margin:0;padding:12px 14px;border-radius:14px;background:var(--bad);color:#fff;font-weight:700">Der Spielstand konnte gerade nicht gelesen werden. Er ist nicht gelöscht. Bitte den Browser ganz schließen und neu öffnen. Bis dahin wird nichts gespeichert.</p>
   <fieldset>
     <legend>Was üben?</legend>
-    <div class="seg" id="mode">
+    <div class="seg" id="mode" style="grid-template-columns:repeat(4,1fr)">
       <button data-mode="mal">Mal</button>
       <button data-mode="div">Geteilt</button>
       <button data-mode="beides">Beides</button>
+      <button data-mode="teiler">Teiler</button>
     </div>
   </fieldset>
   <fieldset>
@@ -222,6 +236,7 @@ td small { color: var(--soft); }
 </section>
 
 <section id="quiz" class="screen" hidden>
+  <!-- tpad: Teiler-Modus, Zahlen 1–10 ankreuzen und absenden -->
   <div class="bar">
     <button id="quit" aria-label="Abbrechen">✕</button>
     <div id="dots" role="img" aria-label="Fortschritt"></div>
@@ -236,6 +251,11 @@ td small { color: var(--soft); }
     <button data-k="4" aria-label="4">4</button><button data-k="5" aria-label="5">5</button><button data-k="6" aria-label="6">6</button>
     <button data-k="7" aria-label="7">7</button><button data-k="8" aria-label="8">8</button><button data-k="9" aria-label="9">9</button>
     <span></span><button data-k="0" aria-label="0">0</button><button data-k="back" aria-label="Löschen">⌫</button>
+  </div>
+  <div id="tpad" hidden>
+    <button data-t="1" disabled>1</button><button data-t="2">2</button><button data-t="3">3</button><button data-t="4">4</button><button data-t="5">5</button>
+    <button data-t="6">6</button><button data-t="7">7</button><button data-t="8">8</button><button data-t="9">9</button><button data-t="10">10</button>
+    <button data-t="ok">Fertig</button>
   </div>
 </section>
 
@@ -263,6 +283,7 @@ td small { color: var(--soft); }
   <div class="tabs" id="kind">
     <button class="plain" data-kind="m">Mal</button>
     <button class="plain" data-kind="d">Geteilt</button>
+    <button class="plain" data-kind="t">Teiler</button>
   </div>
   <div>
     <div class="grid" id="grid"></div>
@@ -297,18 +318,33 @@ const MIN_LEN = 10, STORE = 'einmaleinsomat', BACKUP = STORE + '.sicherung', VER
 const ALL = [];
 for (let a = 1; a <= 10; a++) for (let b = a; b <= 10; b++) ALL.push(`m:${a}:${b}`);
 for (let t = 1; t <= 10; t++) for (let q = 1; q <= 10; q++) ALL.push(`d:${t * q}:${t}`);
+// Teiler-Modus: jede Zahl des Einmaleins außer der 1 (dort gäbe es nichts anzukreuzen).
+for (const n of [...new Set(ALL.filter(k => k[0] === 'm').map(k => k.split(':')[1] * k.split(':')[2]))].sort((x, y) => x - y))
+  if (n > 1) ALL.push(`t:${n}`);
 const VALID = new Set(ALL);
 
 function parts(key) {
   const [k, x, y] = key.split(':'), a = +x, b = +y;
+  if (k === 't') {
+    const want = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10].filter(r => a % r === 0);
+    return { kind: 't', n: a, want, rows: want.filter(r => a / r <= 10) };
+  }
   return k === 'm'
     ? { kind: 'm', a, b, answer: a * b, rows: [a, b] }
     : { kind: 'd', p: a, t: b, answer: a / b, rows: [b, a / b] };
 }
 function label(key, swap) {
   const u = parts(key);
+  if (u.kind === 't') return `Teiler von ${u.n}`;
   return u.kind === 'm' ? (swap ? `${u.b} · ${u.a}` : `${u.a} · ${u.b}`) : `${u.p} : ${u.t}`;
 }
+const solved = key => parts(key).kind === 't' ? `${label(key)}: ${parts(key).want.join(', ')}` : `${label(key)} = ${parts(key).answer}`;
+// Zeitzuschlag fürs Tippen: zweite Ziffer bzw. pro anzukreuzendem Teiler eine Sekunde.
+function tol(key) {
+  const u = parts(key);
+  return u.kind === 't' ? 1000 * (u.want.length - 1) : u.answer >= 10 ? 500 : 0;
+}
+const sameSet = (want, sel) => want.length === sel.size && want.every(n => sel.has(n));
 function median(arr) {
   if (!arr.length) return null;
   const s = [...arr].sort((x, y) => x - y), m = s.length >> 1;
@@ -318,7 +354,7 @@ const value = rec => rec ? median(rec.times) : null;
 function level(key, rec) {
   const v = value(rec);
   if (v == null) return 'neu';
-  const add = parts(key).answer >= 10 ? 500 : 0; // Tippzuschlag für die zweite Ziffer
+  const add = tol(key);
   return v > 5000 + add ? 'langsam' : v >= 3000 + add ? 'mittel' : 'schnell';
 }
 const multOf = (x, y) => `m:${Math.min(x, y)}:${Math.max(x, y)}`;
@@ -327,6 +363,8 @@ function buildPool(units, s) {
   const on = r => s.rows.includes(r);
   return ALL.filter(key => {
     const u = parts(key);
+    if (u.kind === 't') return s.mode === 'teiler' && u.rows.some(on);
+    if (s.mode === 'teiler') return false;
     if (u.kind === 'm') return s.mode !== 'div' && (on(u.a) || on(u.b));
     if (s.mode === 'mal' || !(on(u.t) || on(u.answer))) return false;
     if (s.mode === 'div') return true;
@@ -337,12 +375,12 @@ function buildPool(units, s) {
 const rank = key => Math.min(...parts(key).rows.map(r => ORDER.indexOf(r)));
 function byOrder(x, y) {
   const a = parts(x), b = parts(y);
-  return rank(x) - rank(y) || (a.kind === 'm' ? a.answer - b.answer || a.b - b.b : a.p - b.p || a.t - b.t);
+  return rank(x) - rank(y) || (a.kind === 't' ? a.n - b.n : a.kind === 'm' ? a.answer - b.answer || a.b - b.b : a.p - b.p || a.t - b.t);
 }
 
-function isPause(ms, wasHidden, rec) {
+function isPause(ms, wasHidden, rec, extra = 0) {
   const v = value(rec);
-  return wasHidden || (v != null ? ms > 10000 && ms > 3 * v : ms > 20000);
+  return wasHidden || (v != null ? ms > 10000 && ms > 3 * v : ms > 20000 + extra);
 }
 
 // ~50 % Fokus, ~30 % übrige langsam/mittel, ~20 % schnell; leere Töpfe: Fokus → mittel → schnell → neu.
@@ -399,7 +437,8 @@ function record(data, key, res, now) {
   if (!res.correct) u.wrong++;
   const d = data.days[dayKey(now)] ??= { n: 0, r: 0, t: [] };
   d.n++;
-  if (res.correct) { d.r++; d.t.push(Math.round(res.ms)); }
+  // Teiler-Zeiten (mehrere Tipper) würden die Tageszeit der Rechenaufgaben verzerren.
+  if (res.correct) { d.r++; if (key[0] !== 't') d.t.push(Math.round(res.ms)); }
 }
 
 function press(entry, d, len) {
@@ -446,7 +485,7 @@ function validate(o) {
   const out = {
     v: VERSION,
     settings: {
-      mode: ['mal', 'div', 'beides'].includes(s.mode) ? s.mode : 'mal',
+      mode: ['mal', 'div', 'beides', 'teiler'].includes(s.mode) ? s.mode : 'mal',
       rows: rows.length ? rows.sort((a, b) => a - b) : [1, 2, 3, 4, 5, 6, 7, 8, 9, 10],
       len: Number.isInteger(s.len) && s.len >= MIN_LEN && s.len <= 100 ? s.len : 20,
     },
@@ -536,13 +575,34 @@ function ask() {
   Q.before[t.key] ??= { v: value(rec), lvl: level(t.key, rec) };
   const c = Q.cur = {
     ...t, answer: u.answer, len: String(u.answer).length, text: label(t.key, Math.random() < 0.5),
+    want: u.want, sel: new Set([1]),
     entry: '', phase: 'wait', start: 0, hidden: document.visibilityState === 'hidden', firstTry: null,
   };
-  $('quiz').classList.remove('fix');
-  setQ(`${c.text} =`);
-  $('hint').textContent = '';
-  renderEntry();
+  const quiz = $('quiz'), teiler = u.kind === 't';
+  quiz.classList.remove('fix');
+  quiz.classList.toggle('teiler', teiler);
+  $('pad').hidden = teiler;
+  $('tpad').hidden = !teiler;
+  if (teiler) {
+    setQ(String(u.n));
+    $('hint').textContent = `Welche Zahlen teilen die ${u.n}? Tipp alle an.`;
+    renderT();
+  } else {
+    setQ(`${c.text} =`);
+    $('hint').textContent = '';
+    renderEntry();
+  }
   requestAnimationFrame(() => { if (Q && Q.cur === c) { c.start = performance.now(); c.phase = 'ask'; } });
+}
+function renderT() {
+  const c = Q.cur, fix = c.phase === 'fix';
+  for (const b of $('tpad').children) {
+    const n = +b.dataset.t;
+    if (!n) continue;
+    b.setAttribute('aria-pressed', c.sel.has(n));
+    b.classList.toggle('want', fix && c.want.includes(n));
+    b.classList.toggle('bad', fix && c.sel.has(n) && !c.want.includes(n));
+  }
 }
 function setQ(html) {
   const q = $('q'), len = html.replace(/<[^>]+>/g, '').length;
@@ -554,18 +614,29 @@ function renderEntry() { $('entry').textContent = Q.cur.entry || '\u00a0'; }
 
 function key(k, ts) {
   const c = Q?.cur;
-  if (!c || c.phase === 'wait' || c.phase === 'flash') return;
+  if (!c || c.want || c.phase === 'wait' || c.phase === 'flash') return;
   if (k === 'back') { c.entry = c.entry.slice(0, -1); return renderEntry(); }
   const r = press(c.entry, k, c.len);
   c.entry = r.entry;
   renderEntry();
-  if (!r.done) return;
-  const ok = +c.entry === c.answer;
+  if (r.done) judge(c, +c.entry === c.answer, ts);
+}
+function tkey(k, ts) {
+  const c = Q?.cur;
+  if (!c || !c.want || c.phase === 'wait' || c.phase === 'flash') return;
+  if (k === 'ok') return judge(c, sameSet(c.want, c.sel), ts);
+  const n = +k;
+  if (n === 1) return; // die 1 teilt immer und bleibt angekreuzt
+  if (!c.sel.delete(n)) c.sel.add(n);
+  renderT();
+}
+// Wertung für beide Eingabearten; in der Korrekturphase wird nicht mehr gemessen.
+function judge(c, ok, ts) {
   if (c.phase === 'ask') {
     const ms = (ts >= c.start ? ts : performance.now()) - c.start;
     c.firstTry = ok;
     if (c.scored) {
-      const pause = ok && isPause(ms, c.hidden, data.units[c.key]);
+      const pause = ok && isPause(ms, c.hidden, data.units[c.key], tol(c.key));
       record(data, c.key, { ms, correct: ok, pause }, Date.now());
       if (pause) schedule(Q, c.key, 'pause');
     }
@@ -573,13 +644,18 @@ function key(k, ts) {
     if (ok) return complete(c);
     save();
     c.phase = 'fix';
-    c.entry = '';
     $('quiz').classList.add('fix');
+    if (c.want) {
+      $('hint').textContent = 'Grün umrandet ist richtig. Stell es so ein und tipp Fertig.';
+      return renderT();
+    }
+    c.entry = '';
     setQ(`<b>${c.text} = ${c.answer}</b>`);
     $('hint').textContent = `Tipp die ${c.answer} einmal ab.`;
     return renderEntry();
   }
   if (ok) return complete(c);
+  if (c.want) return renderT();
   c.entry = '';
   renderEntry();
 }
@@ -615,7 +691,7 @@ function finish() {
   if (faster.length) h += `<h3>Schneller geworden</h3><ul class="list">${faster.map(([k, a, b]) =>
     `<li><span>${unitText(k)}</span><span>${secs(a)} → ${secs(b)}</span></li>`).join('')}</ul>`;
   if (nowFast.length) h += `<h3 style="margin-top:14px">Jetzt richtig flott</h3><ul class="list">${nowFast.map(k =>
-    `<li><span>${unitText(k)} = ${parts(k).answer}</span><span>schnell ✓</span></li>`).join('')}</ul>`;
+    `<li><span>${solved(k)}</span><span>schnell ✓</span></li>`).join('')}</ul>`;
   $('endBody').innerHTML = h || '<p class="muted">Schön geübt! Beim nächsten Mal geht es noch flotter.</p>';
   Q = null;
   show('end');
@@ -644,24 +720,29 @@ function renderStats() {
   $('restore').hidden = !hasBackup;
 
   for (const b of $('kind').children) b.setAttribute('aria-pressed', b.dataset.kind === statKind);
-  let h = `<span>${statKind === 'm' ? '·' : ':'}</span>`;
-  for (let c = 1; c <= 10; c++) h += `<span>${c}</span>`;
-  for (let r = 1; r <= 10; r++) {
-    h += `<span>${r}</span>`;
-    for (let c = 1; c <= 10; c++) {
-      const k = cellKey(r, c), lv = level(k, data.units[k]);
-      h += `<button class="lv-${lv}${k === selKey ? ' sel' : ''}" data-key="${k}" aria-label="${unitText(k)}: ${lv}">${LV_SYM[lv]}</button>`;
+  const cell = (k, text) => {
+    const lv = level(k, data.units[k]);
+    return `<button class="lv-${lv}${k === selKey ? ' sel' : ''}" data-key="${k}" aria-label="${unitText(k)}: ${lv}">${text ?? LV_SYM[lv]}</button>`;
+  };
+  let h = '';
+  if (statKind === 't') for (const k of ALL) { if (k[0] === 't') h += cell(k, parts(k).n); }
+  else {
+    h = `<span>${statKind === 'm' ? '·' : ':'}</span>`;
+    for (let c = 1; c <= 10; c++) h += `<span>${c}</span>`;
+    for (let r = 1; r <= 10; r++) {
+      h += `<span>${r}</span>`;
+      for (let c = 1; c <= 10; c++) h += cell(cellKey(r, c));
     }
   }
   $('grid').innerHTML = h;
-  $('gridNote').textContent = statKind === 'm' ? 'Zeile mal Spalte.' : 'Zeile = geteilt durch, Spalte = Ergebnis.';
+  $('gridNote').textContent = { m: 'Zeile mal Spalte.', d: 'Zeile = geteilt durch, Spalte = Ergebnis.', t: 'Zahlen, deren Teiler gesucht werden.' }[statKind];
   renderDetail();
 
   const worst = ALL.filter(k => value(data.units[k]) != null)
-    .sort((x, y) => value(data.units[y]) - value(data.units[x])).slice(0, 10);
+    .sort((x, y) => value(data.units[y]) - tol(y) - value(data.units[x]) + tol(x)).slice(0, 10);
   $('worst').innerHTML = worst.length ? worst.map(k => {
     const u = data.units[k];
-    return `<li><span>${unitText(k)} = ${parts(k).answer}</span><span>${secs(value(u))} · ${u.wrong} Fehler</span></li>`;
+    return `<li><span>${solved(k)}</span><span>${secs(value(u))} · ${u.wrong} Fehler</span></li>`;
   }).join('') : '<li><span class="muted">Noch keine Daten.</span></li>';
 
   const perDay = {};
@@ -677,7 +758,7 @@ function renderDetail() {
   if (!selKey) return;
   const k = selKey, u = data.units[k], lv = level(k, u), v = value(u);
   const when = u?.last ? new Date(u.last).toLocaleString('de-DE', { dateStyle: 'medium', timeStyle: 'short' }) : 'nie';
-  $('detail').innerHTML = `<h3>${unitText(k)} = ${parts(k).answer} <span class="pill lv-${lv}">${LV_SYM[lv]} ${lv}</span></h3>
+  $('detail').innerHTML = `<h3>${solved(k)} <span class="pill lv-${lv}">${LV_SYM[lv]} ${lv}</span></h3>
     <dl>
       <dt>Wert</dt><dd>${v == null ? '–' : secs(v)}</dd>
       <dt>Versuche</dt><dd>${u?.n ?? 0}</dd>
@@ -718,22 +799,28 @@ function init() {
   $('back').addEventListener('click', () => show('start'));
   $('more').addEventListener('click', () => { sessShown += 30; renderStats(); });
 
-  const pad = $('pad');
-  // pointerdown statt click: zählt sofort beim Aufsetzen, auch bei überlappenden Fingern.
-  pad.addEventListener('pointerdown', e => {
-    const b = e.target.closest('button'); if (!b) return;
-    e.preventDefault();
-    b.classList.remove('hit'); void b.offsetWidth; b.classList.add('hit');
-    key(b.dataset.k, e.timeStamp);
-  });
-  // Nur Tastatur-/Screenreader-Aktivierung (detail 0); Zeiger liefen schon über pointerdown.
-  pad.addEventListener('click', e => {
-    const b = e.target.closest('button');
-    if (b && e.detail === 0) key(b.dataset.k, e.timeStamp);
-  });
-  pad.addEventListener('contextmenu', e => e.preventDefault());
+  for (const [pad, fn, attr] of [[$('pad'), key, 'k'], [$('tpad'), tkey, 't']]) {
+    // pointerdown statt click: zählt sofort beim Aufsetzen, auch bei überlappenden Fingern.
+    pad.addEventListener('pointerdown', e => {
+      const b = e.target.closest('button'); if (!b || b.disabled) return;
+      e.preventDefault();
+      b.classList.remove('hit'); void b.offsetWidth; b.classList.add('hit');
+      fn(b.dataset[attr], e.timeStamp);
+    });
+    // Nur Tastatur-/Screenreader-Aktivierung (detail 0); Zeiger liefen schon über pointerdown.
+    pad.addEventListener('click', e => {
+      const b = e.target.closest('button');
+      if (b && e.detail === 0) fn(b.dataset[attr], e.timeStamp);
+    });
+    pad.addEventListener('contextmenu', e => e.preventDefault());
+  }
   addEventListener('keydown', e => {
     if (!Q || $('quiz').hidden || e.repeat || e.ctrlKey || e.metaKey || e.altKey) return;
+    if (Q.cur?.want) {
+      if (/^[0-9]$/.test(e.key)) tkey(e.key === '0' ? '10' : e.key, e.timeStamp);
+      else if (e.key === 'Enter') { e.preventDefault(); tkey('ok', e.timeStamp); }
+      return;
+    }
     if (/^[0-9]$/.test(e.key)) { e.preventDefault(); key(e.key, e.timeStamp); }
     else if (e.key === 'Backspace') { e.preventDefault(); key('back', e.timeStamp); }
   });
@@ -796,7 +883,16 @@ function runTests() {
   const all = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10];
 
   ok(median([3, 1, 2]) === 2 && median([1, 2, 3, 4]) === 2.5 && median([]) === null, 'Median');
-  ok(ALL.length === 155, 'Anzahl Einheiten 55+100');
+  ok(ALL.length === 196, `Anzahl Einheiten 55+100+41 (ist ${ALL.length})`);
+  ok(parts('t:24').want.join() === '1,2,3,4,6,8' && parts('t:7').want.join() === '1,7' && !VALID.has('t:1') && !VALID.has('t:11'), 'Teiler: gesuchte Zahlen');
+  ok(solved('t:10') === 'Teiler von 10: 1, 2, 5, 10' && solved('m:7:8') === '7 · 8 = 56', 'Lösungstext');
+  ok(buildPool({}, { mode: 'teiler', rows: all }).length === 41 && buildPool({}, { mode: 'teiler', rows: [7] }).join() === 't:7,t:14,t:21,t:28,t:35,t:42,t:49,t:56,t:63,t:70', 'Pool Teiler');
+  ok(sameSet([1, 2, 5, 10], new Set([1, 10, 5, 2])) && !sameSet([1, 2, 5, 10], new Set([1, 2, 5])) && !sameSet([1, 7], new Set([1, 7, 3])), 'Teiler: Auswahl prüfen');
+  ok(tol('t:24') === 5000 && level('t:24', rec([7900])) === 'schnell' && level('t:24', rec([10100])) === 'langsam', 'Teiler: Zeitzuschlag pro Teiler');
+  ok(!isPause(24000, false, undefined, 5000) && isPause(26000, false, undefined, 5000), 'Teiler: Pausengrenze mit Zuschlag');
+  const dt = { units: {}, days: {} };
+  record(dt, 't:24', { ms: 6000, correct: true, pause: false }, 1e12);
+  ok(dt.units['t:24'].times[0] === 6000 && dt.days[dayKey(1e12)].r === 1 && !dt.days[dayKey(1e12)].t.length, 'Teiler: zählt am Tag, aber nicht in die Tageszeit');
   ok(level('m:2:3') === 'neu', 'Stufe neu');
   ok(level('m:2:3', rec([2999])) === 'schnell', 'Stufe schnell < 3000');
   ok(level('m:2:3', rec([3000])) === 'mittel', 'Stufe mittel ab 3000');

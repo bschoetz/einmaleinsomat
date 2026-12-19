@@ -9,7 +9,7 @@ die langsamen Aufgaben, mit eingestreuten gut laufenden.
 
 - `index.html` im Browser öffnen (lokal oder von einem beliebigen Webserver).
   Auf dem Handy am besten „Zum Home-Bildschirm hinzufügen“.
-- Start: Modus (Mal / Geteilt / Beides), Reihen und Rundenlänge (10–40) wählen, „Los!“.
+- Start: Modus (Mal / Geteilt / Beides / Teiler), Reihen und Rundenlänge (10–40) wählen, „Los!“.
 - Eine Runde hat 10, 20, 30 oder 40 Aufgaben (Standard 20). Eingabe über den eigenen Ziffernblock, ohne
   OK-Taste: gewertet wird, sobald die Ziffernzahl der Lösung erreicht ist.
 - Bei einem Fehler wird die Lösung gezeigt und muss einmal abgetippt werden.
@@ -32,6 +32,11 @@ die langsamen Aufgaben, mit eingestreuten gut laufenden.
 - Ausreißer/Pausen: App im Hintergrund, oder Zeit > 10 s und > 3× üblicher Wert,
   oder > 20 s bei neuer Aufgabe. Die Zeit wird verworfen, die Aufgabe kommt nach
   3 Zwischenaufgaben wieder.
+- „Teiler“: Zu einer Zahl des Einmaleins (2–100, 41 Zahlen) alle Teiler von
+  1 bis 10 ankreuzen und „Fertig“ tippen; die 1 ist vorausgewählt. Bei einem
+  Fehler werden die richtigen grün umrandet und müssen eingestellt werden.
+  Zeitzuschlag für die Stufen: 1 s pro anzukreuzendem Teiler. Teiler-Zeiten
+  zählen nicht in die „Zeit“-Spalte des Tagesverlaufs.
 - „Beides“: Geteilt-Aufgabe erst, wenn die zugehörige Mal-Aufgabe mittel/schnell ist.
 - Sitzungsdauer = aktive Zeit (Hintergrundzeit abgezogen); bis zu 10000 Sitzungen.
 - Übungszeiten-Liste: Runden mit weniger als 15 min Abstand werden zu einer Zeile
