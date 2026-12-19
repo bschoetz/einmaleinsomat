@@ -197,6 +197,7 @@ td small { color: var(--soft); }
       <p>Mal und Geteilt üben</p>
     </div>
   </div>
+  <p id="warn" hidden style="margin:0;padding:12px 14px;border-radius:14px;background:var(--bad);color:#fff;font-weight:700">Der Spielstand konnte gerade nicht gelesen werden. Er ist nicht gelöscht. Bitte den Browser ganz schließen und neu öffnen. Bis dahin wird nichts gespeichert.</p>
   <button id="go" class="big">Los!</button>
   <fieldset>
     <legend>Was üben?</legend>
@@ -469,10 +470,12 @@ const empty = () => validate({ v: VERSION });
 function parseStored(raw) { try { return validate(JSON.parse(raw)); } catch { return null; } }
 
 // ---------- Speicher ----------
-let data, warned = false, persistAsked = false;
+let data, warned = false, readFailed = false;
 function load() {
   let raw = null, ok = null;
-  try { raw = localStorage.getItem(STORE); ok = raw && parseStored(raw); } catch {}
+  // Lesefehler ist nicht "kein Spielstand": dann wird in diesem Seitenaufruf nie gespeichert,
+  // sonst würde ein leerer Stand den echten überschreiben, sobald der Speicher wieder geht.
+  try { raw = localStorage.getItem(STORE); ok = raw && parseStored(raw); } catch { readFailed = true; }
   // Sicherungen getrennt absichern: scheitert eine (Speicher voll), darf der geladene Stand nicht verworfen werden.
   try {
     // Unlesbaren Altbestand aufheben, statt ihn beim nächsten Speichern zu überschreiben.
@@ -489,6 +492,7 @@ function load() {
   return ok || empty();
 }
 function save() {
+  if (readFailed) return;
   for (const k of Object.keys(data.days).sort().reverse().slice(DAYS_KEPT)) delete data.days[k];
   if (data.sessions.length > SESS_KEPT) data.sessions.splice(0, data.sessions.length - SESS_KEPT);
   try { localStorage.setItem(STORE, JSON.stringify(data)); }
@@ -519,7 +523,7 @@ function renderStart() {
 // Rundenzustand
 let Q = null;
 function startRound() {
-  if (!persistAsked) { persistAsked = true; navigator.storage?.persist?.()?.catch?.(() => {}); }
+  if (readFailed) return alert('Der Spielstand konnte nicht gelesen werden. Bitte den Browser ganz schließen und neu öffnen.');
   Q = { len: data.settings.len, i: 0, queue: [], recent: [], results: [], before: {}, cur: null, start: Date.now(), hidden: [], sess: null };
   $('dots').innerHTML = '<i></i>'.repeat(Q.len);
   show('quiz');
@@ -686,6 +690,7 @@ function renderDetail() {
 
 function init() {
   data = load();
+  $('warn').hidden = !readFailed;
   $('rows').innerHTML = Array.from({ length: 10 }, (_, i) => `<button data-row="${i + 1}">${i + 1}</button>`).join('');
   renderStart();
 
