@@ -97,6 +97,7 @@ function judge(c, ok, ts) {
     return renderEntry();
   }
   if (ok) return complete(c);
+  if (c.want && isPrim(c.key)) return; // die Erklärung zur Primzahl bleibt stehen
   if (c.want) { $('hint').textContent = 'Noch nicht ganz: grün umrandete antippen, rote wieder weg.'; return renderT(); }
   c.entry = '';
   renderEntry();

@@ -78,6 +78,8 @@ function runTests() {
   schedule(q2, 'm:3:4', 'pause');
   ok(q2.queue.length === 1 && q2.queue[0].at === 9 && q2.queue[0].scored, 'Pause: einmal nach 3, gewertet');
 
+  ok(level('t:97', rec([7900])) === 'schnell' && level('t:97', rec([10100])) === 'langsam' && tol('t:7') === 1000
+    && !isPause(24000, false, undefined, tol('t:97')), 'Primzahlen: Zuschlag fürs Durchprüfen');
   // Teiler: in 10 Aufgaben hintereinander höchstens eine Primzahl über 10, auch mit Fehlern und Pausen.
   const tPool = buildPool({}, { mode: 'teiler', rows: [2] }), tq = { i: 0, queue: [], recent: [] }, prims = [], gezeigt = new Set();
   rnd = seeded(11);

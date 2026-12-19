@@ -52,7 +52,8 @@ Live: `https://example.org/` (der Nutzer lädt `index.html` selbst hoch).
 - Wert einer Einheit = Median der letzten 5 gültigen Zeiten; ein Fehler geht
   als 15 s ein. Stufen: neu, langsam (> 5 s), mittel (3–5 s), schnell (< 3 s).
   Tippzuschlag auf beide Grenzen: +0,5 s bei zweistelliger Lösung, bei Teilern
-  +1 s pro anzukreuzendem Teiler.
+  +1 s pro anzukreuzendem Teiler; Primzahlen über 10 pauschal +5 s, weil dort
+  alle Zahlen durchzuprüfen sind (Schätzwert).
 - Auswahl: ca. 50 % Fokus (die 3 langsamsten, aufgefüllt mit neuen Aufgaben in
   Reihenfolge 2, 5, 10, 1, 3, 4, 6, 7, 8, 9), 30 % mittlere, 20 % schnelle
   (lange nicht geübte bevorzugt). Nie dieselbe Aufgabe in den letzten 2.

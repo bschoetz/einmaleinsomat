@@ -31,6 +31,7 @@ function label(key, swap) {
 const solved = key => parts(key).kind === 't' ? `${label(key)}: ${parts(key).want.join(', ')}` : `${label(key)} = ${parts(key).answer}`;
 // Zeitzuschlag fürs Tippen: zweite Ziffer bzw. pro anzukreuzendem Teiler eine Sekunde.
 function tol(key) {
+  if (isPrim(key)) return 5000; // nichts zu tippen, aber alle Zahlen durchzuprüfen (so viel wie bei der 24)
   const u = parts(key);
   return u.kind === 't' ? 1000 * (u.want.length - 1) : u.answer >= 10 ? 500 : 0;
 }
