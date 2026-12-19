@@ -58,7 +58,8 @@ Live: `https://example.org/` (der Nutzer lädt `index.html` selbst hoch).
   (lange nicht geübte bevorzugt). Nie dieselbe Aufgabe in den letzten 2.
 - Fehler: Wiedervorlage nach 2 Zwischenaufgaben (ungewertet) und nach 6 (gewertet).
 - Teiler, Primzahlen von 11 bis 97: immer dabei, egal welche Reihen gewählt sind.
-  Hier passt nur die vorausgewählte 1, also gleich „Fertig“. In 10 Aufgaben
+  Hier passt nur die vorausgewählte 1, also gleich „Fertig“. Nach einem Fehler
+  erklärt der Hinweis, dass es eine Primzahl ist. In 10 Aufgaben
   hintereinander kommt höchstens eine (je Runde gezählt), sonst wird es
   frustrierend. Darum kommt sie nach Fehler oder Pause auch erst 10 Aufgaben
   später wieder statt nach 2 und 6. Ist der Platz frei, wird mit 15 % Chance eine gezogen.

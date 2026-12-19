@@ -86,7 +86,9 @@ function judge(c, ok, ts) {
     c.phase = 'fix';
     $('quiz').classList.add('fix');
     if (c.want) {
-      $('hint').textContent = 'Grün umrandet ist richtig. Stell es so ein und tipp Fertig.';
+      $('hint').textContent = isPrim(c.key)
+        ? `Die ${parts(c.key).n} ist eine Primzahl: nur durch 1 und sich selbst teilbar. Tipp die roten weg, dann Fertig.`
+        : 'Grün umrandet ist richtig. Stell es so ein und tipp Fertig.';
       return renderT();
     }
     c.entry = '';
