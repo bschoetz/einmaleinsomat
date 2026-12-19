@@ -1,5 +1,5 @@
 // Baut index.html aus src/, aber nur, wenn Selbsttest und normaler Start klappen. Aufruf: node build.mjs
-import { readFileSync, renameSync, writeFileSync } from 'node:fs';
+import { copyFileSync, existsSync, mkdirSync, readFileSync, renameSync, writeFileSync } from 'node:fs';
 import { spawnSync } from 'node:child_process';
 import { testSpeicher } from './src/speicher.test.mjs';
 
@@ -32,3 +32,15 @@ if (app.errors.length || !app.dom.includes('data-row="10"')) fail(['App startet 
 
 renameSync(neu, new URL('index.html', import.meta.url));
 console.log(`${result}, ${speicher} Speichertests ok, App startet`);
+
+// Fassung zum Hochladen: Die Web-Adresse steht nur in adresse.txt (nicht im Repo), Messenger brauchen sie im Bild-Link.
+const pfad = f => new URL(f, import.meta.url);
+if (existsSync(pfad('adresse.txt'))) {
+  const bild = new URL('vorschau.png', readFileSync(pfad('adresse.txt'), 'utf8').trim()).href;
+  const fertig = html.replace('property="og:image" content="vorschau.png"', () => `property="og:image" content="${bild}"`);
+  if (fertig === html) throw new Error('og:image nicht gefunden, upload/ ist nicht aktuell.');
+  mkdirSync(pfad('upload'), { recursive: true });
+  writeFileSync(pfad('upload/index.html'), fertig);
+  copyFileSync(pfad('vorschau.png'), pfad('upload/vorschau.png'));
+  console.log('Zum Hochladen: upload/');
+} else console.log('Ohne adresse.txt keine Fassung in upload/ (Link-Vorschau hätte kein Bild).');

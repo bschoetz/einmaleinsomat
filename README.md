@@ -166,12 +166,14 @@ Bei einem Fehler endet er mit Exit-Code 1, `index.html` bleibt unverändert und
 
 ## Hochladen
 
-- Nach jeder Änderung `index.html`. Einmalig auch `vorschau.png` in denselben
-  Ordner, erneut nur, wenn sich das Bild geändert hat.
+- Nach jeder Änderung `upload/index.html`. Einmalig auch `upload/vorschau.png` in
+  denselben Ordner, erneut nur, wenn sich das Bild geändert hat.
+- Der Build legt `upload/` an, wenn es `adresse.txt` gibt: eine Zeile mit der
+  Web-Adresse des Ordners, mit `/` am Ende. Messenger brauchen fürs Vorschaubild
+  eine absolute Adresse; beides steht in `.gitignore`, damit sie nicht ins Repo
+  kommt. Sonst ist `upload/index.html` gleich der `index.html`.
 - Messenger und soziale Medien speichern Vorschauen eine Weile zwischen; nach
   einer Änderung kann dort noch die alte erscheinen.
-- Die Adresse der App steht fest im Kopf von `src/index.html`
-  (`og:url`, `og:image`). Bei einem Umzug dort anpassen.
 
 ## Stolperfallen
 

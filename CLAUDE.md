@@ -39,11 +39,12 @@ schaut in die Auswertung. Fachliche Logik, Bedienung und Stolperfallen stehen in
   `index.html` ein Skript vor `</body>` injizieren).
 - Der Nutzer wünscht für größere Änderungen: Konzept → Opus baut → Review durch
   Opus-Agents. Reviews ausdrücklich an Opus-Subagents geben, wenn er es verlangt.
-- Deployment macht der Nutzer selbst: Er lädt `index.html` nach
-  `https://example.org/` hoch (Apache, kein Cache-Control);
-  `vorschau.png` nur einmalig und bei geändertem Bild.
-  Was live ist, lässt sich prüfen: Datei per `curl` holen und mit `git show
-  <commit>:index.html` vergleichen. Die Testseite live: `…/einmaleinsomat/?test`.
+- Deployment macht der Nutzer selbst: Er lädt `upload/index.html` hoch (Apache,
+  kein Cache-Control); `upload/vorschau.png` nur einmalig und bei geändertem Bild.
+  **Die Web-Adresse gehört nie ins Repo** (auch nicht in Commit-Nachrichten), sie
+  steht nur lokal in `adresse.txt`. Was live ist, lässt sich prüfen: Datei per
+  `curl` holen und mit `git show <commit>:index.html` vergleichen (bis auf
+  `og:image`). Die Testseite live: Adresse plus `?test`.
 - Es können Commits von anderen Sitzungen dazukommen (z. B. `2213d44`, `c03b570`). Vor dem
   Arbeiten `git log` ansehen und fremde Änderungen als gewollt behandeln. Hat
   jemand direkt `index.html` geändert, die Änderung erst nach `src/` übertragen,
