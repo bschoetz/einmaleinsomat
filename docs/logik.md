@@ -1,0 +1,46 @@
+[← Zur Startseite](../README.md)
+
+# Wertung und Auswahl
+
+- Lerneinheiten: 55 Mal-Einheiten `m:a:b` (Tauschaufgaben zählen als eine),
+  100 Geteilt-Einheiten `d:p:t` mit eigenen Zeiten, 62 Teiler-Einheiten `t:N`
+  (jede Zahl des Einmaleins außer der 1, dazu alle Primzahlen bis 100).
+- Reihen-Auswahl: Eine Einheit gehört dazu, wenn einer ihrer Faktoren (bei
+  Geteilt Teiler oder Ergebnis) eine gewählte Reihe ist.
+- Wert einer Einheit = Median der letzten 5 gültigen Zeiten; ein Fehler geht
+  als 15 s ein. Stufen: neu, langsam (> 5 s), mittel (3–5 s), schnell (< 3 s).
+  Tippzuschlag auf beide Grenzen: +0,5 s bei zweistelliger Lösung, bei Teilern
+  +1 s pro anzukreuzendem Teiler; Primzahlen über 10 pauschal +5 s, weil dort
+  alle Zahlen durchzuprüfen sind (Schätzwert).
+- „Schnell“ (flott) gibt es erst ab 2 gewerteten Zeiten, vorher höchstens „mittel“ (`level`).
+  Die Auswahl richtet sich dagegen nur nach der Zeit (`tempo`), damit einmal schnell
+  gelöste Aufgaben in der nächsten Runde nicht gehäuft wiederkommen.
+- Auswahl: ca. 50 % Fokus (die 3 langsamsten, aufgefüllt mit neuen Aufgaben in
+  Reihenfolge 2, 5, 10, 1, 3, 4, 6, 7, 8, 9), 30 % übrige langsame und mittlere, 20 % schnelle
+  (lange nicht geübte bevorzugt). Gezogen wird nie eine der letzten 2 Aufgaben;
+  nur die Wiedervorlage oder ein zu kleiner Vorrat kann eine davon bringen.
+- Fehler: Wiedervorlage nach 2 Zwischenaufgaben (ungewertet) und nach 6 (gewertet).
+- Teiler, Primzahlen von 11 bis 97: immer dabei, egal welche Reihen gewählt sind.
+  Hier passt nur die vorausgewählte 1, also gleich „Fertig“. Nach einem Fehler
+  erklärt der Hinweis, dass es eine Primzahl ist. In 10 Aufgaben
+  hintereinander kommt höchstens eine (je Runde gezählt), sonst wird es
+  frustrierend. Darum kommt sie nach Fehler oder Pause auch erst 10 Aufgaben
+  später wieder statt nach 2 und 6. Ist der Platz frei, wird mit 15 % Chance eine gezogen.
+- Ausreißer/Pausen: App im Hintergrund, oder Zeit > 10 s und > 3× üblicher Wert,
+  oder > 20 s plus Zuschlag (wie bei den Stufen) bei neuer Aufgabe. Die Zeit wird
+  verworfen, die Aufgabe kommt nach 3 Zwischenaufgaben wieder (Primzahlen siehe oben).
+- „Beides“ = Mal und Geteilt; eine Geteilt-Aufgabe kommt erst, wenn die
+  zugehörige Mal-Aufgabe mittel oder schnell ist. Teiler ist ein eigener Modus.
+- Einmaleins-Bild: abgeleitet aus den Stufen. `days[tag].f` merkt sich je Übungstag
+  die flotten Kacheln `[Mal, Geteilt, Teiler]`. Verglichen wird mit dem letzten
+  Tag, der mindestens eine Woche her ist, sonst mit dem ältesten. Der Vergleich
+  steht nur da, wenn es damals weniger waren (aber nicht 0). Gezählt werden Kacheln: 7 · 8 füllt zwei.
+- Fällt eine Aufgabe zurück, sinken Bild und Zahl ehrlich mit, dazu steht
+  „braucht noch mal Übung“. Bewusst keine Punkte, Serien oder Abzeichen.
+- Sitzung = eine Runde, auch abgebrochen; Dauer = aktive Zeit (Hintergrundzeit
+  abgezogen). Nach jeder Aufgabe fortgeschrieben. Bis zu 10000 Sitzungen.
+- Übungszeiten-Liste: Runden mit weniger als 15 min Abstand werden zu einer
+  Zeile zusammengefasst (nur Anzeige); die Dauer bleibt die Summe der aktiven
+  Zeiten.
+- Teiler-Zeiten zählen nicht in die „Zeit“-Spalte des Tagesverlaufs (mehrere
+  Tipper pro Aufgabe würden den Median verzerren).

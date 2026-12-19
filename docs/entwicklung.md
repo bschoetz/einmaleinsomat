@@ -1,0 +1,96 @@
+[← Zur Startseite](../README.md)
+
+# Entwicklung
+
+## Dateien
+
+Alle Pfade ab dem Hauptordner des Repos.
+
+- `index.html` – die fertige App in einer Datei, inklusive Icons, Favicon und
+  Selbsttest. **Generiert**, nie von Hand ändern.
+- `vorschau.png` – Bild der Link-Vorschau (1200×630); die App selbst lädt es nie.
+- `build.mjs` – setzt `index.html` aus `src/` zusammen, mit Selbsttest und
+  Probestart (braucht Node und `chromium`, keine Pakete).
+- `bilder/` – Bildschirmfotos für die README, mit erfundenen Übungsdaten.
+  Von Hand aufgenommen (360×640, doppelte Auflösung), bei sichtbaren Änderungen erneuern.
+- `src/index.html` – Gerüst: Kopf, Icons, die Bildschirme. Zeilen
+  `@include <Datei>` werden durch den Dateiinhalt ersetzt.
+- `src/hilfe.html` – der Bildschirm „Hilfe“.
+- `src/style.css` – alle Stile außer denen des Schnabeltiers.
+- `src/tier.svg`, `src/tier.css` – das Schnabeltier und seine Animationen; `src/ufer.svg` – der Hintergrund.
+- `src/vorschau.html` – Quelle von `vorschau.png`, Renderbefehl steht darin; nicht Teil des Builds.
+  Figur und Ufer sind darin eine Kopie: Änderungen an `src/tier.svg` kommen nicht von selbst ins Bild.
+- `src/js/` – das Skript, in dieser Reihenfolge eingebunden:
+  - `logik.js` – reine Logik inkl. `validate()`
+  - `speicher.js` – Laden, Speichern, Sicherung
+  - `oberflaeche.js` – Hilfsfunktionen, Bildschirmwechsel, Startbildschirm
+  - `tier.js` – Steuerung des Schnabeltiers
+  - `runde.js` – Übungsrunde
+  - `bild.js` – Einmaleins-Bild und Rundenende
+  - `auswertung.js` – Auswertung
+  - `init.js` – Start und alle Listener (auch Export, Import, Zurückholen, Löschen)
+  - `test.js` – Selbsttest (`?test`)
+- `src/speicher.test.mjs` – Tests für `speicher.js`, nur im Build, nicht in der fertigen Datei.
+- `CLAUDE.md` – Arbeitsnotizen: Prioritäten des Nutzers, Arbeitsweise, Aufbau
+  des Codes, Vorgeschichte.
+- `docs/` – diese Doku.
+
+## Bauen und testen
+
+```sh
+node build.mjs   # erwartet „N Tests ok, M Speichertests ok, App startet“
+```
+
+Der Build schreibt erst `index.neu.html`, prüft `speicher.js` in Node gegen ein
+Ersatzobjekt statt `localStorage`, führt den Selbsttest aus und
+startet die App einmal normal. Nur wenn alles klappt, ersetzt er die `index.html`.
+Bei einem Fehler endet er mit Exit-Code 1, `index.html` bleibt unverändert und
+`index.neu.html` zum Nachsehen liegen.
+
+- Selbsttest der Logik: `index.html?test` öffnen, erwartet „N Tests ok“.
+  Headless: `chromium --headless --dump-dom "file://$PWD/index.html?test"`.
+
+## Hochladen
+
+- Nach jeder Änderung `upload/index.html`. Einmalig auch `upload/vorschau.png` in
+  denselben Ordner, erneut nur, wenn sich das Bild geändert hat.
+- Der Build legt `upload/` an, wenn es `adresse.txt` gibt: eine Zeile mit der
+  Web-Adresse des Ordners, mit `/` am Ende. Messenger brauchen fürs Vorschaubild
+  eine absolute Adresse; beides steht in `.gitignore`, damit sie nicht ins Repo
+  kommt. Sonst ist `upload/index.html` gleich der `index.html`.
+- Messenger und soziale Medien speichern Vorschauen eine Weile zwischen; nach
+  einer Änderung kann dort noch die alte erscheinen.
+
+## Stolperfallen
+
+- Die Dateien in `src/js/` sind keine Module, sondern werden aneinandergehängt
+  und teilen sich einen Gültigkeitsbereich. Namen müssen also über alle Dateien
+  eindeutig sein; eine neue Datei braucht eine `@include`-Zeile in `src/index.html`.
+- Daten hängen an Browser und Adresse. Anderer Browser, andere URL oder
+  `file://` statt Web-Adresse = leerer Stand; per Export/Import übertragen.
+  Safari kann Daten nach 7 Tagen ohne Besuch löschen.
+- Firefox für Android, 19.12.2026: Nach einem Upload war mehrfach die
+  Auswertung leer oder die App reagierte nicht, `?test` lief, ein
+  Firefox-Neustart brachte alles zurück. Nie reproduziert; Verdacht: der
+  Browser-Speicher klemmte. Daher die Lesefehler-Sperre und kein
+  `navigator.storage.persist()` mehr (möglicher Auslöser, nicht bewiesen).
+- Der Server schickt kein `Cache-Control`. Nach einem Upload kann das Handy
+  kurz eine alte Version zeigen; eine alte Version vor dem Teiler-Modus würde
+  beim Speichern Teiler-Daten verwerfen.
+- Kein `Array.prototype.at()` verwenden (fehlt in älteren Handy-Browsern).
+- `hidden` wirkt nicht auf Elemente mit eigenem `display` (darum
+  `#pad[hidden], #tpad[hidden] { display: none }`) und nicht auf `<svg>` (die
+  Icon-Sammlung hat Größe 0 und `position: absolute`).
+- Nur „langsam“ belegt Fokus-Plätze. Würde „mittel“ mitzählen, kämen bei drei
+  dauerhaft mittleren Aufgaben nie neue nach.
+- Die Schwellen (3 s, 5 s, 50/30/20, Zuschläge) sind Praxis-Faustregeln, keine
+  Studienwerte.
+- Der Tagesverlauf behält 60 Tage, die Sitzungsliste 10000 Einträge.
+- Bei 320 px Breite sind die Teiler-Tasten nur etwa 53 px breit, und der
+  Startbildschirm scrollt leicht („Auswertung“ liegt unter dem Rand).
+  Querformat ist nicht gestaltet.
+- `?test` deckt nur die reine Logik ab und darf den `localStorage` nie anfassen: Es läuft
+  live neben dem echten Spielstand. Speichertests gehören darum in `src/speicher.test.mjs`.
+  Import, Zurückholen, Löschen und das Zusammenspiel der Tabs haben keinen Test im Repo.
+- Auf echten Geräten nie getestet, nur headless (Chromium mit Touch-Emulation,
+  Desktop-Firefox).

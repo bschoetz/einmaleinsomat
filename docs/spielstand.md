@@ -1,0 +1,31 @@
+[← Zur Startseite](../README.md)
+
+# Spielstand und Schutz
+
+Oberste Regel: Der Spielstand darf nie kaputtgehen. Alles liegt im
+`localStorage` des Browsers unter diesen Schlüsseln:
+
+| Schlüssel | Inhalt |
+|---|---|
+| `einmaleinsomat` | der Spielstand (JSON, Format siehe `validate()`) |
+| `einmaleinsomat.sicherung` | tägliche Sicherung, Datum in `.sicherung.tag` |
+| `einmaleinsomat.sicherung.alt` | die Sicherung davor |
+| `einmaleinsomat.vorher` | Stand vor dem letzten Import, Zurückholen oder Löschen |
+| `einmaleinsomat.unlesbar.<Länge>` | aufgehobener Stand, den die App nicht lesen konnte |
+
+- Tägliche Sicherung: beim ersten Laden und beim ersten Rundenstart des Tages.
+  Ein kleinerer Stand ersetzt nie eine größere Sicherung.
+- Lesefehler-Sperre: Wirft der Browser beim Lesen einen Fehler, fehlt der Stand
+  obwohl eine Sicherung da ist, oder lässt sich ein unlesbarer Stand nicht
+  aufheben, zeigt der Start eine rote Warnung. Dann startet keine Runde und es
+  wird nichts gespeichert. Ausweg: Browser neu starten, sonst „Sicherung
+  zurückholen“ oder Import (beides hebt die Sperre bewusst auf).
+- Zweiter Tab: Speichert ein anderer Tab, lädt dieser neu, statt dessen Stand
+  mit seinem älteren zu überschreiben.
+- Einheiten mit unbekanntem Schlüssel bleiben beim Laden erhalten, damit eine
+  ältere App-Version keine Daten einer neueren löscht.
+- `days[tag].f` fehlt in älteren Ständen und wird dann weggelassen. Eine ältere
+  App-Version entfernt das Feld beim Speichern; es fehlt dann nur der Vergleich
+  mit früher, keine Übungsdaten.
+- Die Sicherungen liegen im selben Browser. Gegen gelöschte Website-Daten oder
+  ein verlorenes Handy hilft nur „Exportieren“.

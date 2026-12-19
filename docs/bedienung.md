@@ -1,0 +1,48 @@
+[← Zur Startseite](../README.md)
+
+# Bedienung
+
+- `index.html` im Browser öffnen (lokal oder vom Webserver). Auf dem Handy am
+  besten „Zum Home-Bildschirm hinzufügen“.
+- Start: Modus (Mal / Geteilt / Beides / Teiler), Reihen und Rundenlänge
+  (10, 20, 30 oder 40 Aufgaben, Standard 20) wählen, dann „Los!“.
+  Der Modus steht nach jedem Laden wieder auf „Beides“ (Absicht).
+- Rechenmodi: Eingabe über den eigenen Ziffernblock, ohne OK-Taste. Gewertet
+  wird, sobald die Ziffernzahl der Lösung erreicht ist. Bei einem Fehler wird
+  die Lösung gezeigt und muss einmal abgetippt werden.
+- Das Schnabeltier am Ufer freut sich über Antworten, die auf Anhieb stimmen
+  (drei Varianten). Nach einem Fehler bleibt es traurig, bis die richtige Lösung
+  eingegeben ist, dann zwinkert es mit Daumen hoch. Hinweise und die Lösung stehen
+  in seiner Sprechblase. Bei „weniger Bewegung“ im System wechselt nur das Gesicht.
+- Teiler: Zu einer Zahl alle Teiler von 1 bis 10 ankreuzen und „Fertig“ tippen;
+  die 1 ist vorausgewählt. Bei einem Fehler sind die richtigen grün umrandet,
+  falsch angekreuzte rot; das Kind stellt die richtige Auswahl ein.
+- Nach jeder gelösten Aufgabe ist der Bildschirm 0,5 s grün; Eingaben in dieser Zeit
+  werden ignoriert, damit nichts in die nächste Aufgabe rutscht.
+- Punkte oben: auf Anhieb richtige werden grün und höher, andere bleiben kleine gelbe Punkte.
+- Doppeltipps: In den ersten 0,3 s einer Runde zählt keine Eingabe, und 0,4 s nach ✕
+  öffnet der Kopf des Starts das Bild nicht.
+- Rundenende: wie viele richtig, ein Satz zum Fortschritt und das Einmaleins-Bild.
+- Einmaleins-Bild (fürs Kind; am Rundenende oder am Start per Tipp auf die
+  Sprechblase des Schnabeltiers bzw. den ganzen Kopf):
+  - Eine Kachel je Aufgabe, die sich mit der Stufe füllt: leer, 30 %, 60 %, voll
+    mit ✓ („noch nicht dran“, „angefangen“, „fast flott“, „flott“).
+  - Gerade geübte Kacheln haben einen Ring, gestiegene einen orangen und hüpfen
+    kurz. Eine neue, nur falsch beantwortete Aufgabe gilt nicht als gestiegen.
+    Ein Tipp zeigt die Aufgabe und, falls sie schneller wurde,
+    „vorher …, jetzt …“.
+  - Umschalter ×, ÷, ∣, sobald mehr als eine Art geübt wurde.
+  - Darunter die Zahl flotter Felder und ein früherer Stand zum Vergleich.
+- „Auswertung“:
+  - Übungszeiten: „Heute“ und „Letzte 7 Tage“, darunter die Sitzungen mit
+    Start, Ende, Dauer, Aufgaben, richtig.
+  - Raster je Rechenart (Mal, Geteilt: 10×10; Teiler: 62 Zahlen), eingefärbt
+    nach Stufe; Tipp auf ein Feld zeigt Details.
+  - „Hier hapert's“: die 10 langsamsten Aufgaben, sortiert nach Zeit minus Zuschlag.
+  - Tagesverlauf: Aufgaben, Anteil richtig, mittlere Zeit, Übungsdauer.
+  - Daten: Exportieren, Importieren, Sicherung zurückholen, Alles löschen.
+- „Hilfe“ (am Start neben „Auswertung“): oben fürs Kind, ohne Sekunden; darunter
+  aufklappbar für Eltern mit den Regeln der Wertung. Wer Grenzen oder Regeln in
+  `logik.js` ändert, muss die Texte in `src/hilfe.html` mitziehen.
+- Am Desktop gehen auch die Zifferntasten (Teiler: 0 steht für 10,
+  Enter = Fertig; hat ein Knopf den Fokus, löst Enter diesen aus).

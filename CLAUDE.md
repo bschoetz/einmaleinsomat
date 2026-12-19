@@ -4,7 +4,8 @@ Einmaleins-Trainer, ausgeliefert als eine einzige `index.html` (Vanilla JS, kein
 Abhängigkeiten). **Geändert wird nur in `src/`**, `node build.mjs` baut daraus die
 `index.html`. Nur die betroffene Datei in `src/` lesen, nicht die fertige. Ein Grundschulkind übt damit am Handy; ein Elternteil (der Nutzer)
 schaut in die Auswertung. Fachliche Logik, Bedienung und Stolperfallen stehen in
-`README.md` – vor jeder Änderung lesen und danach mitpflegen.
+`docs/` (`bedienung.md`, `logik.md`, `spielstand.md`, `entwicklung.md`) – vor jeder Änderung
+die passende Seite lesen und danach mitpflegen. Die `README.md` ist nur die kurze Startseite.
 
 ## Was dem Nutzer wichtig ist (in dieser Reihenfolge)
 
@@ -56,7 +57,7 @@ schaut in die Auswertung. Fachliche Logik, Bedienung und Stolperfallen stehen in
 
 ## Aufbau des Codes
 
-Dateiliste in der README, Abschnitt „Dateien“.
+Dateiliste in `docs/entwicklung.md`, Abschnitt „Dateien“.
 
 - `src/style.css`: Farben als CSS-Variablen (nur dunkel), ein Abschnitt je Bildschirm.
 - `src/index.html`: fünf Bildschirme als `<section class="screen">`: `#start`, `#quiz`, `#end`, `#stats`, `#help` (aus `src/hilfe.html`).
@@ -71,7 +72,7 @@ Dateiliste in der README, Abschnitt „Dateien“.
     `isPrim`, `activeMs`, `groupSessions`, `practiceSums`, `validate`, `parseStored`;
     fürs Bild `felder`, `flottAlle`, `bilanz`, `neueReihen`, `fazit`, `damals`, `startText`.
   - **Speicher** (`speicher.js`): `load`, `save`, `backupDaily`, `keepBefore`, `stateSize`, Schalter
-    `readFailed` (Schlüssel-Tabelle in der README, Abschnitt „Spielstand und Schutz“).
+    `readFailed` (Schlüssel-Tabelle in `docs/spielstand.md`).
   - **Oberfläche:** `oberflaeche.js`: `show`, `toast`, `renderStart`; `tier.js`: `zeigeTier` (reine Zierde, ändert nie Wertung oder Daten); `runde.js`: `startRound` → `ask` → `key`/`tkey` → `judge` →
     `complete` → `finish`; `bild.js`: `showBild`, `renderBild`, `tippBild`; `auswertung.js`: `renderStats`, `renderDetail`;
     `init.js`: `init` hängt alle Listener an.
