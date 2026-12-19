@@ -49,7 +49,7 @@ schaut in die Auswertung. Fachliche Logik, Bedienung und Stolperfallen stehen in
 
 Dateiliste in der README, Abschnitt „Dateien“.
 
-- `src/style.css`: Farben als CSS-Variablen (hell/dunkel), ein Abschnitt je Bildschirm.
+- `src/style.css`: Farben als CSS-Variablen (nur dunkel), ein Abschnitt je Bildschirm.
 - `src/index.html`: vier Bildschirme als `<section class="screen">`: `#start`, `#quiz`, `#end`, `#stats`.
   In `#quiz` gibt es zwei Eingabeblöcke: `#pad` (Ziffern) und `#tpad` (Teiler).
 - Icons: SVG-Sammlung (`<symbol id="i-…">`) direkt nach `<body>`, eingebunden per
@@ -83,6 +83,7 @@ Dateiliste in der README, Abschnitt „Dateien“.
 - Einmaleins-Bild (19.12.2026, Konzept von Fable): eine Farbe statt Ampel, Sätze
   über Aufgaben statt Lob fürs Kind, kein „von 100“. Die Ampel bleibt der
   Auswertung (Elternsicht) vorbehalten.
+- Nur dunkel, egal was das System vorgibt (Wunsch des Nutzers, 19.12.2026).
 
 ## Vorgeschichte, die man kennen sollte
 
