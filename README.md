@@ -1,5 +1,7 @@
 # Einmal-Eins-O-Mat
 
+![Ein Schnabeltier am Ufer zwinkert und hält den Daumen hoch, darüber steht „Einmal-Eins-O-Mat“.](vorschau.png)
+
 Single-Page-Web-App (ausgeliefert als eine Datei, Vanilla JS, keine Abhängigkeiten), mit der ein
 Kind am Handy das kleine Einmaleins übt: Mal, Geteilt und Teiler. Die App misst
 unsichtbar die Antwortzeit pro Aufgabe, speichert sie im Browser und übt gezielt
