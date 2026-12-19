@@ -1,71 +1,127 @@
 # Einmal-Eins-O-Mat
 
 Single-Page-Web-App (eine Datei, Vanilla JS, keine Abhängigkeiten), mit der ein
-Kind am Handy Mal- und Geteilt-Aufgaben des kleinen Einmaleins übt. Die App misst
+Kind am Handy das kleine Einmaleins übt: Mal, Geteilt und Teiler. Die App misst
 unsichtbar die Antwortzeit pro Aufgabe, speichert sie im Browser und übt gezielt
-die langsamen Aufgaben, mit eingestreuten gut laufenden.
+die langsamen Aufgaben, mit eingestreuten gut laufenden. Eine Auswertung zeigt
+Eltern und Kind, wo es hapert und wie viel geübt wurde.
+
+Live: `https://example.org/` (der Nutzer lädt `index.html` selbst hoch).
 
 ## Bedienung
 
-- `index.html` im Browser öffnen (lokal oder von einem beliebigen Webserver).
-  Auf dem Handy am besten „Zum Home-Bildschirm hinzufügen“.
-- Start: Modus (Mal / Geteilt / Beides / Teiler), Reihen und Rundenlänge (10–40) wählen, „Los!“.
-- Eine Runde hat 10, 20, 30 oder 40 Aufgaben (Standard 20). Eingabe über den eigenen Ziffernblock, ohne
-  OK-Taste: gewertet wird, sobald die Ziffernzahl der Lösung erreicht ist.
-- Bei einem Fehler wird die Lösung gezeigt und muss einmal abgetippt werden.
-- „Auswertung“: Übungszeiten (Sitzungen mit Start, Ende, Dauer), 10×10-Raster
-  je Rechenart, „Hier hapert's“, Tagesverlauf, Export/Import/Löschen.
+- `index.html` im Browser öffnen (lokal oder vom Webserver). Auf dem Handy am
+  besten „Zum Home-Bildschirm hinzufügen“.
+- Start: Modus (Mal / Geteilt / Beides / Teiler), Reihen und Rundenlänge
+  (10, 20, 30 oder 40 Aufgaben, Standard 20) wählen, dann „Los!“.
+  Der Modus steht nach jedem Laden wieder auf „Beides“ (Absicht).
+- Rechenmodi: Eingabe über den eigenen Ziffernblock, ohne OK-Taste. Gewertet
+  wird, sobald die Ziffernzahl der Lösung erreicht ist. Bei einem Fehler wird
+  die Lösung gezeigt und muss einmal abgetippt werden.
+- Teiler: Zu einer Zahl alle Teiler von 1 bis 10 ankreuzen und „Fertig“ tippen;
+  die 1 ist vorausgewählt. Bei einem Fehler sind die richtigen grün umrandet,
+  falsch angekreuzte rot; das Kind stellt die richtige Auswahl ein.
+- Rundenende: wie viele richtig, was schneller wurde, was neu „schnell“ ist.
+- „Auswertung“:
+  - Übungszeiten: „Heute“ und „Letzte 7 Tage“, darunter die Sitzungen mit
+    Start, Ende, Dauer, Aufgaben, richtig.
+  - Raster je Rechenart (Mal, Geteilt: 10×10; Teiler: 41 Zahlen), eingefärbt
+    nach Stufe; Tipp auf ein Feld zeigt Details.
+  - „Hier hapert's“: die 10 langsamsten Aufgaben.
+  - Tagesverlauf: Aufgaben, Anteil richtig, mittlere Zeit, Übungsdauer.
+  - Daten: Exportieren, Importieren, Sicherung zurückholen, Alles löschen.
+- Am Desktop gehen auch die Zifferntasten (Teiler: 0 steht für 10, Enter = Fertig).
 - Selbsttest der Logik: `index.html?test` öffnen, erwartet „N Tests ok“.
   Headless: `chromium --headless --dump-dom "file://$PWD/index.html?test"`.
 
 ## Logik in Kürze
 
-- Lerneinheiten: 55 Mal-Einheiten (Tauschaufgaben zählen als eine) und
-  100 Geteilt-Einheiten mit eigenen Zeiten.
+- Lerneinheiten: 55 Mal-Einheiten `m:a:b` (Tauschaufgaben zählen als eine),
+  100 Geteilt-Einheiten `d:p:t` mit eigenen Zeiten, 41 Teiler-Einheiten `t:N`
+  (jede Zahl des Einmaleins außer der 1).
+- Reihen-Auswahl: Eine Einheit gehört dazu, wenn einer ihrer Faktoren (bei
+  Geteilt Teiler oder Ergebnis) eine gewählte Reihe ist.
 - Wert einer Einheit = Median der letzten 5 gültigen Zeiten; ein Fehler geht
-  als 15 s ein. Stufen: neu, langsam (> 5 s), mittel (3–5 s), schnell (< 3 s);
-  bei zweistelligen Lösungen je +0,5 s Tippzuschlag.
+  als 15 s ein. Stufen: neu, langsam (> 5 s), mittel (3–5 s), schnell (< 3 s).
+  Tippzuschlag auf beide Grenzen: +0,5 s bei zweistelliger Lösung, bei Teilern
+  +1 s pro anzukreuzendem Teiler.
 - Auswahl: ca. 50 % Fokus (die 3 langsamsten, aufgefüllt mit neuen Aufgaben in
   Reihenfolge 2, 5, 10, 1, 3, 4, 6, 7, 8, 9), 30 % mittlere, 20 % schnelle
   (lange nicht geübte bevorzugt). Nie dieselbe Aufgabe in den letzten 2.
 - Fehler: Wiedervorlage nach 2 Zwischenaufgaben (ungewertet) und nach 6 (gewertet).
 - Ausreißer/Pausen: App im Hintergrund, oder Zeit > 10 s und > 3× üblicher Wert,
-  oder > 20 s bei neuer Aufgabe. Die Zeit wird verworfen, die Aufgabe kommt nach
-  3 Zwischenaufgaben wieder.
-- „Teiler“: Zu einer Zahl des Einmaleins (2–100, 41 Zahlen) alle Teiler von
-  1 bis 10 ankreuzen und „Fertig“ tippen; die 1 ist vorausgewählt. Bei einem
-  Fehler werden die richtigen grün umrandet und müssen eingestellt werden.
-  Zeitzuschlag für die Stufen: 1 s pro anzukreuzendem Teiler. Teiler-Zeiten
-  zählen nicht in die „Zeit“-Spalte des Tagesverlaufs.
-- „Beides“: Geteilt-Aufgabe erst, wenn die zugehörige Mal-Aufgabe mittel/schnell ist.
-- Sitzungsdauer = aktive Zeit (Hintergrundzeit abgezogen); bis zu 10000 Sitzungen.
-- Übungszeiten-Liste: Runden mit weniger als 15 min Abstand werden zu einer Zeile
-  zusammengefasst (nur Anzeige); die Dauer bleibt die Summe der aktiven Zeiten.
+  oder > 20 s bei neuer Aufgabe (Teiler: plus Tippzuschlag). Die Zeit wird
+  verworfen, die Aufgabe kommt nach 3 Zwischenaufgaben wieder.
+- „Beides“ = Mal und Geteilt; eine Geteilt-Aufgabe kommt erst, wenn die
+  zugehörige Mal-Aufgabe mittel oder schnell ist. Teiler ist ein eigener Modus.
+- Sitzung = eine Runde, auch abgebrochen; Dauer = aktive Zeit (Hintergrundzeit
+  abgezogen). Nach jeder Aufgabe fortgeschrieben. Bis zu 10000 Sitzungen.
+- Übungszeiten-Liste: Runden mit weniger als 15 min Abstand werden zu einer
+  Zeile zusammengefasst (nur Anzeige); die Dauer bleibt die Summe der aktiven
+  Zeiten.
+- Teiler-Zeiten zählen nicht in die „Zeit“-Spalte des Tagesverlaufs (mehrere
+  Tipper pro Aufgabe würden den Median verzerren).
+
+## Spielstand und Schutz
+
+Oberste Regel: Der Spielstand darf nie kaputtgehen. Alles liegt im
+`localStorage` des Browsers unter diesen Schlüsseln:
+
+| Schlüssel | Inhalt |
+|---|---|
+| `einmaleinsomat` | der Spielstand (JSON, Format siehe `validate()`) |
+| `einmaleinsomat.sicherung` | tägliche Sicherung, Datum in `.sicherung.tag` |
+| `einmaleinsomat.sicherung.alt` | die Sicherung davor |
+| `einmaleinsomat.vorher` | Stand vor dem letzten Import, Zurückholen oder Löschen |
+| `einmaleinsomat.unlesbar.<Länge>` | aufgehobener Stand, den die App nicht lesen konnte |
+
+- Tägliche Sicherung: beim ersten Laden und beim ersten Rundenstart des Tages.
+  Ein kleinerer Stand ersetzt nie eine größere Sicherung.
+- Lesefehler-Sperre: Wirft der Browser beim Lesen einen Fehler, fehlt der Stand
+  obwohl eine Sicherung da ist, oder lässt sich ein unlesbarer Stand nicht
+  aufheben, zeigt der Start eine rote Warnung. Dann startet keine Runde und es
+  wird nichts gespeichert. Ausweg: Browser neu starten, sonst „Sicherung
+  zurückholen“ oder Import (beides hebt die Sperre bewusst auf).
+- Zweiter Tab: Speichert ein anderer Tab, lädt dieser neu, statt dessen Stand
+  mit seinem älteren zu überschreiben.
+- Einheiten mit unbekanntem Schlüssel bleiben beim Laden erhalten, damit eine
+  ältere App-Version keine Daten einer neueren löscht.
+- Die Sicherungen liegen im selben Browser. Gegen gelöschte Website-Daten oder
+  ein verlorenes Handy hilft nur „Exportieren“.
 
 ## Dateien
 
-- `index.html` – die gesamte App inklusive Selbsttest.
+- `index.html` – die gesamte App inklusive Icons (eingebettete SVGs), Favicon
+  und Selbsttest.
+- `CLAUDE.md` – Arbeitsnotizen: Prioritäten des Nutzers, Arbeitsweise, Aufbau
+  des Codes, Vorgeschichte.
 
 ## Stolperfallen
 
-- Daten liegen nur im `localStorage` des jeweiligen Browsers (Key
-  `einmaleinsomat`). Safari kann sie nach 7 Tagen ohne Besuch löschen; darum
-  gelegentlich exportieren. Anderer Browser oder andere URL = leerer Stand.
-- Spielstand-Schutz: Beim ersten Start pro Tag wird der Stand nach
-  `einmaleinsomat.sicherung` kopiert (die vorige Sicherung nach `.sicherung.alt`);
-  „Sicherung zurückholen“ in der Auswertung spielt sie zurück. Ein unlesbarer
-  Stand wird nie überschrieben, sondern als `einmaleinsomat.unlesbar.<Zeit>`
-  aufgehoben. Die Sicherungen liegen im selben Browser, ersetzen also keinen Export.
-- Schlägt das Lesen des Spielstands fehl (Browser-Speicher klemmt), zeigt der
-  Start eine rote Warnung, Runden starten nicht und es wird nichts gespeichert,
-  damit kein leerer Stand den echten überschreibt.
-- Kein `navigator.storage.persist()`: stand im Verdacht, in Firefox für Android
-  den Speicher nach einem Neuladen zu blockieren (nicht bewiesen).
-- `file://` und jede Web-Adresse haben getrennte Speicher; nach einem Umzug
-  per Export/Import übertragen.
+- Daten hängen an Browser und Adresse. Anderer Browser, andere URL oder
+  `file://` statt Web-Adresse = leerer Stand; per Export/Import übertragen.
+  Safari kann Daten nach 7 Tagen ohne Besuch löschen.
+- Firefox für Android, 19.12.2026: Nach einem Upload war mehrfach die
+  Auswertung leer oder die App reagierte nicht, `?test` lief, ein
+  Firefox-Neustart brachte alles zurück. Nie reproduziert; Verdacht: der
+  Browser-Speicher klemmte. Daher die Lesefehler-Sperre und kein
+  `navigator.storage.persist()` mehr (möglicher Auslöser, nicht bewiesen).
+- Der Server schickt kein `Cache-Control`. Nach einem Upload kann das Handy
+  kurz eine alte Version zeigen; eine alte Version vor dem Teiler-Modus würde
+  beim Speichern Teiler-Daten verwerfen.
+- Kein `Array.prototype.at()` verwenden (fehlt in älteren Handy-Browsern).
+- `hidden` wirkt nicht auf Elemente mit eigenem `display` (darum
+  `#pad[hidden], #tpad[hidden] { display: none }`) und nicht auf `<svg>` (die
+  Icon-Sammlung hat Größe 0 und `position: absolute`).
 - Nur „langsam“ belegt Fokus-Plätze. Würde „mittel“ mitzählen, kämen bei drei
   dauerhaft mittleren Aufgaben nie neue nach.
-- Die Schwellen (3 s, 5 s, 50/30/20) sind Praxis-Faustregeln, keine Studienwerte.
+- Die Schwellen (3 s, 5 s, 50/30/20, Zuschläge) sind Praxis-Faustregeln, keine
+  Studienwerte.
 - Der Tagesverlauf behält 60 Tage, die Sitzungsliste 10000 Einträge.
-- Auf echten Geräten (iOS Safari, Android Chrome) bisher nicht getestet, nur
-  headless in Chromium mit Touch-Emulation.
+- Bei 320 px Breite sind die Teiler-Tasten nur etwa 53 px breit, und der
+  Startbildschirm scrollt leicht („Auswertung“ liegt unter dem Rand).
+  Querformat ist nicht gestaltet.
+- Der Selbsttest deckt nur die reine Logik ab. Laden, Speichern, Sicherung,
+  Import und das Zusammenspiel der Tabs sind nur per Browser-Skript geprüft.
+- Auf echten Geräten nie getestet, nur headless (Chromium mit Touch-Emulation,
+  Desktop-Firefox).
