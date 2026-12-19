@@ -122,12 +122,12 @@ legend { font-size: 18px; font-weight: 800; margin-bottom: 8px; padding: 0; }
 #pad button.hit, #tpad button.hit { animation: hit 0.14s ease-out; }
 #pad[hidden], #tpad[hidden] { display: none; }
 #tpad {
-  display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px;
+  display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px;
   grid-auto-rows: clamp(56px, 11.5dvh, 86px); touch-action: none;
 }
 #tpad button[aria-pressed="true"] { background: var(--teal); color: var(--bg); }
 #tpad button.want { outline: 4px solid var(--good); outline-offset: -4px; }
-#tpad button.bad { background: var(--bad); color: #fff; }
+#tpad button.bad { background: var(--bad); color: var(--accent-ink); }
 #tpad button[data-t="ok"] { grid-column: 1 / -1; background: var(--accent); color: var(--accent-ink); box-shadow: 0 4px 0 color-mix(in srgb, var(--accent) 60%, #000); }
 #mode button { font-size: 16px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; padding: 6px 2px; }
 #mode button i { font-style: normal; font-size: 22px; line-height: 1; }
@@ -212,7 +212,7 @@ td small { color: var(--soft); }
       <p>Mal und Geteilt üben</p>
     </div>
   </div>
-  <p id="warn" hidden style="margin:0;padding:12px 14px;border-radius:14px;background:var(--bad);color:#fff;font-weight:700">Der Spielstand konnte gerade nicht gelesen werden. Er ist nicht gelöscht. Bitte den Browser ganz schließen und neu öffnen. Bis dahin wird nichts gespeichert.</p>
+  <p id="warn" hidden style="margin:0;padding:12px 14px;border-radius:14px;background:var(--bad);color:#fff;font-weight:700">Der Spielstand konnte gerade nicht gelesen werden. Er ist nicht gelöscht. Bitte den Browser ganz schließen und neu öffnen. Bis dahin wird nichts gespeichert. Hilft das nicht: Auswertung öffnen und „Sicherung zurückholen“.</p>
   <fieldset>
     <legend>Was üben?</legend>
     <div class="seg" id="mode" style="grid-template-columns:repeat(4,1fr)">
@@ -246,7 +246,7 @@ td small { color: var(--soft); }
   <div class="task">
     <div id="q" aria-live="polite"></div>
     <div id="entry" aria-live="polite"></div>
-    <p id="hint"></p>
+    <p id="hint" aria-live="polite"></p>
   </div>
   <div id="pad">
     <button data-k="1" aria-label="1">1</button><button data-k="2" aria-label="2">2</button><button data-k="3" aria-label="3">3</button>
@@ -497,7 +497,8 @@ function validate(o) {
       .slice(-SESS_KEPT),
   };
   for (const [k, u] of Object.entries(o.units || {}))
-    if (VALID.has(k) && u && typeof u === 'object')
+    // Auch unbekannte Einheiten-Schlüssel behalten: sonst löscht eine ältere App-Version Daten einer neueren.
+    if ((VALID.has(k) || /^[a-z]:\d+(:\d+)?$/.test(k)) && u && typeof u === 'object')
       out.units[k] = {
         times: (Array.isArray(u.times) ? u.times.filter(pos) : []).slice(-5),
         n: int(u.n), wrong: int(u.wrong), paused: int(u.paused), last: pos(u.last) ? u.last : 0,
@@ -512,24 +513,37 @@ function parseStored(raw) { try { return validate(JSON.parse(raw)); } catch { re
 
 // ---------- Speicher ----------
 let data, warned = false, readFailed = false;
+// Umfang eines Stands: damit ersetzt nie ein kleinerer Stand eine größere Sicherung.
+const stateSize = d => d.sessions.length + Object.values(d.units).reduce((s, u) => s + u.n, 0);
+// Einmal pro Tag den Stand sichern; die vorige Sicherung bleibt als ".alt".
+function backupDaily() {
+  try {
+    const raw = localStorage.getItem(STORE), cur = raw && parseStored(raw), today = dayKey(Date.now());
+    if (!cur || localStorage.getItem(BACKUP + '.tag') === today) return;
+    const old = localStorage.getItem(BACKUP), prev = old && parseStored(old);
+    if (prev && stateSize(cur) < stateSize(prev)) return;
+    if (old) localStorage.setItem(BACKUP + '.alt', old);
+    localStorage.setItem(BACKUP, raw);
+    localStorage.setItem(BACKUP + '.tag', today);
+  } catch {} // scheitert die Sicherung (Speicher voll), bleibt der Stand selbst unberührt
+}
+// Vor Import, Zurückholen und Löschen: den ersetzten Stand eine Stufe lang aufheben.
+function keepBefore() {
+  if (!readFailed) try { localStorage.setItem(STORE + '.vorher', JSON.stringify(data)); } catch {}
+}
 function load() {
   let raw = null, ok = null;
   // Lesefehler ist nicht "kein Spielstand": dann wird in diesem Seitenaufruf nie gespeichert,
   // sonst würde ein leerer Stand den echten überschreiben, sobald der Speicher wieder geht.
-  try { raw = localStorage.getItem(STORE); ok = raw && parseStored(raw); } catch { readFailed = true; }
-  // Sicherungen getrennt absichern: scheitert eine (Speicher voll), darf der geladene Stand nicht verworfen werden.
   try {
-    // Unlesbaren Altbestand aufheben, statt ihn beim nächsten Speichern zu überschreiben.
-    if (raw && !ok) localStorage.setItem(`${STORE}.unlesbar.${Date.now()}`, raw);
-    // Einmal pro Tag den Stand vor der ersten Änderung sichern; die vorige Sicherung bleibt als ".alt".
-    const today = dayKey(Date.now());
-    if (ok && localStorage.getItem(BACKUP + '.tag') !== today) {
-      const old = localStorage.getItem(BACKUP);
-      if (old) localStorage.setItem(BACKUP + '.alt', old);
-      localStorage.setItem(BACKUP, raw);
-      localStorage.setItem(BACKUP + '.tag', today);
-    }
-  } catch {}
+    raw = localStorage.getItem(STORE); ok = raw && parseStored(raw);
+    // Stand fehlt, Sicherung aber da: Der Speicher klemmt eher, als dass er leer ist.
+    if (raw == null && localStorage.getItem(BACKUP) != null) readFailed = true;
+  } catch { readFailed = true; }
+  // Unlesbaren Stand aufheben, statt ihn zu überschreiben; gelingt das nicht, wird nicht gespeichert.
+  // Länge im Namen statt Zeit: wiederholtes Laden stapelt keine Kopien.
+  if (raw && !ok) try { localStorage.setItem(`${STORE}.unlesbar.${raw.length}`, raw); } catch { readFailed = true; }
+  backupDaily();
   return ok || empty();
 }
 function save() {
@@ -564,6 +578,7 @@ function renderStart() {
 // Rundenzustand
 let Q = null;
 function startRound() {
+  backupDaily(); // auch bei tagelang offenem Tab
   if (readFailed) return alert('Der Spielstand konnte nicht gelesen werden. Bitte den Browser ganz schließen und neu öffnen.');
   Q = { len: data.settings.len, i: 0, queue: [], recent: [], results: [], before: {}, cur: null, start: Date.now(), hidden: [], sess: null };
   $('dots').innerHTML = '<i></i>'.repeat(Q.len);
@@ -657,7 +672,7 @@ function judge(c, ok, ts) {
     return renderEntry();
   }
   if (ok) return complete(c);
-  if (c.want) return renderT();
+  if (c.want) { $('hint').textContent = 'Noch nicht ganz: grün umrandete antippen, rote wieder weg.'; return renderT(); }
   c.entry = '';
   renderEntry();
 }
@@ -816,10 +831,12 @@ function init() {
     });
     pad.addEventListener('contextmenu', e => e.preventDefault());
   }
+  // Anderer Tab hat gespeichert: neu laden, sonst überschreibt dieser Tab dessen Stand mit seinem alten.
+  addEventListener('storage', e => { if (e.key === STORE) location.reload(); });
   addEventListener('keydown', e => {
     if (!Q || $('quiz').hidden || e.repeat || e.ctrlKey || e.metaKey || e.altKey) return;
     if (Q.cur?.want) {
-      if (/^[0-9]$/.test(e.key)) tkey(e.key === '0' ? '10' : e.key, e.timeStamp);
+      if (/^[0-9]$/.test(e.key)) { e.preventDefault(); tkey(e.key === '0' ? '10' : e.key, e.timeStamp); }
       else if (e.key === 'Enter') { e.preventDefault(); tkey('ok', e.timeStamp); }
       return;
     }
@@ -861,6 +878,7 @@ function init() {
     const v = parseStored(await f.text());
     if (!v) return alert('Diese Datei ist keine gültige Einmal-Eins-O-Mat-Sicherung.');
     if (!confirm('Alle aktuellen Übungsdaten durch die Datei ersetzen?')) return;
+    keepBefore(); readFailed = false; $('warn').hidden = true; // bewusste Entscheidung, den Stand zu ersetzen
     data = v; selKey = null; save(); renderStart(); renderStats();
   });
   $('restore').addEventListener('click', () => {
@@ -868,10 +886,12 @@ function init() {
     try { v = parseStored(localStorage.getItem(BACKUP)); tag = localStorage.getItem(BACKUP + '.tag') || ''; } catch {}
     if (!v) return alert('Die Sicherung ist nicht lesbar.');
     if (!confirm(`Stand vom Beginn des ${tag.split('-').reverse().join('.')} zurückholen? Alles danach Geübte geht verloren.`)) return;
+    keepBefore(); readFailed = false; $('warn').hidden = true; // bewusste Entscheidung, den Stand zu ersetzen
     data = v; selKey = null; save(); renderStart(); renderStats();
   });
   $('wipe').addEventListener('click', () => {
     if (!confirm('Wirklich alle Übungsdaten löschen?')) return;
+    keepBefore();
     data = empty(); selKey = null; save(); renderStart(); renderStats();
   });
 }
@@ -991,9 +1011,12 @@ function runTests() {
     days: { '2026-01-01': { n: 3, r: 2, t: [1, 'a'] }, nope: {} },
     sessions: [[1, 2, 1, 20, 18, 0], [1, 2, 3], 'x', [1, 2, 'a', 4, 5, 0]] });
   ok(v && v.settings.mode === 'mal' && v.settings.rows.join() === '3', 'Einstellungen repariert');
-  ok(v && Object.keys(v.units).join() === 'm:2:3' && v.units['m:2:3'].times.join() === '1000,2000' && v.units['m:2:3'].n === 0, 'Einheiten bereinigt');
+  ok(v && Object.keys(v.units).join() === 'm:2:3,m:3:2' && v.units['m:2:3'].times.join() === '1000,2000' && v.units['m:2:3'].n === 0, 'Einheiten bereinigt');
   ok(v && Object.keys(v.days).join() === '2026-01-01' && v.days['2026-01-01'].t.length === 1, 'Tage bereinigt');
   ok(v && v.sessions.length === 1, 'Sitzungen bereinigt');
+  const fut = validate({ v: 1, units: { 'x:12': { times: [900], n: 4 }, 'q:1:2:3': {}, '__proto__x': {} } });
+  ok(fut.units['x:12'].n === 4 && Object.keys(fut.units).join() === 'x:12', 'Einheiten künftiger Versionen bleiben erhalten');
+  ok(stateSize(empty()) === 0 && stateSize(validate({ v: 1, units: { 'm:2:3': { n: 5 }, 't:8': { n: 2 } }, sessions: [[1, 2, 3, 4, 5, 0]] })) === 8, 'Umfang eines Stands');
   ok(validate({ v: 1, settings: { rows: [] } }).settings.rows.length === 10, 'leere Reihen → alle');
   // Echter Altstand (vor Rundenlänge) muss vollständig erhalten bleiben.
   const alt = { v: 1, settings: { mode: 'beides', rows: [2, 5, 10] },
