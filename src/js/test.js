@@ -159,6 +159,8 @@ function runTests() {
     'm:2:7': vor('mittel', 4000), 'm:2:8': vor('neu'), 'm:2:9': vor('neu') },
   { 'm:2:3': rec([2000]), 'm:2:4': rec([4000]), 'm:2:5': rec([9000]), 'm:2:6': rec([2500]), 'm:2:7': rec([4000, 15000, 15000]), 'm:2:8': rec([2000]) });
   ok(bi.flott.join() === 'm:2:3,m:2:8' && bi.hoch.join() === 'm:2:4' && bi.schneller.join() === 'm:2:5' && bi.runter.join() === 'm:2:7', 'Bild: Bilanz der Runde');
+  const nf = bilanz({ 'm:2:3': vor('neu'), 'm:2:4': vor('neu') }, { 'm:2:3': rec([15000, 15000]), 'm:2:4': rec([17000]) });
+  ok(nf.hoch.join() === 'm:2:4' && !nf.flott.length && !nf.schneller.length, 'Bild: nur falsch beantwortet ist nicht gewachsen, langsam richtig schon');
   const voll = keys => Object.fromEntries(keys.map(k => [k, rec([1000])]));
   const r5 = voll(felder('m').slice(40, 50)), g3 = voll(felder('d').slice(20, 30));
   ok(neueReihen('m', ['m:5:7'], r5).join() === '5' && !neueReihen('m', ['m:2:3'], r5).length && neueReihen('d', ['d:12:3'], g3).join() === '3', 'Bild: neu komplette Reihe');
@@ -171,11 +173,14 @@ function runTests() {
   ok(fz({})[1] === '' && fz({ runter: ['d:6:2'] })[1].startsWith('1 Feld braucht') && fz({ flott: ['m:5:5'], runter: ['m:2:3'] })[1].startsWith('2 Felder brauchen'), 'Fazit: Zusatz bei Rückschritt');
   const tage = { '2026-12-01': { f: [1, 0, 0] }, '2026-12-10': { f: [5, 0, 0] }, '2026-12-11': {}, '2026-12-17': { f: [8, 1, 0] }, '2026-12-19': { f: [9, 1, 0] } };
   ok(damals(tage, '2026-12-19', '2026-12-12').tag === '2026-12-10' && damals(tage, '2026-12-19', '2026-11-30').tag === '2026-12-01', 'Früherer Stand: eine Woche her, sonst der älteste');
+  ok(damals(tage, '2026-12-19', '2026-12-10').tag === '2026-12-10', 'Früherer Stand: genau vor 7 Tagen zählt');
   ok(damals({ '2026-12-19': { f: [1, 0, 0] } }, '2026-12-19', '2026-12-12') === null && damals({}, '2026-12-19', '2026-12-12') === null, 'Früherer Stand: keiner');
-  ok(startText({}) === 'Mal und Geteilt üben' && startText({ 'm:2:3': rec([9000]) }).startsWith('Dein') && startText({ 'm:5:5': rec([2000]) }).startsWith('1 Aufgabe ') && startText({ 'm:7:8': rec([2000]) }).startsWith('2 Aufgaben'), 'Starttext');
+  ok(startText({}) === 'Dein Bild ansehen ›' && startText({ 'm:2:3': rec([9000]) }) === startText({}) && startText({ 'm:5:5': rec([2000]) }).startsWith('1 Aufgabe ') && startText({ 'm:7:8': rec([2000]) }).startsWith('2 Aufgaben'), 'Starttext');
   const df = { units: {}, days: {} };
   record(df, 'm:7:8', { ms: 2000, correct: true, pause: false }, 1e12);
   ok(df.days[dayKey(1e12)].f.join() === '2,0,0', 'record: flotte Kacheln am Tag vermerkt');
+  record(df, 'm:7:8', { ms: 2000, correct: false, pause: false }, 1e12);
+  ok(df.days[dayKey(1e12)].f.join() === '0,0,0', 'record: flotte Kacheln auch nach einem Fehler fortgeschrieben');
   const tf = f => validate({ v: 1, days: { '2026-01-01': { n: 1, r: 1, t: [5], f } } }).days['2026-01-01'];
   ok(tf([3, 1, 0]).f.join() === '3,1,0' && [[1, 2], 'x', [1, -1, 0], undefined].every(f => tf(f).n === 1 && !('f' in tf(f))), 'validate: f nur wenn gültig, der Tag bleibt');
 

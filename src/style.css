@@ -23,7 +23,7 @@ button { font: inherit; color: inherit; touch-action: manipulation; cursor: poin
 h1, h2, h3 { margin: 0; line-height: 1.15; }
 
 .big {
-  width: 100%; min-height: 84px; border: 0; border-radius: 22px;
+  width: 100%; border: 0; border-radius: 22px;
   background: var(--accent); color: var(--accent-ink); font-size: 40px; font-weight: 800;
   box-shadow: 0 6px 0 color-mix(in srgb, var(--accent) 60%, #000);
 }
@@ -50,7 +50,7 @@ i.ic { font-style: normal; margin-right: .35em; pointer-events: none; }
 #toBild b { color: var(--teal); }
 fieldset { border: 0; margin: 0; padding: 0; }
 legend { font-size: 18px; font-weight: 800; margin-bottom: 8px; padding: 0; }
-.seg { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.seg { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
 .chips { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; }
 .seg button, .chips button {
   min-height: 52px; border-radius: 16px; border: 2px solid var(--line);
@@ -73,9 +73,9 @@ legend { font-size: 18px; font-weight: 800; margin-bottom: 8px; padding: 0; }
   width: 44px; height: 44px; flex: none; border: 0; border-radius: 14px;
   background: var(--card); font-size: 22px; color: var(--soft);
 }
-#dots { display: flex; gap: 3px; flex: 1; min-width: 0; justify-content: center; }
+#dots { display: flex; align-items: center; gap: 3px; flex: 1; min-width: 0; justify-content: center; }
 #dots i { flex: 1; max-width: 8px; aspect-ratio: 1; border-radius: 50%; background: var(--line); }
-#dots i.done { background: var(--good); }
+#dots i.done { background: var(--good); aspect-ratio: auto; height: 12px; border-radius: 4px; } /* höher: nicht nur an der Farbe erkennbar */
 #dots i.miss { background: var(--mittel); }
 /* Rechentafel und darunter das Ufer mit dem Schnabeltier; --tf Schrift der Tafel, --th/--tw Höhe/Breite des Tiers. */
 .task {
@@ -118,7 +118,7 @@ legend { font-size: 18px; font-weight: 800; margin-bottom: 8px; padding: 0; }
   background: var(--card); border: 2px solid var(--line); border-radius: 16px;
   font-size: 15px; font-weight: 700; line-height: 1.3; color: var(--bad); text-align: left;
 }
-.blase:empty { display: none; }
+.blase:empty { opacity: 0; } /* nicht display: none, sonst verpassen Screenreader den nächsten Hinweis */
 .blase::after {
   content: ""; position: absolute; right: -8px; bottom: calc(var(--th) * 0.22); width: 13px; height: 13px;
   background: var(--card); border: solid var(--line); border-width: 2px 2px 0 0; border-radius: 0 4px 0 0; transform: rotate(45deg);
@@ -181,13 +181,13 @@ legend { font-size: 18px; font-weight: 800; margin-bottom: 8px; padding: 0; }
 #bild .heute { outline: 2px solid var(--ink); }
 #bild .up { outline-color: var(--accent); animation: wachsen 0.5s ease-out; }
 #bild .sel { outline: 3px solid var(--ink); transform: scale(1.3); z-index: 1; }
-@media (max-height: 600px) {
-  #end { gap: 7px; }
+@media (max-height: 720px) { /* so hoch, dass auch zweizeilige Sätze ohne Scrollen passen (ab 320×560) */
+  #end { gap: 5px; }
   #end h2 { font-size: 24px; }
   #end p { font-size: 14px; }
-  #bild { width: min(100%, 36dvh); }
   #end .big, #end .plain { min-height: 52px; }
 }
+@media (max-height: 600px) { #bild { width: min(100%, 36dvh); } }
 @keyframes wachsen { 40% { transform: scale(1.5); } }
 @media (prefers-reduced-motion: reduce) { #bild .up { animation: none; } }
 .list { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
@@ -219,6 +219,7 @@ legend { font-size: 18px; font-weight: 800; margin-bottom: 8px; padding: 0; }
 .lv-langsam { background: var(--langsam); }
 .lv-mittel { background: var(--mittel); }
 .lv-schnell { background: var(--schnell); }
+.grid .lv-neu, .pill.lv-neu { color: var(--ink); }
 .legend { display: flex; flex-wrap: wrap; gap: 6px 14px; font-size: 14px; color: var(--soft); margin-top: 8px; }
 .legend i { display: inline-block; width: 12px; height: 12px; border-radius: 3px; margin-right: 5px; vertical-align: -1px; }
 #detail { background: var(--card); border-radius: 16px; padding: 14px 16px; font-size: 16px; }

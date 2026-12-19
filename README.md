@@ -25,13 +25,17 @@ Live: `https://example.org/` (der Nutzer lädt `index.html` selbst hoch).
 - Teiler: Zu einer Zahl alle Teiler von 1 bis 10 ankreuzen und „Fertig“ tippen;
   die 1 ist vorausgewählt. Bei einem Fehler sind die richtigen grün umrandet,
   falsch angekreuzte rot; das Kind stellt die richtige Auswahl ein.
+- Punkte oben: auf Anhieb richtige werden grün und höher, andere bleiben kleine gelbe Punkte.
+- Doppeltipps: In den ersten 0,3 s einer Runde zählt keine Eingabe, und 0,4 s nach ✕
+  öffnet der Kopf des Starts das Bild nicht.
 - Rundenende: wie viele richtig, ein Satz zum Fortschritt und das Einmaleins-Bild.
 - Einmaleins-Bild (fürs Kind; am Rundenende oder am Start per Tipp auf die
   Sprechblase des Schnabeltiers bzw. den ganzen Kopf):
   - Eine Kachel je Aufgabe, die sich mit der Stufe füllt: leer, 30 %, 60 %, voll
     mit ✓ („noch nicht dran“, „angefangen“, „fast flott“, „flott“).
   - Gerade geübte Kacheln haben einen Ring, gestiegene einen orangen und hüpfen
-    kurz. Ein Tipp zeigt die Aufgabe und, falls sie schneller wurde,
+    kurz. Eine neue, nur falsch beantwortete Aufgabe gilt nicht als gestiegen.
+    Ein Tipp zeigt die Aufgabe und, falls sie schneller wurde,
     „vorher …, jetzt …“.
   - Umschalter ×, ÷, ∣, sobald mehr als eine Art geübt wurde.
   - Darunter die Zahl flotter Felder und ein früherer Stand zum Vergleich.
@@ -43,7 +47,8 @@ Live: `https://example.org/` (der Nutzer lädt `index.html` selbst hoch).
   - „Hier hapert's“: die 10 langsamsten Aufgaben.
   - Tagesverlauf: Aufgaben, Anteil richtig, mittlere Zeit, Übungsdauer.
   - Daten: Exportieren, Importieren, Sicherung zurückholen, Alles löschen.
-- Am Desktop gehen auch die Zifferntasten (Teiler: 0 steht für 10, Enter = Fertig).
+- Am Desktop gehen auch die Zifferntasten (Teiler: 0 steht für 10,
+  Enter = Fertig; hat ein Knopf den Fokus, löst Enter diesen aus).
 - Selbsttest der Logik: `index.html?test` öffnen, erwartet „N Tests ok“.
   Headless: `chromium --headless --dump-dom "file://$PWD/index.html?test"`.
 
@@ -61,7 +66,8 @@ Live: `https://example.org/` (der Nutzer lädt `index.html` selbst hoch).
   alle Zahlen durchzuprüfen sind (Schätzwert).
 - Auswahl: ca. 50 % Fokus (die 3 langsamsten, aufgefüllt mit neuen Aufgaben in
   Reihenfolge 2, 5, 10, 1, 3, 4, 6, 7, 8, 9), 30 % mittlere, 20 % schnelle
-  (lange nicht geübte bevorzugt). Nie dieselbe Aufgabe in den letzten 2.
+  (lange nicht geübte bevorzugt). Gezogen wird nie eine der letzten 2 Aufgaben;
+  nur die Wiedervorlage oder ein zu kleiner Vorrat kann eine davon bringen.
 - Fehler: Wiedervorlage nach 2 Zwischenaufgaben (ungewertet) und nach 6 (gewertet).
 - Teiler, Primzahlen von 11 bis 97: immer dabei, egal welche Reihen gewählt sind.
   Hier passt nur die vorausgewählte 1, also gleich „Fertig“. Nach einem Fehler
@@ -138,17 +144,19 @@ Oberste Regel: Der Spielstand darf nie kaputtgehen. Alles liegt im
   - `auswertung.js` – Auswertung
   - `init.js` – Start und alle Listener (auch Export, Import, Zurückholen, Löschen)
   - `test.js` – Selbsttest (`?test`)
+- `src/speicher.test.mjs` – Tests für `speicher.js`, nur im Build, nicht in der fertigen Datei.
 - `CLAUDE.md` – Arbeitsnotizen: Prioritäten des Nutzers, Arbeitsweise, Aufbau
   des Codes, Vorgeschichte.
 
 ## Bauen
 
 ```sh
-node build.mjs   # erwartet „N Tests ok, App startet“
+node build.mjs   # erwartet „N Tests ok, M Speichertests ok, App startet“
 ```
 
-Der Build schreibt erst `index.neu.html`, führt darin den Selbsttest aus und
-startet die App einmal normal. Nur wenn beides klappt, ersetzt sie die `index.html`.
+Der Build schreibt erst `index.neu.html`, prüft `speicher.js` in Node gegen ein
+Ersatzobjekt statt `localStorage`, führt den Selbsttest aus und
+startet die App einmal normal. Nur wenn alles klappt, ersetzt er die `index.html`.
 Bei einem Fehler endet er mit Exit-Code 1, `index.html` bleibt unverändert und
 `index.neu.html` zum Nachsehen liegen.
 
@@ -181,7 +189,8 @@ Bei einem Fehler endet er mit Exit-Code 1, `index.html` bleibt unverändert und
 - Bei 320 px Breite sind die Teiler-Tasten nur etwa 53 px breit, und der
   Startbildschirm scrollt leicht („Auswertung“ liegt unter dem Rand).
   Querformat ist nicht gestaltet.
-- Der Selbsttest deckt nur die reine Logik ab. Laden, Speichern, Sicherung,
-  Import und das Zusammenspiel der Tabs sind nur per Browser-Skript geprüft.
+- `?test` deckt nur die reine Logik ab und darf den `localStorage` nie anfassen: Es läuft
+  live neben dem echten Spielstand. Speichertests gehören darum in `src/speicher.test.mjs`.
+  Import, Zurückholen, Löschen und das Zusammenspiel der Tabs haben keinen Test im Repo.
 - Auf echten Geräten nie getestet, nur headless (Chromium mit Touch-Emulation,
   Desktop-Firefox).

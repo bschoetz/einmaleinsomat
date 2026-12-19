@@ -28,7 +28,8 @@ function init() {
   $('again').addEventListener('click', startRound);
   $('done').addEventListener('click', () => { renderStart(); show('start'); });
   $('quit').addEventListener('click', quit);
-  $('brand').addEventListener('click', () => showBild(null)); // ganzer Kopf als Tippfläche, Tastatur über #toBild
+  // Ganzer Kopf als Tippfläche, Tastatur über #toBild. Der zweite Tipp eines Doppeltipps auf ✕ landet auch hier.
+  $('brand').addEventListener('click', e => { if (e.timeStamp - quitTs > 400) showBild(null); });
   $('bildArt').addEventListener('click', e => {
     const b = e.target.closest('button'); if (!b) return;
     bildKind = b.dataset.art; renderBild();
@@ -58,10 +59,12 @@ function init() {
   // Anderer Tab hat gespeichert: neu laden, sonst überschreibt dieser Tab dessen Stand mit seinem alten.
   addEventListener('storage', e => { if (e.key === STORE) location.reload(); });
   addEventListener('keydown', e => {
-    if (!Q || $('quiz').hidden || e.repeat || e.ctrlKey || e.metaKey || e.altKey) return;
+    if (!Q || $('quiz').hidden || e.ctrlKey || e.metaKey || e.altKey) return;
+    // Gehaltenes Enter würde einen Knopf mit Fokus sonst immer wieder auslösen.
+    if (e.repeat) { if (e.key === 'Enter') e.preventDefault(); return; }
     if (Q.cur?.want) {
       if (/^[0-9]$/.test(e.key)) { e.preventDefault(); tkey(e.key === '0' ? '10' : e.key, e.timeStamp); }
-      else if (e.key === 'Enter') { e.preventDefault(); tkey('ok', e.timeStamp); }
+      else if (e.key === 'Enter' && !e.target.closest('#quiz button')) { e.preventDefault(); tkey('ok', e.timeStamp); }
       return;
     }
     if (/^[0-9]$/.test(e.key)) { e.preventDefault(); key(e.key, e.timeStamp); }

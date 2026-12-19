@@ -26,9 +26,11 @@ schaut in die Auswertung. Fachliche Logik, Bedienung und Stolperfallen stehen in
 ## Arbeitsweise
 
 - Sprache: Deutsch, auch UI-Texte (echte Umlaute), Commit-Messages ohne Umlaute.
-- Nach jeder Änderung: `node build.mjs` (baut und testet, → „N Tests ok, App startet“), dann
+- Nach jeder Änderung: `node build.mjs` (baut und testet, → „N Tests ok, M Speichertests ok, App startet“), dann
   `src/` und `index.html` zusammen committen (kein Remote, kein Push).
 - Neue Logik als reine Funktion schreiben und im Selbsttest (`runTests()`) abdecken.
+  Speichertests nur in `src/speicher.test.mjs` (Node, Ersatzobjekt): `?test` läuft live neben
+  dem echten Spielstand und darf den `localStorage` nie anfassen.
 - Sichtbare Änderungen headless rendern und ansehen (360×640), nie ein sichtbares
   Fenster öffnen. Chromium lässt sich per CDP mit Touch-Emulation steuern;
   Firefox nur per `--headless --screenshot` mit eigenem `--profile --no-remote`
@@ -59,11 +61,11 @@ Dateiliste in der README, Abschnitt „Dateien“.
 - Skript (`src/js/`):
   - **Reine Logik** (`logik.js`): `parts`, `label`, `solved`, `tol`, `level`, `buildPool`,
     `pick`, `nextTask`, `schedule`, `isPause`, `record`, `press`, `sameSet`,
-    `activeMs`, `groupSessions`, `practiceSums`, `validate`, `parseStored`;
+    `isPrim`, `activeMs`, `groupSessions`, `practiceSums`, `validate`, `parseStored`;
     fürs Bild `felder`, `flottAlle`, `bilanz`, `neueReihen`, `fazit`, `damals`, `startText`.
   - **Speicher** (`speicher.js`): `load`, `save`, `backupDaily`, `keepBefore`, `stateSize`, Schalter
     `readFailed` (Schlüssel-Tabelle in der README, Abschnitt „Spielstand und Schutz“).
-  - **Oberfläche:** `tier.js`: `zeigeTier` (reine Zierde, ändert nie Wertung oder Daten); `runde.js`: `startRound` → `ask` → `key`/`tkey` → `judge` →
+  - **Oberfläche:** `oberflaeche.js`: `show`, `toast`, `renderStart`; `tier.js`: `zeigeTier` (reine Zierde, ändert nie Wertung oder Daten); `runde.js`: `startRound` → `ask` → `key`/`tkey` → `judge` →
     `complete` → `finish`; `bild.js`: `showBild`, `renderBild`, `tippBild`; `auswertung.js`: `renderStats`, `renderDetail`;
     `init.js`: `init` hängt alle Listener an.
 - Lerneinheiten per Schlüssel: `m:a:b` (Mal, a ≤ b), `d:p:t` (p geteilt durch t),
@@ -105,10 +107,14 @@ Dateiliste in der README, Abschnitt „Dateien“.
   die Lücken zweiter Tab, fälschlich leeres Lesen, voller Speicher, veraltete
   App-Version (behoben in `6bb016e`); Eingabe/Bedienung fand nur Kosmetik.
   Nachstell-Skripte lagen im Sitzungs-Scratchpad und sind nicht im Repo.
+- 19.12.2026, drei Opus-Reviews nach Einmaleins-Bild und Schnabeltier: zwölf Befunde, alle
+  behoben (u. a. Doppeltipp auf „Los!“ und ✕, „gewachsen“ nach lauter Fehlern, Enter bei
+  Knopf mit Fokus, Kontraste, Speichertests im Build).
 
 ## Offen / nie geprüft
 
-- Speicherpfade (`load`, `save`, Sicherung, Import) haben keinen Test im Repo.
+- Import, Zurückholen, Löschen und zweiter Tab haben keinen Test im Repo (`load`, `save` und
+  tägliche Sicherung seit 19.12.2026 schon).
 - Querformat ist nicht gestaltet; bei 320 px Breite wird es eng.
 
 - Echte Geräte: alles ist nur headless (Chromium mit Touch-Emulation, Desktop-

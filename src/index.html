@@ -34,10 +34,10 @@
     <h1>Einmal-Eins-<span>O</span>-Mat</h1>
     <button id="toBild" class="blase"></button>
   </div>
-  <p id="warn" hidden style="margin:0;padding:12px 14px;border-radius:14px;background:var(--bad);color:#fff;font-weight:700">Der Spielstand konnte gerade nicht gelesen werden. Er ist nicht gelöscht. Bitte den Browser ganz schließen und neu öffnen. Bis dahin wird nichts gespeichert. Hilft das nicht: Auswertung öffnen und „Sicherung zurückholen“.</p>
+  <p id="warn" hidden style="margin:0;padding:12px 14px;border-radius:14px;background:var(--bad);color:var(--accent-ink);font-weight:700">Der Spielstand konnte gerade nicht gelesen werden. Er ist nicht gelöscht. Bitte den Browser ganz schließen und neu öffnen. Bis dahin wird nichts gespeichert. Hilft das nicht: Auswertung öffnen und „Sicherung zurückholen“.</p>
   <fieldset>
     <legend>Was üben?</legend>
-    <div class="seg" id="mode" style="grid-template-columns:repeat(4,1fr)">
+    <div class="seg" id="mode">
       <button data-mode="mal"><i aria-hidden="true">×</i>Mal</button>
       <button data-mode="div"><i aria-hidden="true">÷</i>Geteilt</button>
       <button data-mode="beides"><i aria-hidden="true">×÷</i>Beides</button>
@@ -50,7 +50,7 @@
   </fieldset>
   <fieldset>
     <legend>Wie viele Aufgaben?</legend>
-    <div class="seg" id="len" style="grid-template-columns:repeat(4,1fr)">
+    <div class="seg" id="len">
       <button data-len="10">10</button><button data-len="20">20</button>
       <button data-len="30">30</button><button data-len="40">40</button>
     </div>

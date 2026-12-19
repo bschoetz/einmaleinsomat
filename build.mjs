@@ -1,11 +1,13 @@
 // Baut index.html aus src/, aber nur, wenn Selbsttest und normaler Start klappen. Aufruf: node build.mjs
 import { readFileSync, renameSync, writeFileSync } from 'node:fs';
 import { spawnSync } from 'node:child_process';
+import { testSpeicher } from './src/speicher.test.mjs';
 
 const src = f => readFileSync(new URL(`src/${f}`, import.meta.url), 'utf8');
 const neu = new URL('index.neu.html', import.meta.url);
 // Ersetzung als Funktion: in einem String würden "$'" und "$&" aus dem Code als Muster gelten.
-writeFileSync(neu, src('index.html').replace(/^@include (.+)$/gm, (_, f) => src(f).replace(/\n$/, '')));
+const html = src('index.html').replace(/^[ \t]*@include (.+)$/gm, (_, f) => src(f).replace(/\n$/, ''));
+writeFileSync(neu, html);
 
 function open(query) {
   const r = spawnSync('chromium', ['--headless', '--enable-logging=stderr', '--dump-dom', neu + query], { encoding: 'utf8', timeout: 60000 });
@@ -17,6 +19,10 @@ function fail(msg) {
   process.exit(1);
 }
 
+if (html.includes('@include')) fail('Nicht ersetzte @include-Zeile.');
+let speicher;
+try { speicher = testSpeicher(src('js/logik.js') + src('js/speicher.js')); } catch (e) { fail(`Speichertest: ${e.message}`); }
+
 const test = open('?test');
 const result = test.dom.match(/<body><pre id="testout">([^]*?)<\/pre>/)?.[1] ?? ['Selbsttest lief nicht.', ...test.errors].join('\n');
 if (!/^\d+ Tests ok$/.test(result)) fail(result);
@@ -25,4 +31,4 @@ const app = open('');
 if (app.errors.length || !app.dom.includes('data-row="10"')) fail(['App startet nicht.', ...app.errors].join('\n'));
 
 renameSync(neu, new URL('index.html', import.meta.url));
-console.log(`${result}, App startet`);
+console.log(`${result}, ${speicher} Speichertests ok, App startet`);

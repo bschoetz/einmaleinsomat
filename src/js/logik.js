@@ -196,7 +196,8 @@ function bilanz(before, units) {
   const b = { flott: [], hoch: [], schneller: [], runter: [] };
   for (const [k, v] of Object.entries(before)) {
     const now = level(k, units[k]), d = RANG[now] - RANG[v.lvl], w = value(units[k]);
-    if (d > 0) b[now === 'schnell' ? 'flott' : 'hoch'].push(k);
+    // Nur Fehler (je 15 s) heben "neu" zwar auf "langsam", gewachsen ist da aber nichts.
+    if (d > 0) { if (units[k].times.some(t => t !== 15000)) b[now === 'schnell' ? 'flott' : 'hoch'].push(k); }
     else if (d < 0) b.runter.push(k);
     else if (v.v != null && w != null && w < v.v) b.schneller.push(k);
   }
@@ -236,8 +237,7 @@ function damals(days, heute, woche) {
 }
 function startText(units) {
   const n = flottAlle(units).reduce((s, x) => s + x, 0);
-  if (n) return n === 1 ? '1 Aufgabe schon flott ›' : `${n} Aufgaben schon flott ›`;
-  return ALL.some(k => value(units[k]) != null) ? 'Dein Bild ansehen ›' : 'Mal und Geteilt üben';
+  return !n ? 'Dein Bild ansehen ›' : n === 1 ? '1 Aufgabe schon flott ›' : `${n} Aufgaben schon flott ›`;
 }
 
 function validate(o) {

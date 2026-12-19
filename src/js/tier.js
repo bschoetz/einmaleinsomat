@@ -3,10 +3,12 @@
 const TIER_MS = { f1: 1000, f2: 1000, f3: 1000, mut: 1500, heim: 250 };
 let tierTimer = 0, tierVariante = 0;
 function zeigeTier(was) {
-  if (was === 'freude') {
-    tierVariante = (tierVariante + 1 + Math.floor(Math.random() * 2)) % 3; // nie zweimal dieselbe
-    setzeTier(`f${tierVariante + 1}`);
-  } else setzeTier(was === 'ruhe' ? 'heim' : was);
+  try {
+    if (was === 'freude') {
+      tierVariante = (tierVariante + 1 + Math.floor(Math.random() * 2)) % 3; // nie zweimal dieselbe
+      setzeTier(`f${tierVariante + 1}`);
+    } else setzeTier(was === 'ruhe' ? 'heim' : was);
+  } catch (e) { console.error(e); } // reine Zierde: ein Fehler hier darf die Runde nicht anhalten
 }
 function setzeTier(name) { // '' = Ruhe
   const svg = $('tier'), teile = [...svg.querySelectorAll('.st-p')];

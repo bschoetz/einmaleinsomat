@@ -1,5 +1,7 @@
 // Rundenzustand
-let Q = null;
+let Q = null, quitTs = -Infinity;
+const PRELL_MS = 300; // der zweite Tipp eines Doppeltipps auf "Los!" trifft sonst eine Taste und zählt als Antwort
+const prellt = (c, ts) => Q.i === 0 && c.phase === 'ask' && ts - c.start < PRELL_MS;
 function startRound() {
   backupDaily(); // auch bei tagelang offenem Tab
   if (readFailed) return alert('Der Spielstand konnte nicht gelesen werden. Bitte den Browser ganz schließen und neu öffnen.');
@@ -16,8 +18,9 @@ function ask() {
   const c = Q.cur = {
     ...t, answer: u.answer, len: String(u.answer).length, text: label(t.key, Math.random() < 0.5),
     want: u.want, sel: new Set([1]),
-    entry: '', phase: 'wait', start: 0, hidden: document.visibilityState === 'hidden', firstTry: null,
+    entry: '', phase: 'wait', start: 0, hidden: false, firstTry: null,
   };
+  $('dots').setAttribute('aria-label', `Aufgabe ${Q.i + 1} von ${Q.len}, bisher ${Q.results.filter(r => r.ok).length} richtig`);
   const quiz = $('quiz'), teiler = u.kind === 't';
   quiz.classList.remove('fix');
   quiz.classList.toggle('teiler', teiler);
@@ -32,7 +35,12 @@ function ask() {
     $('hint').textContent = '';
     renderEntry();
   }
-  requestAnimationFrame(() => { if (Q && Q.cur === c) { c.start = performance.now(); c.phase = 'ask'; } });
+  requestAnimationFrame(() => {
+    if (!Q || Q.cur !== c) return;
+    c.start = performance.now();
+    c.phase = 'ask';
+    c.hidden = document.visibilityState === 'hidden'; // was vor dem Messbeginn verborgen war, zählt nicht
+  });
 }
 function renderT() {
   const c = Q.cur, fix = c.phase === 'fix';
@@ -48,7 +56,7 @@ function renderEntry() { $('entry').textContent = Q.cur.entry || '\u00a0'; }
 
 function key(k, ts) {
   const c = Q?.cur;
-  if (!c || c.want || c.phase === 'wait' || c.phase === 'flash') return;
+  if (!c || c.want || c.phase === 'wait' || c.phase === 'flash' || prellt(c, ts)) return;
   if (k === 'back') { c.entry = c.entry.slice(0, -1); return renderEntry(); }
   const r = press(c.entry, k, c.len);
   c.entry = r.entry;
@@ -57,7 +65,7 @@ function key(k, ts) {
 }
 function tkey(k, ts) {
   const c = Q?.cur;
-  if (!c || !c.want || c.phase === 'wait' || c.phase === 'flash') return;
+  if (!c || !c.want || c.phase === 'wait' || c.phase === 'flash' || prellt(c, ts)) return;
   if (k === 'ok') return judge(c, sameSet(c.want, c.sel), ts);
   const n = +k;
   if (n === 1) return; // die 1 teilt immer und bleibt angekreuzt
@@ -120,8 +128,9 @@ function finish() {
   Q = null;
   showBild(runde);
 }
-function quit() {
-  if (Q?.sess) { Q.sess[5] = 1; save(); }
+function quit(e) {
+  quitTs = e.timeStamp;
+  if (Q?.sess && Q.i < Q.len) { Q.sess[5] = 1; save(); }
   Q = null;
   zeigeTier('ruhe');
   renderStart();
