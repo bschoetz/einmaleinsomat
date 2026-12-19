@@ -90,6 +90,8 @@ Dateiliste in `docs/entwicklung.md`, Abschnitt „Dateien“.
   (simuliert, Kind kann alles: mit `level` rund 41 % Wiederholung, mit `tempo` unverändert rund 30 %).
   Im Topf „schnell“ zählen Aufgaben mit erst einer Zeit vierfach, sonst wächst das Bild zu langsam
   (Review-Befund; Beides nach 20 Runden 185 statt 148 Felder, Wiederholung nicht höher).
+- Zurück-Geste (19.12.2026, vom Nutzer gewählt): beendet die Runde wie ✕, ohne Rückfrage. `show()` hält
+  genau einen Verlaufseintrag (`'offen'`), `popstate` in `init.js` führt zum Start. Kein `beforeunload`.
 - Kein `navigator.storage.persist()` und kein `Array.prototype.at()`.
 - Übungszeiten werden nur für die Anzeige zusammengefasst (< 15 min Abstand);
   gespeichert bleiben Einzelrunden, die Dauer ist die Summe der aktiven Zeiten.
@@ -145,6 +147,7 @@ Dateiliste in `docs/entwicklung.md`, Abschnitt „Dateien“.
 - Echte Geräte: alles ist nur headless (Chromium mit Touch-Emulation, Desktop-
   Firefox) getestet, nie auf echtem Android oder iOS.
 - Export/Import mit echter Datei auf dem Handy.
+- Zurück-Geste auf echtem Handy; die Abläufe haben keinen Test im Repo.
 - Link-Vorschau in echten Messengern; neuer Start, Rundenende und Hilfe in Firefox.
 - Ob das Schnabeltier beim Rechnen ablenkt und ob die Zuschläge für Primzahlen passen:
   nach einigen Runden in der Auswertung nachsehen.

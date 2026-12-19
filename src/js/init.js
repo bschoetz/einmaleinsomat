@@ -60,6 +60,12 @@ function init() {
     });
     pad.addEventListener('contextmenu', e => e.preventDefault());
   }
+  // Zurück-Geste oder -Taste: zum Start, mitten in der Runde wie ✕.
+  addEventListener('popstate', e => {
+    if (history.state === 'offen') history.back(); // Vorwärts vom Start: Den Bildschirm gibt es nicht mehr.
+    else if ($('start').hidden) quit(e);
+  });
+  if (history.state === 'offen') history.back(); // neu geladen, der Eintrag von vorher ist noch da
   // Anderer Tab hat gespeichert: neu laden, sonst überschreibt dieser Tab dessen Stand mit seinem alten.
   addEventListener('storage', e => { if (e.key === STORE) location.reload(); });
   addEventListener('keydown', e => {

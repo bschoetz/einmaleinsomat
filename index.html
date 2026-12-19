@@ -732,7 +732,7 @@ td small { color: var(--soft); }
   <header>
     <button id="helpBack" class="plain" aria-label="Zurück">←</button>
     <h2>Hilfe</h2>
-    <p id="build" class="muted">Build 24<br>19.12.2026, 21:40</p>
+    <p id="build" class="muted">Build 25<br>19.12.2026, 21:41</p>
   </header>
   <!-- Ufer und Schnabeltier kopiert init() hierher, wie auf dem Start. -->
   <div class="ufer"><p class="blase">Hallo! So übst du hier das Einmaleins.</p></div>
@@ -1149,7 +1149,12 @@ const mmss = ms => { const s = Math.round(ms / 1000); return `${Math.floor(s / 6
 const hhmm = ms => new Date(ms).toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' });
 const ddmm = ms => new Date(ms).toLocaleDateString('de-DE', { day: '2-digit', month: '2-digit' });
 const unitText = key => label(key, false);
-function show(id) { for (const s of document.querySelectorAll('.screen')) s.hidden = s.id !== id; }
+function show(id) {
+  for (const s of document.querySelectorAll('.screen')) s.hidden = s.id !== id;
+  // Genau ein Verlaufseintrag, solange nicht der Start zu sehen ist: Die Zurück-Geste führt dann dorthin statt aus der App.
+  if (id !== 'start' && history.state !== 'offen') history.pushState('offen', '');
+  else if (id === 'start' && history.state === 'offen') history.back();
+}
 function toast(msg) {
   const t = $('toast'); t.textContent = msg; t.hidden = false;
   setTimeout(() => { t.hidden = true; }, 4000);
@@ -1508,6 +1513,12 @@ function init() {
     });
     pad.addEventListener('contextmenu', e => e.preventDefault());
   }
+  // Zurück-Geste oder -Taste: zum Start, mitten in der Runde wie ✕.
+  addEventListener('popstate', e => {
+    if (history.state === 'offen') history.back(); // Vorwärts vom Start: Den Bildschirm gibt es nicht mehr.
+    else if ($('start').hidden) quit(e);
+  });
+  if (history.state === 'offen') history.back(); // neu geladen, der Eintrag von vorher ist noch da
   // Anderer Tab hat gespeichert: neu laden, sonst überschreibt dieser Tab dessen Stand mit seinem alten.
   addEventListener('storage', e => { if (e.key === STORE) location.reload(); });
   addEventListener('keydown', e => {

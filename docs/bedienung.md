@@ -22,6 +22,8 @@
 - Punkte oben: auf Anhieb richtige werden grün und höher, andere bleiben kleine gelbe Punkte.
 - Doppeltipps: In den ersten 0,3 s einer Runde zählt keine Eingabe, und 0,4 s nach ✕
   öffnet der Kopf des Starts das Bild nicht.
+- Zurück-Geste oder -Taste des Handys: führt von jedem Bildschirm zum Start, mitten in der
+  Runde wie ✕ (Gelöstes ist gespeichert). Erst vom Start aus verlässt sie die App.
 - Rundenende: wie viele richtig, ein Satz zum Fortschritt und das Einmaleins-Bild.
 - Einmaleins-Bild (fürs Kind; am Rundenende oder am Start per Tipp auf die
   Sprechblase des Schnabeltiers bzw. den ganzen Kopf):

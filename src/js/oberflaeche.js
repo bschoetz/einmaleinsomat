@@ -7,7 +7,12 @@ const mmss = ms => { const s = Math.round(ms / 1000); return `${Math.floor(s / 6
 const hhmm = ms => new Date(ms).toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' });
 const ddmm = ms => new Date(ms).toLocaleDateString('de-DE', { day: '2-digit', month: '2-digit' });
 const unitText = key => label(key, false);
-function show(id) { for (const s of document.querySelectorAll('.screen')) s.hidden = s.id !== id; }
+function show(id) {
+  for (const s of document.querySelectorAll('.screen')) s.hidden = s.id !== id;
+  // Genau ein Verlaufseintrag, solange nicht der Start zu sehen ist: Die Zurück-Geste führt dann dorthin statt aus der App.
+  if (id !== 'start' && history.state !== 'offen') history.pushState('offen', '');
+  else if (id === 'start' && history.state === 'offen') history.back();
+}
 function toast(msg) {
   const t = $('toast'); t.textContent = msg; t.hidden = false;
   setTimeout(() => { t.hidden = true; }, 4000);
