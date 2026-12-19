@@ -118,23 +118,9 @@ function complete(c) {
   }, 250);
 }
 function finish() {
-  const right = Q.results.filter(r => r.ok).length;
-  const faster = [], nowFast = [];
-  for (const [k, b] of Object.entries(Q.before)) {
-    const rec = data.units[k], v = value(rec);
-    if (b.v != null && v != null && v < b.v) faster.push([k, b.v, v]);
-    if (b.lvl !== 'schnell' && level(k, rec) === 'schnell') nowFast.push(k);
-  }
-  faster.sort((x, y) => (y[1] - y[2]) - (x[1] - x[2]));
-  $('score').textContent = `${right} von ${Q.len} richtig`;
-  let h = '';
-  if (faster.length) h += `<h3>Schneller geworden</h3><ul class="list">${faster.map(([k, a, b]) =>
-    `<li><span>${unitText(k)}</span><span>${secs(a)} → ${secs(b)}</span></li>`).join('')}</ul>`;
-  if (nowFast.length) h += `<h3 style="margin-top:14px">Jetzt richtig flott</h3><ul class="list">${nowFast.map(k =>
-    `<li><span>${solved(k)}</span><span>schnell ✓</span></li>`).join('')}</ul>`;
-  $('endBody').innerHTML = h || '<p class="muted">Schön geübt! Beim nächsten Mal geht es noch flotter.</p>';
+  const runde = { before: Q.before, bilanz: bilanz(Q.before, data.units), len: Q.len, right: Q.results.filter(r => r.ok).length };
   Q = null;
-  show('end');
+  showBild(runde);
 }
 function quit() {
   if (Q?.sess) { Q.sess[5] = 1; save(); }

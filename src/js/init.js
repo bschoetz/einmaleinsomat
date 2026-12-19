@@ -24,6 +24,14 @@ function init() {
   $('again').addEventListener('click', startRound);
   $('done').addEventListener('click', () => { renderStart(); show('start'); });
   $('quit').addEventListener('click', quit);
+  $('brand').addEventListener('click', () => showBild(null)); // ganzer Titel als Tippfläche, Tastatur über #toBild
+  $('bildArt').addEventListener('click', e => {
+    const b = e.target.closest('button'); if (!b) return;
+    bildKind = b.dataset.art; renderBild();
+  });
+  $('bild').addEventListener('click', e => {
+    const b = e.target.closest('button'); if (b) tippBild(b);
+  });
   $('toStats').addEventListener('click', () => { sessShown = 30; renderStats(); show('stats'); $('stats').scrollTop = 0; });
   $('back').addEventListener('click', () => show('start'));
   $('more').addEventListener('click', () => { sessShown += 30; renderStats(); });

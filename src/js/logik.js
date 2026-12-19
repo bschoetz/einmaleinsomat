@@ -125,6 +125,7 @@ function record(data, key, res, now) {
   d.n++;
   // Teiler-Zeiten (mehrere Tipper) würden die Tageszeit der Rechenaufgaben verzerren.
   if (res.correct) { d.r++; if (key[0] !== 't') d.t.push(Math.round(res.ms)); }
+  d.f = flottAlle(data.units); // flotte Kacheln je Art, für den Vergleich mit früher
 }
 
 function press(entry, d, len) {
@@ -162,6 +163,67 @@ function practiceSums(sessions, now) {
   return { today: t, week: w };
 }
 
+// ---------- Einmaleins-Bild (Fortschritt fürs Kind) ----------
+const RANG = { neu: 0, langsam: 1, mittel: 2, schnell: 3 };
+// Kacheln eines Bildes in Leserichtung: Mal und Geteilt 10×10, Teiler 41.
+function felder(kind) {
+  if (kind === 't') return ALL.filter(k => k[0] === 't');
+  const out = [];
+  for (let r = 1; r <= 10; r++) for (let c = 1; c <= 10; c++) out.push(kind === 'm' ? multOf(r, c) : `d:${r * c}:${r}`);
+  return out;
+}
+const flottAlle = units => ['m', 'd', 't'].map(kind => felder(kind).filter(k => level(k, units[k]) === 'schnell').length);
+// Eine Mal-Einheit wie 7 · 8 füllt zwei Kacheln (7 · 8 und 8 · 7); gezählt wird, was im Bild zu sehen ist.
+const kacheln = keys => keys.reduce((n, k) => { const u = parts(k); return n + (u.kind === 'm' && u.a !== u.b ? 2 : 1); }, 0);
+// Was sich in der Runde je Einheit getan hat; before = Q.before ({ key: { v, lvl } }).
+function bilanz(before, units) {
+  const b = { flott: [], hoch: [], schneller: [], runter: [] };
+  for (const [k, v] of Object.entries(before)) {
+    const now = level(k, units[k]), d = RANG[now] - RANG[v.lvl], w = value(units[k]);
+    if (d > 0) b[now === 'schnell' ? 'flott' : 'hoch'].push(k);
+    else if (d < 0) b.runter.push(k);
+    else if (v.v != null && w != null && w < v.v) b.schneller.push(k);
+  }
+  return b;
+}
+// Reihen, die mit einer der neu flotten Einheiten komplett geworden sind.
+function neueReihen(kind, flott, units) {
+  const f = felder(kind), out = [];
+  for (let r = 1; r <= 10; r++) {
+    const reihe = f.slice(10 * r - 10, 10 * r);
+    if (reihe.some(k => flott.includes(k)) && reihe.every(k => level(k, units[k]) === 'schnell')) out.push(r);
+  }
+  return out;
+}
+// Satz zur Runde: [Hauptsatz, Zusatz]. Die erste zutreffende Regel gewinnt.
+function fazit(b, len, units) {
+  const voll = { m: 'Alle Mal-Aufgaben sind flott. Du kannst das Einmaleins!', d: 'Alle Geteilt-Aufgaben sind flott!', t: 'Alle Teiler-Aufgaben sind flott!' };
+  const ganz = ['m', 'd', 't'].find(kind => b.flott.some(k => k[0] === kind) && felder(kind).every(k => level(k, units[k]) === 'schnell'));
+  const [m] = neueReihen('m', b.flott, units), [d] = neueReihen('d', b.flott, units);
+  const flott = kacheln(b.flott), hoch = kacheln(b.hoch), schneller = b.schneller.length, runter = kacheln(b.runter);
+  const satz = ganz ? voll[ganz]
+    : m ? `Die ${m}er-Reihe ist komplett flott!`
+    : d ? `Geteilt durch ${d} ist komplett flott!`
+    : flott ? (flott === 1 ? '1 neues Feld ist flott!' : `${flott} neue Felder sind flott!`)
+    : hoch ? (hoch === 1 ? '1 Feld ist gewachsen.' : `${hoch} Felder sind gewachsen.`)
+    : schneller ? `Bei ${schneller} ${schneller === 1 ? 'Aufgabe' : 'Aufgaben'} warst du schneller als vorher.`
+    : `${len} Aufgaben geübt. Gut, dass du drangeblieben bist!`;
+  return [satz, !runter ? '' : runter === 1 ? '1 Feld braucht noch mal Übung. Es kommt wieder dran.' : `${runter} Felder brauchen noch mal Übung. Sie kommen wieder dran.`];
+}
+// Früherer Stand: letzter Tag, der mindestens eine Woche zurückliegt, sonst der älteste vor heute.
+function damals(days, heute, woche) {
+  const ks = Object.keys(days).filter(k => k < heute && days[k].f).sort();
+  if (!ks.length) return null;
+  const alt = ks.filter(k => k <= woche);
+  const tag = alt.length ? alt[alt.length - 1] : ks[0];
+  return { tag, f: days[tag].f };
+}
+function startText(units) {
+  const n = flottAlle(units).reduce((s, x) => s + x, 0);
+  if (n) return n === 1 ? '1 Aufgabe schon flott ›' : `${n} Aufgaben schon flott ›`;
+  return ALL.some(k => value(units[k]) != null) ? 'Dein Einmaleins-Bild ansehen ›' : 'Mal und Geteilt üben';
+}
+
 function validate(o) {
   if (!o || typeof o !== 'object' || o.v !== VERSION) return null;
   const s = o.settings && typeof o.settings === 'object' ? o.settings : {};
@@ -188,8 +250,11 @@ function validate(o) {
         n: int(u.n), wrong: int(u.wrong), paused: int(u.paused), last: pos(u.last) ? u.last : 0,
       };
   for (const [k, d] of Object.entries(o.days || {}))
-    if (/^\d{4}-\d\d-\d\d$/.test(k) && d && typeof d === 'object')
+    if (/^\d{4}-\d\d-\d\d$/.test(k) && d && typeof d === 'object') {
       out.days[k] = { n: int(d.n), r: int(d.r), t: Array.isArray(d.t) ? d.t.filter(pos) : [] };
+      // Fehlt bei älteren Ständen; dann weglassen, nicht mit 0 auffüllen (das wäre ein falscher früherer Stand).
+      if (Array.isArray(d.f) && d.f.length === 3 && d.f.every(x => Number.isInteger(x) && x >= 0)) out.days[k].f = d.f;
+    }
   return out;
 }
 const empty = () => validate({ v: VERSION });

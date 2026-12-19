@@ -59,11 +59,12 @@ Dateiliste in der README, Abschnitt „Dateien“.
 - Skript (`src/js/`):
   - **Reine Logik** (`logik.js`): `parts`, `label`, `solved`, `tol`, `level`, `buildPool`,
     `pick`, `nextTask`, `schedule`, `isPause`, `record`, `press`, `sameSet`,
-    `activeMs`, `groupSessions`, `practiceSums`, `validate`, `parseStored`.
+    `activeMs`, `groupSessions`, `practiceSums`, `validate`, `parseStored`;
+    fürs Bild `felder`, `flottAlle`, `bilanz`, `neueReihen`, `fazit`, `damals`, `startText`.
   - **Speicher** (`speicher.js`): `load`, `save`, `backupDaily`, `keepBefore`, `stateSize`, Schalter
     `readFailed` (Schlüssel-Tabelle in der README, Abschnitt „Spielstand und Schutz“).
   - **Oberfläche:** `runde.js`: `startRound` → `ask` → `key`/`tkey` → `judge` →
-    `complete` → `finish`; `auswertung.js`: `renderStats`, `renderDetail`;
+    `complete` → `finish`; `bild.js`: `showBild`, `renderBild`, `tippBild`; `auswertung.js`: `renderStats`, `renderDetail`;
     `init.js`: `init` hängt alle Listener an.
 - Lerneinheiten per Schlüssel: `m:a:b` (Mal, a ≤ b), `d:p:t` (p geteilt durch t),
   `t:N` (Teiler von N). `ALL` listet alle, `VALID` prüft beim Laden.
@@ -78,6 +79,10 @@ Dateiliste in der README, Abschnitt „Dateien“.
 - Übungszeiten werden nur für die Anzeige zusammengefasst (< 15 min Abstand);
   gespeichert bleiben Einzelrunden, die Dauer ist die Summe der aktiven Zeiten.
 - Schwellen (3 s / 5 s, 50/30/20, Zuschläge) sind Faustregeln aus der Recherche.
+
+- Einmaleins-Bild (19.12.2026, Konzept von Fable): eine Farbe statt Ampel, Sätze
+  über Aufgaben statt Lob fürs Kind, kein „von 100“. Die Ampel bleibt der
+  Auswertung (Elternsicht) vorbehalten.
 
 ## Vorgeschichte, die man kennen sollte
 

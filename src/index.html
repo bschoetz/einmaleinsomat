@@ -29,11 +29,11 @@
   <symbol id="i-more" viewBox="0 0 16 16"><path d="M2.5 5.5 4 4l4 4 4-4 1.5 1.5L8 11z"/></symbol>
 </svg>
 <section id="start" class="screen">
-  <div class="brand">
+  <div class="brand" id="brand">
     <div class="badge" aria-hidden="true">1·1</div>
     <div>
       <h1>Einmal-Eins-<span>O</span>-Mat</h1>
-      <p>Mal und Geteilt üben</p>
+      <button id="toBild"></button>
     </div>
   </div>
   <p id="warn" hidden style="margin:0;padding:12px 14px;border-radius:14px;background:var(--bad);color:#fff;font-weight:700">Der Spielstand konnte gerade nicht gelesen werden. Er ist nicht gelöscht. Bitte den Browser ganz schließen und neu öffnen. Bis dahin wird nichts gespeichert. Hilft das nicht: Auswertung öffnen und „Sicherung zurückholen“.</p>
@@ -86,9 +86,15 @@
 </section>
 
 <section id="end" class="screen" hidden>
-  <div class="sun" aria-hidden="true">✓</div>
   <h2 id="score"></h2>
-  <div id="endBody"></div>
+  <p id="endMsg"></p>
+  <p id="endMore"></p>
+  <div id="bildArt">
+    <button data-art="m" aria-label="Mal">×</button><button data-art="d" aria-label="Geteilt">÷</button><button data-art="t" aria-label="Teiler">∣</button>
+  </div>
+  <div id="bild"></div>
+  <p id="bildInfo" aria-live="polite"></p>
+  <p id="bildSum"></p>
   <div class="row2">
     <button id="again" class="big"><svg class="ic" aria-hidden="true"><use href="#i-again"/></svg>Nochmal</button>
     <button id="done" class="plain"><svg class="ic" aria-hidden="true"><use href="#i-home"/></svg>Fertig</button>
@@ -145,6 +151,8 @@
 @include js/oberflaeche.js
 
 @include js/runde.js
+
+@include js/bild.js
 
 @include js/auswertung.js
 

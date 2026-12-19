@@ -21,7 +21,15 @@ Live: `https://example.org/` (der Nutzer lädt `index.html` selbst hoch).
 - Teiler: Zu einer Zahl alle Teiler von 1 bis 10 ankreuzen und „Fertig“ tippen;
   die 1 ist vorausgewählt. Bei einem Fehler sind die richtigen grün umrandet,
   falsch angekreuzte rot; das Kind stellt die richtige Auswahl ein.
-- Rundenende: wie viele richtig, was schneller wurde, was neu „schnell“ ist.
+- Rundenende: wie viele richtig, ein Satz zum Fortschritt und das Einmaleins-Bild.
+- Einmaleins-Bild (fürs Kind; am Rundenende oder per Tipp auf den Titel am Start):
+  - Eine Kachel je Aufgabe, die sich mit der Stufe füllt: leer, 30 %, 60 %, voll
+    mit ✓ („noch nicht dran“, „angefangen“, „fast flott“, „flott“).
+  - Gerade geübte Kacheln haben einen Ring, gestiegene einen orangen und hüpfen
+    kurz. Ein Tipp zeigt die Aufgabe und, falls sie schneller wurde,
+    „vorher …, jetzt …“.
+  - Umschalter ×, ÷, ∣, sobald mehr als eine Art geübt wurde.
+  - Darunter die Zahl flotter Felder und ein früherer Stand zum Vergleich.
 - „Auswertung“:
   - Übungszeiten: „Heute“ und „Letzte 7 Tage“, darunter die Sitzungen mit
     Start, Ende, Dauer, Aufgaben, richtig.
@@ -54,6 +62,12 @@ Live: `https://example.org/` (der Nutzer lädt `index.html` selbst hoch).
   verworfen, die Aufgabe kommt nach 3 Zwischenaufgaben wieder.
 - „Beides“ = Mal und Geteilt; eine Geteilt-Aufgabe kommt erst, wenn die
   zugehörige Mal-Aufgabe mittel oder schnell ist. Teiler ist ein eigener Modus.
+- Einmaleins-Bild: abgeleitet aus den Stufen. `days[tag].f` merkt sich je Übungstag
+  die flotten Kacheln `[Mal, Geteilt, Teiler]`. Verglichen wird mit dem letzten
+  Tag, der mindestens eine Woche her ist, sonst mit dem ältesten. Der Vergleich
+  steht nur da, wenn es damals weniger waren (aber nicht 0). Gezählt werden Kacheln: 7 · 8 füllt zwei.
+- Fällt eine Aufgabe zurück, sinken Bild und Zahl ehrlich mit, dazu steht
+  „braucht noch mal Übung“. Bewusst keine Punkte, Serien oder Abzeichen.
 - Sitzung = eine Runde, auch abgebrochen; Dauer = aktive Zeit (Hintergrundzeit
   abgezogen). Nach jeder Aufgabe fortgeschrieben. Bis zu 10000 Sitzungen.
 - Übungszeiten-Liste: Runden mit weniger als 15 min Abstand werden zu einer
@@ -86,6 +100,9 @@ Oberste Regel: Der Spielstand darf nie kaputtgehen. Alles liegt im
   mit seinem älteren zu überschreiben.
 - Einheiten mit unbekanntem Schlüssel bleiben beim Laden erhalten, damit eine
   ältere App-Version keine Daten einer neueren löscht.
+- `days[tag].f` fehlt in älteren Ständen und wird dann weggelassen. Eine ältere
+  App-Version entfernt das Feld beim Speichern; es fehlt dann nur der Vergleich
+  mit früher, keine Übungsdaten.
 - Die Sicherungen liegen im selben Browser. Gegen gelöschte Website-Daten oder
   ein verlorenes Handy hilft nur „Exportieren“.
 
@@ -102,7 +119,8 @@ Oberste Regel: Der Spielstand darf nie kaputtgehen. Alles liegt im
   - `logik.js` – reine Logik inkl. `validate()`
   - `speicher.js` – Laden, Speichern, Sicherung
   - `oberflaeche.js` – Hilfsfunktionen, Bildschirmwechsel, Startbildschirm
-  - `runde.js` – Übungsrunde und Rundenende
+  - `runde.js` – Übungsrunde
+  - `bild.js` – Einmaleins-Bild und Rundenende
   - `auswertung.js` – Auswertung
   - `init.js` – Start und alle Listener (auch Export, Import, Zurückholen, Löschen)
   - `test.js` – Selbsttest (`?test`)

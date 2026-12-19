@@ -14,6 +14,7 @@ function toast(msg) {
 }
 
 function renderStart() {
+  $('toBild').textContent = startText(data.units);
   for (const b of $('mode').children) b.setAttribute('aria-pressed', b.dataset.mode === data.settings.mode);
   for (const b of $('len').children) b.setAttribute('aria-pressed', +b.dataset.len === data.settings.len);
   for (const b of $('rows').children) b.setAttribute('aria-pressed', data.settings.rows.includes(+b.dataset.row));
