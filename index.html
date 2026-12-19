@@ -405,6 +405,17 @@ function activeMs(start, end, hidden) {
   for (const [a, b] of hidden) ms -= Math.max(0, Math.min(b ?? end, end) - Math.max(a, start));
   return Math.max(0, ms);
 }
+// Nur für die Anzeige: Runden mit weniger als 15 min Abstand gelten als eine Übung.
+// Die Dauer bleibt die Summe der aktiven Zeiten, die Pausen dazwischen zählen nicht.
+function groupSessions(sessions, gap = 15 * 60000) {
+  const out = [];
+  for (const s of sessions) {
+    const g = out.at(-1);
+    if (g && s[0] - g[1] < gap) { g[1] = s[1]; g[2] += s[2]; g[3] += s[3]; g[4] += s[4]; g[5] &= s[5]; }
+    else out.push([...s]);
+  }
+  return out;
+}
 function practiceSums(sessions, now) {
   const today = dayKey(now), from = new Date(now);
   from.setHours(0, 0, 0, 0);
@@ -593,13 +604,13 @@ let statKind = 'm', selKey = null, sessShown = 30;
 const LV_SYM = { neu: '·', langsam: '!', mittel: '~', schnell: '✓' };
 const cellKey = (r, c) => statKind === 'm' ? multOf(r, c) : `d:${r * c}:${r}`;
 function renderStats() {
-  const S = data.sessions, sums = practiceSums(S, Date.now());
+  const S = data.sessions, G = groupSessions(S), sums = practiceSums(S, Date.now());
   $('sums').innerHTML = `<div>Heute<b>${mins(sums.today)}</b></div><div>Letzte 7 Tage<b>${mins(sums.week)}</b></div>`;
   $('sessions').innerHTML = S.length ? `<table><thead><tr><th>Wann</th><th>Dauer</th><th>Aufg.</th><th>richtig</th></tr></thead><tbody>${
-    S.slice(-sessShown).reverse().map(s =>
+    G.slice(-sessShown).reverse().map(s =>
       `<tr${s[5] ? ' class="abort"' : ''}><td>${ddmm(s[0])} ${hhmm(s[0])}–${hhmm(s[1])}${s[5] ? ' <small>abgebr.</small>' : ''}</td><td>${mmss(s[2])}</td><td>${s[3]}</td><td>${s[4]}</td></tr>`
     ).join('')}</tbody></table>` : '<p class="muted">Noch keine Übungsrunden.</p>';
-  $('more').hidden = sessShown >= S.length;
+  $('more').hidden = sessShown >= G.length;
 
   for (const b of $('kind').children) b.setAttribute('aria-pressed', b.dataset.kind === statKind);
   let h = `<span>${statKind === 'm' ? '·' : ':'}</span>`;
@@ -823,6 +834,9 @@ function runTests() {
   const sums = practiceSums([[at(19, 9), 0, 300000, 20, 20, 0], [at(19, 8), 0, 60000, 3, 3, 1],
     [at(13, 0), 0, 120000, 20, 18, 0], [at(12, 23), 0, 999999, 20, 18, 0]], now);
   ok(sums.today === 360000, 'Summe heute');
+  const M = 60000, grp = groupSessions([[0, 5 * M, 4 * M, 20, 18, 0], [19 * M, 22 * M, 2 * M, 9, 9, 1], [37 * M, 40 * M, 3 * M, 20, 20, 0]]);
+  ok(grp.length === 2 && grp[0].join() === [0, 22 * M, 6 * M, 29, 27, 0].join(), 'Runden unter 15 min Abstand zusammengefasst, Dauer = Summe aktiv');
+  ok(grp[1][0] === 37 * M && groupSessions([[0, M, M, 1, 1, 1], [2 * M, 3 * M, M, 1, 1, 1]])[0][5] === 1, 'ab 15 min getrennt; abgebrochen nur wenn alle');
   ok(sums.week === 480000, 'Summe letzte 7 Tage (ab Mitternacht vor 6 Tagen)');
 
   ok(parseStored('{kaputt') === null, 'kaputtes JSON');

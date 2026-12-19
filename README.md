@@ -34,6 +34,8 @@ die langsamen Aufgaben, mit eingestreuten gut laufenden.
   3 Zwischenaufgaben wieder.
 - „Beides“: Geteilt-Aufgabe erst, wenn die zugehörige Mal-Aufgabe mittel/schnell ist.
 - Sitzungsdauer = aktive Zeit (Hintergrundzeit abgezogen); bis zu 10000 Sitzungen.
+- Übungszeiten-Liste: Runden mit weniger als 15 min Abstand werden zu einer Zeile
+  zusammengefasst (nur Anzeige); die Dauer bleibt die Summe der aktiven Zeiten.
 
 ## Dateien
 
