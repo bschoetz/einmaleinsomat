@@ -36,6 +36,8 @@ die passende Seite lesen und danach mitpflegen. Die `README.md` ist nur die kurz
 - Nach Änderungen an Oberfläche oder Abläufen nach dem Build: `node entwurf/pruefung/pruefen.mjs` (nur lokal, nicht im Repo;
   erwartet „N Prüfungen ok“, rund 15 s, Chromium und Firefox, 360×640 und 320×560). Neue Abläufe dort ergänzen.
   `… pruefen.mjs fotos` nimmt `bilder/` neu auf, danach ansehen. Schlägt etwas nur manchmal fehl, die Ursache suchen.
+  Nach Änderungen an Pausenregel, `schedule` oder `pick`: `node entwurf/pruefung/verlernt.mjs` (nur lokal) simuliert, ob eine
+  verlernte Aufgabe wieder zurückfällt; mit Commit als Argument gegen einen alten Stand.
 - Sichtbare Änderungen headless rendern und ansehen (360×640), nie ein sichtbares
   Fenster öffnen. Dafür Playwright aus `entwurf/pruefung/node_modules` nehmen (Chromium und Firefox, mit Touch).
   Immer über http testen, nicht per `file://` (siehe Stolperfallen), und nie mit dem echten Spielstand.
