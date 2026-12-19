@@ -775,11 +775,12 @@ td small { color: var(--soft); }
     </table>
     <p>Bei Teilern gibt es 1 s mehr für jede Zahl, die außer der 1 anzutippen ist. Die Grenzen sind Faustregeln.</p>
     <p><b>Es zählt der mittlere Wert der letzten 5 Zeiten, ein Fehler gilt als 15 s.</b> Beispiel 7 · 8: Aus 3,1 · Fehler · 2,9 · 3,3 · 3,0 s wird 3,1 s, also flott. Ein einzelner Fehler schadet hier nicht. Bei neuen Aufgaben mit wenigen Zeiten wiegt er schwerer.</p>
+    <p><b>Flott wird eine Aufgabe frühestens mit der zweiten gewerteten Zeit.</b> Eine einzelne schnelle Antwort kann Glück sein und zählt erst als fast flott, auch wenn der Wert schon gut ist.</p>
     <p><b>Pausen:</b> Bei einer richtigen Antwort wird die Zeit verworfen, wenn die App im Hintergrund war oder es auffällig lange gedauert hat. Die Aufgabe kommt dann später noch mal. Auffällig heißt: über 10 s und mehr als dreimal so lang wie üblich, bei neuen Aufgaben über 20 s plus Zuschlag wie in der Tabelle.</p>
   </details>
   <details>
     <summary>Was drankommt</summary>
-    <p>Etwa die Hälfte sind die drei langsamsten Aufgaben; gibt es weniger langsame, rücken neue nach. Rund 30 % sind weitere langsame und mittlere, 20 % schnelle, vor allem lange nicht geübte. Fehlt eine Gruppe, springt eine andere ein.</p>
+    <p>Etwa die Hälfte sind die drei langsamsten Aufgaben; gibt es weniger langsame, rücken neue nach. Rund 30 % sind weitere langsame und mittlere, 20 % schnelle, vor allem lange nicht geübte. Fehlt eine Gruppe, springt eine andere ein. Hier zählt nur die Zeit: Eine einmal schnell gelöste Aufgabe gehört schon zu den schnellen und kommt nicht gleich gehäuft wieder.</p>
     <p><b>Nach einem Fehler</b> kommt die Aufgabe nach 2 anderen wieder (ohne Wertung) und nach 6 anderen noch einmal (mit Wertung), solange die Runde läuft.</p>
     <p><b>Beides:</b> Eine Geteilt-Aufgabe kommt erst, wenn die passende Mal-Aufgabe mittel oder schnell ist: 56 : 7 also erst, wenn 7 · 8 mindestens fast flott ist. Nach jedem Neuladen steht die App wieder auf „Beides“.</p>
     <p><b>Primzahlen über 10</b> sind bei Teiler immer dabei, egal welche Reihen gewählt sind, aber höchstens eine in 10 Aufgaben. Nach einem Fehler kommt sie deshalb erst 10 Aufgaben später wieder.</p>
@@ -853,11 +854,17 @@ function median(arr) {
   return s.length % 2 ? s[m] : (s[m - 1] + s[m]) / 2;
 }
 const value = rec => rec ? median(rec.times) : null;
-function level(key, rec) {
+// Stufe allein nach der Zeit; danach wählt pick() aus.
+function tempo(key, rec) {
   const v = value(rec);
   if (v == null) return 'neu';
   const add = tol(key);
   return v > 5000 + add ? 'langsam' : v >= 3000 + add ? 'mittel' : 'schnell';
+}
+// Angezeigte Stufe: eine einzelne schnelle Zeit kann Glück sein, darum zählt sie erst als mittel.
+function level(key, rec) {
+  const l = tempo(key, rec);
+  return l === 'schnell' && rec.times.length < 2 ? 'mittel' : l;
 }
 const multOf = (x, y) => `m:${Math.min(x, y)}:${Math.max(x, y)}`;
 
@@ -889,7 +896,8 @@ function isPause(ms, wasHidden, rec, extra = 0) {
 function pick(units, pool, recent, rnd, now) {
   const free = pool.filter(k => !recent.includes(k));
   const cand = new Set(free.length ? free : pool);
-  const lv = k => level(k, units[k]);
+  // tempo statt level: sonst kämen die einmal schnell gelösten Aufgaben in der nächsten Runde gehäuft wieder.
+  const lv = k => tempo(k, units[k]);
   const slow = pool.filter(k => lv(k) === 'langsam' || lv(k) === 'mittel')
     .sort((x, y) => value(units[y]) - value(units[x]));
   const fresh = pool.filter(k => lv(k) === 'neu').sort(byOrder);
@@ -1570,7 +1578,9 @@ function runTests() {
   const fails = []; let n = 0;
   const ok = (cond, msg) => { n++; if (!cond) fails.push(msg); };
   const seeded = s => () => { s = s + 0x6D2B79F5 | 0; let t = Math.imul(s ^ s >>> 15, 1 | s); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
-  const rec = times => ({ times, n: times.length, wrong: 0, paused: 0, last: 0 });
+  // Eine einzelne Zeit wird verdoppelt, weil "schnell" zwei braucht; der Median bleibt gleich.
+  const rec = t => { const times = t.length === 1 ? [t[0], t[0]] : t; return { times, n: times.length, wrong: 0, paused: 0, last: 0 }; };
+  const einmal = ms => ({ times: [ms], n: 1, wrong: 0, paused: 0, last: 0 });
   const all = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10];
 
   ok(median([3, 1, 2]) === 2 && median([1, 2, 3, 4]) === 2.5 && median([]) === null, 'Median');
@@ -1592,6 +1602,8 @@ function runTests() {
   ok(level('m:7:8', rec([5400])) === 'mittel' && level('m:7:8', rec([5600])) === 'langsam', 'Tippzuschlag langsam');
   ok(level('d:56:7', rec([3400])) === 'mittel', 'Geteilt einstellig ohne Zuschlag');
   ok(level('m:2:3', rec([1000, 9000, 2000])) === 'schnell', 'Stufe nach Median');
+  ok(level('m:2:3', einmal(1000)) === 'mittel' && level('m:2:3', rec([1000, 1000])) === 'schnell' && level('m:2:3', einmal(9000)) === 'langsam', 'Stufe schnell erst ab zwei Zeiten');
+  ok(buildPool({ 'm:2:3': einmal(1000) }, { mode: 'beides', rows: all }).includes('d:6:2'), 'Beides: eine schnelle Zeit schaltet Geteilt frei');
 
   ok(buildPool({}, { mode: 'mal', rows: all }).length === 55, 'Pool Mal alle');
   ok(buildPool({}, { mode: 'mal', rows: [2] }).length === 10, 'Pool Mal Reihe 2');
@@ -1628,6 +1640,11 @@ function runTests() {
   rnd = seeded(5); let fresh = 0;
   for (let i = 0; i < 1000; i++) if (!mid[pick(mid, pool, [], rnd, 0)]) fresh++;
   ok(fresh > 400, `mittlere Aufgaben sperren neue nicht aus (neu: ${fresh}/1000)`);
+
+  const eins = { 'm:2:2': einmal(1000), 'm:1:2': einmal(1000), 'm:2:5': einmal(1000) };
+  rnd = seeded(9); let wieder = 0;
+  for (let i = 0; i < 1000; i++) if (eins[pick(eins, pool, [], rnd, 0)]) wieder++;
+  ok(wieder > 140 && wieder < 260, `einmal schnelle Aufgaben kommen nicht gehäuft wieder (${wieder}/1000, erwartet ~200)`);
 
   const q = { i: 0, queue: [], recent: ['m:7:8'] };
   schedule(q, 'm:7:8', 'wrong');
@@ -1745,8 +1762,10 @@ function runTests() {
   ok(startText({}) === 'Dein Bild ansehen ›' && startText({ 'm:2:3': rec([9000]) }) === startText({}) && startText({ 'm:5:5': rec([2000]) }).startsWith('1 Aufgabe ') && startText({ 'm:7:8': rec([2000]) }).startsWith('2 Aufgaben'), 'Starttext');
   const df = { units: {}, days: {} };
   record(df, 'm:7:8', { ms: 2000, correct: true, pause: false }, 1e12);
+  ok(df.days[dayKey(1e12)].f.join() === '0,0,0', 'record: eine schnelle Zeit ist noch nicht flott');
+  record(df, 'm:7:8', { ms: 2000, correct: true, pause: false }, 1e12);
   ok(df.days[dayKey(1e12)].f.join() === '2,0,0', 'record: flotte Kacheln am Tag vermerkt');
-  record(df, 'm:7:8', { ms: 2000, correct: false, pause: false }, 1e12);
+  for (let i = 0; i < 2; i++) record(df, 'm:7:8', { ms: 2000, correct: false, pause: false }, 1e12);
   ok(df.days[dayKey(1e12)].f.join() === '0,0,0', 'record: flotte Kacheln auch nach einem Fehler fortgeschrieben');
   const tf = f => validate({ v: 1, days: { '2026-01-01': { n: 1, r: 1, t: [5], f } } }).days['2026-01-01'];
   ok(tf([3, 1, 0]).f.join() === '3,1,0' && [[1, 2], 'x', [1, -1, 0], undefined].every(f => tf(f).n === 1 && !('f' in tf(f))), 'validate: f nur wenn gültig, der Tag bleibt');

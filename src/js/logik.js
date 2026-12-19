@@ -42,11 +42,17 @@ function median(arr) {
   return s.length % 2 ? s[m] : (s[m - 1] + s[m]) / 2;
 }
 const value = rec => rec ? median(rec.times) : null;
-function level(key, rec) {
+// Stufe allein nach der Zeit; danach wählt pick() aus.
+function tempo(key, rec) {
   const v = value(rec);
   if (v == null) return 'neu';
   const add = tol(key);
   return v > 5000 + add ? 'langsam' : v >= 3000 + add ? 'mittel' : 'schnell';
+}
+// Angezeigte Stufe: eine einzelne schnelle Zeit kann Glück sein, darum zählt sie erst als mittel.
+function level(key, rec) {
+  const l = tempo(key, rec);
+  return l === 'schnell' && rec.times.length < 2 ? 'mittel' : l;
 }
 const multOf = (x, y) => `m:${Math.min(x, y)}:${Math.max(x, y)}`;
 
@@ -78,7 +84,8 @@ function isPause(ms, wasHidden, rec, extra = 0) {
 function pick(units, pool, recent, rnd, now) {
   const free = pool.filter(k => !recent.includes(k));
   const cand = new Set(free.length ? free : pool);
-  const lv = k => level(k, units[k]);
+  // tempo statt level: sonst kämen die einmal schnell gelösten Aufgaben in der nächsten Runde gehäuft wieder.
+  const lv = k => tempo(k, units[k]);
   const slow = pool.filter(k => lv(k) === 'langsam' || lv(k) === 'mittel')
     .sort((x, y) => value(units[y]) - value(units[x]));
   const fresh = pool.filter(k => lv(k) === 'neu').sort(byOrder);

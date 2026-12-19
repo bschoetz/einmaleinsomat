@@ -77,6 +77,9 @@ Eltern und Kind, wo es hapert und wie viel geübt wurde.
   Tippzuschlag auf beide Grenzen: +0,5 s bei zweistelliger Lösung, bei Teilern
   +1 s pro anzukreuzendem Teiler; Primzahlen über 10 pauschal +5 s, weil dort
   alle Zahlen durchzuprüfen sind (Schätzwert).
+- „Schnell“ (flott) gibt es erst ab 2 gewerteten Zeiten, vorher höchstens „mittel“ (`level`).
+  Die Auswahl richtet sich dagegen nur nach der Zeit (`tempo`), damit einmal schnell
+  gelöste Aufgaben in der nächsten Runde nicht gehäuft wiederkommen.
 - Auswahl: ca. 50 % Fokus (die 3 langsamsten, aufgefüllt mit neuen Aufgaben in
   Reihenfolge 2, 5, 10, 1, 3, 4, 6, 7, 8, 9), 30 % übrige langsame und mittlere, 20 % schnelle
   (lange nicht geübte bevorzugt). Gezogen wird nie eine der letzten 2 Aufgaben;

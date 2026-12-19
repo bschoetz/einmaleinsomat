@@ -66,7 +66,7 @@ Dateiliste in der README, Abschnitt „Dateien“.
   Textzeichen (×, ÷, ∣). Knöpfe haben Text plus Icon, Zahlenknöpfe nur die Zahl.
   Favicon als Data-URL im `<head>`.
 - Skript (`src/js/`):
-  - **Reine Logik** (`logik.js`): `parts`, `label`, `solved`, `tol`, `level`, `buildPool`,
+  - **Reine Logik** (`logik.js`): `parts`, `label`, `solved`, `tol`, `tempo`, `level`, `buildPool`,
     `pick`, `nextTask`, `schedule`, `isPause`, `record`, `press`, `sameSet`,
     `isPrim`, `activeMs`, `groupSessions`, `practiceSums`, `validate`, `parseStored`;
     fürs Bild `felder`, `flottAlle`, `bilanz`, `neueReihen`, `fazit`, `damals`, `startText`.
@@ -84,6 +84,9 @@ Dateiliste in der README, Abschnitt „Dateien“.
 - Modus wird bei jedem Laden auf „Beides“ gesetzt (`init`, Commit `2213d44`,
   vom Nutzer): damit nicht unbemerkt nur Mal geübt wird.
 - Nur „langsam“ belegt Fokus-Plätze, sonst rücken nie neue Aufgaben nach.
+- Flott erst ab 2 gewerteten Zeiten (19.12.2026, vom Nutzer gewählt). `pick()` nimmt trotzdem `tempo`
+  statt `level`: Vorgabe des Nutzers, Runde 2 soll nicht wieder die Aufgaben aus Runde 1 bringen
+  (simuliert, Kind kann alles: mit `level` 41 % Wiederholung, mit `tempo` 29 %, vorher 26 %).
 - Kein `navigator.storage.persist()` und kein `Array.prototype.at()`.
 - Übungszeiten werden nur für die Anzeige zusammengefasst (< 15 min Abstand);
   gespeichert bleiben Einzelrunden, die Dauer ist die Summe der aktiven Zeiten.
@@ -140,7 +143,5 @@ Dateiliste in der README, Abschnitt „Dateien“.
 - Link-Vorschau in echten Messengern; neuer Start, Rundenende und Hilfe in Firefox.
 - Ob das Schnabeltier beim Rechnen ablenkt und ob die Zuschläge für Primzahlen passen:
   nach einigen Runden in der Auswertung nachsehen.
-- Ein neues Feld gilt schon nach einer einzigen schnellen Antwort als flott. Dem Nutzer
-  genannt, Änderung nicht verlangt.
 - Vorschlag ohne Antwort: kleine Versionsangabe in der Auswertung, um zu sehen,
   welcher Stand auf dem Handy läuft.

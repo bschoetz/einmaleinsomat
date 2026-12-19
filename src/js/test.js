@@ -3,7 +3,9 @@ function runTests() {
   const fails = []; let n = 0;
   const ok = (cond, msg) => { n++; if (!cond) fails.push(msg); };
   const seeded = s => () => { s = s + 0x6D2B79F5 | 0; let t = Math.imul(s ^ s >>> 15, 1 | s); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
-  const rec = times => ({ times, n: times.length, wrong: 0, paused: 0, last: 0 });
+  // Eine einzelne Zeit wird verdoppelt, weil "schnell" zwei braucht; der Median bleibt gleich.
+  const rec = t => { const times = t.length === 1 ? [t[0], t[0]] : t; return { times, n: times.length, wrong: 0, paused: 0, last: 0 }; };
+  const einmal = ms => ({ times: [ms], n: 1, wrong: 0, paused: 0, last: 0 });
   const all = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10];
 
   ok(median([3, 1, 2]) === 2 && median([1, 2, 3, 4]) === 2.5 && median([]) === null, 'Median');
@@ -25,6 +27,8 @@ function runTests() {
   ok(level('m:7:8', rec([5400])) === 'mittel' && level('m:7:8', rec([5600])) === 'langsam', 'Tippzuschlag langsam');
   ok(level('d:56:7', rec([3400])) === 'mittel', 'Geteilt einstellig ohne Zuschlag');
   ok(level('m:2:3', rec([1000, 9000, 2000])) === 'schnell', 'Stufe nach Median');
+  ok(level('m:2:3', einmal(1000)) === 'mittel' && level('m:2:3', rec([1000, 1000])) === 'schnell' && level('m:2:3', einmal(9000)) === 'langsam', 'Stufe schnell erst ab zwei Zeiten');
+  ok(buildPool({ 'm:2:3': einmal(1000) }, { mode: 'beides', rows: all }).includes('d:6:2'), 'Beides: eine schnelle Zeit schaltet Geteilt frei');
 
   ok(buildPool({}, { mode: 'mal', rows: all }).length === 55, 'Pool Mal alle');
   ok(buildPool({}, { mode: 'mal', rows: [2] }).length === 10, 'Pool Mal Reihe 2');
@@ -61,6 +65,11 @@ function runTests() {
   rnd = seeded(5); let fresh = 0;
   for (let i = 0; i < 1000; i++) if (!mid[pick(mid, pool, [], rnd, 0)]) fresh++;
   ok(fresh > 400, `mittlere Aufgaben sperren neue nicht aus (neu: ${fresh}/1000)`);
+
+  const eins = { 'm:2:2': einmal(1000), 'm:1:2': einmal(1000), 'm:2:5': einmal(1000) };
+  rnd = seeded(9); let wieder = 0;
+  for (let i = 0; i < 1000; i++) if (eins[pick(eins, pool, [], rnd, 0)]) wieder++;
+  ok(wieder > 140 && wieder < 260, `einmal schnelle Aufgaben kommen nicht gehäuft wieder (${wieder}/1000, erwartet ~200)`);
 
   const q = { i: 0, queue: [], recent: ['m:7:8'] };
   schedule(q, 'm:7:8', 'wrong');
@@ -178,8 +187,10 @@ function runTests() {
   ok(startText({}) === 'Dein Bild ansehen ›' && startText({ 'm:2:3': rec([9000]) }) === startText({}) && startText({ 'm:5:5': rec([2000]) }).startsWith('1 Aufgabe ') && startText({ 'm:7:8': rec([2000]) }).startsWith('2 Aufgaben'), 'Starttext');
   const df = { units: {}, days: {} };
   record(df, 'm:7:8', { ms: 2000, correct: true, pause: false }, 1e12);
+  ok(df.days[dayKey(1e12)].f.join() === '0,0,0', 'record: eine schnelle Zeit ist noch nicht flott');
+  record(df, 'm:7:8', { ms: 2000, correct: true, pause: false }, 1e12);
   ok(df.days[dayKey(1e12)].f.join() === '2,0,0', 'record: flotte Kacheln am Tag vermerkt');
-  record(df, 'm:7:8', { ms: 2000, correct: false, pause: false }, 1e12);
+  for (let i = 0; i < 2; i++) record(df, 'm:7:8', { ms: 2000, correct: false, pause: false }, 1e12);
   ok(df.days[dayKey(1e12)].f.join() === '0,0,0', 'record: flotte Kacheln auch nach einem Fehler fortgeschrieben');
   const tf = f => validate({ v: 1, days: { '2026-01-01': { n: 1, r: 1, t: [5], f } } }).days['2026-01-01'];
   ok(tf([3, 1, 0]).f.join() === '3,1,0' && [[1, 2], 'x', [1, -1, 0], undefined].every(f => tf(f).n === 1 && !('f' in tf(f))), 'validate: f nur wenn gültig, der Tag bleibt');
