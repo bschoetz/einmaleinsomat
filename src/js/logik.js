@@ -4,10 +4,14 @@ const MIN_LEN = 10, STORE = 'einmaleinsomat', BACKUP = STORE + '.sicherung', VER
 const ALL = [];
 for (let a = 1; a <= 10; a++) for (let b = a; b <= 10; b++) ALL.push(`m:${a}:${b}`);
 for (let t = 1; t <= 10; t++) for (let q = 1; q <= 10; q++) ALL.push(`d:${t * q}:${t}`);
-// Teiler-Modus: jede Zahl des Einmaleins außer der 1 (dort gäbe es nichts anzukreuzen).
-for (const n of [...new Set(ALL.filter(k => k[0] === 'm').map(k => k.split(':')[1] * k.split(':')[2]))].sort((x, y) => x - y))
+// Teiler-Modus: jede Zahl des Einmaleins außer der 1 (dort gäbe es nichts anzukreuzen), dazu die Primzahlen bis 100.
+const PRIM = [11, 13, 17, 19, 23, 29, 31, 37, 41, 43, 47, 53, 59, 61, 67, 71, 73, 79, 83, 89, 97];
+for (const n of [...new Set([...ALL.filter(k => k[0] === 'm').map(k => k.split(':')[1] * k.split(':')[2]), ...PRIM])].sort((x, y) => x - y))
   if (n > 1) ALL.push(`t:${n}`);
 const VALID = new Set(ALL);
+
+const PRIM_PAUSE = 10; // höchstens eine Primzahl über 10 in so vielen Aufgaben hintereinander, sonst frustriert es
+const isPrim = key => key[0] === 't' && PRIM.includes(+key.slice(2));
 
 function parts(key) {
   const [k, x, y] = key.split(':'), a = +x, b = +y;
@@ -49,7 +53,7 @@ function buildPool(units, s) {
   const on = r => s.rows.includes(r);
   return ALL.filter(key => {
     const u = parts(key);
-    if (u.kind === 't') return s.mode === 'teiler' && u.rows.some(on);
+    if (u.kind === 't') return s.mode === 'teiler' && (isPrim(key) || u.rows.some(on)); // Primzahlen über 10 gehören zu keiner Reihe
     if (s.mode === 'teiler') return false;
     if (u.kind === 'm') return s.mode !== 'div' && (on(u.a) || on(u.b));
     if (s.mode === 'mal' || !(on(u.t) || on(u.answer))) return false;
@@ -101,12 +105,23 @@ function pick(units, pool, recent, rnd, now) {
 // Wiedervorlage hat Vorrang vor der Ziehung.
 function nextTask(q, units, pool, rnd, now) {
   const i = q.queue.findIndex(e => e.at <= q.i);
-  if (i >= 0) return q.queue.splice(i, 1)[0];
+  if (i >= 0) {
+    const t = q.queue.splice(i, 1)[0];
+    if (isPrim(t.key)) q.prim = q.i;
+    return t;
+  }
+  const prims = pool.filter(isPrim);
+  // Getrennt ziehen: in einem Topf kämen sie als "neu" zuletzt oder belegten gesperrt die Fokus-Plätze.
+  if (prims.length && !(q.i - q.prim < PRIM_PAUSE) && rnd() < 0.15) {
+    q.prim = q.i;
+    pool = prims;
+  } else if (prims.length) pool = pool.filter(k => !isPrim(k));
   return { key: pick(units, pool, q.recent, rnd, now), scored: true };
 }
 function schedule(q, key, why) {
   q.queue = q.queue.filter(e => e.key !== key);
-  if (why === 'wrong') q.queue.push({ key, at: q.i + 3, scored: false }, { key, at: q.i + 7, scored: true });
+  if (isPrim(key)) q.queue.push({ key, at: q.i + PRIM_PAUSE, scored: true });
+  else if (why === 'wrong') q.queue.push({ key, at: q.i + 3, scored: false }, { key, at: q.i + 7, scored: true });
   else q.queue.push({ key, at: q.i + 4, scored: true });
 }
 
@@ -165,7 +180,7 @@ function practiceSums(sessions, now) {
 
 // ---------- Einmaleins-Bild (Fortschritt fürs Kind) ----------
 const RANG = { neu: 0, langsam: 1, mittel: 2, schnell: 3 };
-// Kacheln eines Bildes in Leserichtung: Mal und Geteilt 10×10, Teiler 41.
+// Kacheln eines Bildes in Leserichtung: Mal und Geteilt 10×10, Teiler 62.
 function felder(kind) {
   if (kind === 't') return ALL.filter(k => k[0] === 't');
   const out = [];

@@ -33,7 +33,7 @@ Live: `https://example.org/` (der Nutzer lädt `index.html` selbst hoch).
 - „Auswertung“:
   - Übungszeiten: „Heute“ und „Letzte 7 Tage“, darunter die Sitzungen mit
     Start, Ende, Dauer, Aufgaben, richtig.
-  - Raster je Rechenart (Mal, Geteilt: 10×10; Teiler: 41 Zahlen), eingefärbt
+  - Raster je Rechenart (Mal, Geteilt: 10×10; Teiler: 62 Zahlen), eingefärbt
     nach Stufe; Tipp auf ein Feld zeigt Details.
   - „Hier hapert's“: die 10 langsamsten Aufgaben.
   - Tagesverlauf: Aufgaben, Anteil richtig, mittlere Zeit, Übungsdauer.
@@ -45,8 +45,8 @@ Live: `https://example.org/` (der Nutzer lädt `index.html` selbst hoch).
 ## Logik in Kürze
 
 - Lerneinheiten: 55 Mal-Einheiten `m:a:b` (Tauschaufgaben zählen als eine),
-  100 Geteilt-Einheiten `d:p:t` mit eigenen Zeiten, 41 Teiler-Einheiten `t:N`
-  (jede Zahl des Einmaleins außer der 1).
+  100 Geteilt-Einheiten `d:p:t` mit eigenen Zeiten, 62 Teiler-Einheiten `t:N`
+  (jede Zahl des Einmaleins außer der 1, dazu alle Primzahlen bis 100).
 - Reihen-Auswahl: Eine Einheit gehört dazu, wenn einer ihrer Faktoren (bei
   Geteilt Teiler oder Ergebnis) eine gewählte Reihe ist.
 - Wert einer Einheit = Median der letzten 5 gültigen Zeiten; ein Fehler geht
@@ -57,6 +57,11 @@ Live: `https://example.org/` (der Nutzer lädt `index.html` selbst hoch).
   Reihenfolge 2, 5, 10, 1, 3, 4, 6, 7, 8, 9), 30 % mittlere, 20 % schnelle
   (lange nicht geübte bevorzugt). Nie dieselbe Aufgabe in den letzten 2.
 - Fehler: Wiedervorlage nach 2 Zwischenaufgaben (ungewertet) und nach 6 (gewertet).
+- Teiler, Primzahlen von 11 bis 97: immer dabei, egal welche Reihen gewählt sind.
+  Hier passt nur die vorausgewählte 1, also gleich „Fertig“. In 10 Aufgaben
+  hintereinander kommt höchstens eine (je Runde gezählt), sonst wird es
+  frustrierend. Darum kommt sie nach Fehler oder Pause auch erst 10 Aufgaben
+  später wieder statt nach 2 und 6. Ist der Platz frei, wird mit 15 % Chance eine gezogen.
 - Ausreißer/Pausen: App im Hintergrund, oder Zeit > 10 s und > 3× üblicher Wert,
   oder > 20 s bei neuer Aufgabe (Teiler: plus Tippzuschlag). Die Zeit wird
   verworfen, die Aufgabe kommt nach 3 Zwischenaufgaben wieder.

@@ -7,10 +7,10 @@ function runTests() {
   const all = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10];
 
   ok(median([3, 1, 2]) === 2 && median([1, 2, 3, 4]) === 2.5 && median([]) === null, 'Median');
-  ok(ALL.length === 196, `Anzahl Einheiten 55+100+41 (ist ${ALL.length})`);
-  ok(parts('t:24').want.join() === '1,2,3,4,6,8' && parts('t:7').want.join() === '1,7' && !VALID.has('t:1') && !VALID.has('t:11'), 'Teiler: gesuchte Zahlen');
+  ok(ALL.length === 217, `Anzahl Einheiten 55+100+62 (ist ${ALL.length})`);
+  ok(parts('t:24').want.join() === '1,2,3,4,6,8' && parts('t:7').want.join() === '1,7' && !VALID.has('t:1') && VALID.has('t:11') && !VALID.has('t:22') && parts('t:97').want.join() === '1', 'Teiler: gesuchte Zahlen');
   ok(solved('t:10') === 'Teiler von 10: 1, 2, 5, 10' && solved('m:7:8') === '7 · 8 = 56', 'Lösungstext');
-  ok(buildPool({}, { mode: 'teiler', rows: all }).length === 41 && buildPool({}, { mode: 'teiler', rows: [7] }).join() === 't:7,t:14,t:21,t:28,t:35,t:42,t:49,t:56,t:63,t:70', 'Pool Teiler');
+  ok(buildPool({}, { mode: 'teiler', rows: all }).length === 62 && buildPool({}, { mode: 'teiler', rows: [7] }).filter(k => !isPrim(k)).join() === 't:7,t:14,t:21,t:28,t:35,t:42,t:49,t:56,t:63,t:70', 'Pool Teiler');
   ok(sameSet([1, 2, 5, 10], new Set([1, 10, 5, 2])) && !sameSet([1, 2, 5, 10], new Set([1, 2, 5])) && !sameSet([1, 7], new Set([1, 7, 3])), 'Teiler: Auswahl prüfen');
   ok(tol('t:24') === 5000 && level('t:24', rec([7900])) === 'schnell' && level('t:24', rec([10100])) === 'langsam', 'Teiler: Zeitzuschlag pro Teiler');
   ok(!isPause(24000, false, undefined, 5000) && isPause(26000, false, undefined, 5000), 'Teiler: Pausengrenze mit Zuschlag');
@@ -78,6 +78,20 @@ function runTests() {
   schedule(q2, 'm:3:4', 'pause');
   ok(q2.queue.length === 1 && q2.queue[0].at === 9 && q2.queue[0].scored, 'Pause: einmal nach 3, gewertet');
 
+  // Teiler: in 10 Aufgaben hintereinander höchstens eine Primzahl über 10, auch mit Fehlern und Pausen.
+  const tPool = buildPool({}, { mode: 'teiler', rows: [2] }), tq = { i: 0, queue: [], recent: [] }, prims = [], gezeigt = new Set();
+  rnd = seeded(11);
+  const tu = {};
+  for (; tq.i < 5000; tq.i++) {
+    const { key } = nextTask(tq, tu, tPool, rnd, 0), x = rnd();
+    if (isPrim(key)) { prims.push(tq.i); gezeigt.add(key); }
+    tu[key] = rec([x < 0.4 ? 15000 : 2000]);
+    if (x < 0.4) schedule(tq, key, x < 0.3 ? 'wrong' : 'pause');
+    tq.recent = [key, ...tq.recent].slice(0, 2);
+  }
+  ok(prims.every((p, i) => !i || p - prims[i - 1] >= 10), 'Primzahlen: höchstens eine in 10 Aufgaben');
+  ok(prims.length > 250 && gezeigt.size === 21, `Primzahlen: kommen regelmäßig und alle dran (${prims.length}, ${gezeigt.size})`);
+
   ok(!press('', '5', 2).done && press('5', '6', 2).done, 'Auto-Wertung bei 2 Ziffern');
   ok(press('', '6', 1).done, 'Auto-Wertung bei 1 Ziffer');
   ok(press('', '0', 2).entry === '', 'führende 0 ignoriert');
@@ -134,7 +148,7 @@ function runTests() {
   ok(JSON.stringify([Date.now(), Date.now(), 1234567, 20, 20, 0]).length < 100, 'Sitzung < 100 Bytes');
 
   // Einmaleins-Bild
-  ok(felder('m').length === 100 && felder('d').length === 100 && felder('t').length === 41
+  ok(felder('m').length === 100 && felder('d').length === 100 && felder('t').length === 62
     && felder('m')[16] === 'm:2:7' && felder('m')[61] === 'm:2:7' && felder('d')[16] === 'd:14:2', 'Bild: Kacheln in Leserichtung');
   ok(flottAlle({}).join() === '0,0,0' && flottAlle({ 'm:7:8': rec([2000]), 'm:5:5': rec([2000]), 'm:2:3': rec([4000]),
     'd:56:7': rec([2000]), 't:7': rec([2500]), 'x:12': rec([100]) }).join() === '3,1,1', 'Bild: flotte Kacheln zählen');
