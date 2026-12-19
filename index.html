@@ -7,6 +7,7 @@
 <meta name="theme-color" content="#fbf3e4" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#151b24" media="(prefers-color-scheme: dark)">
 <title>Einmal-Eins-O-Mat</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='18' fill='%23127f74'/%3E%3Ctext x='32' y='43' font-family='sans-serif' font-size='30' font-weight='900' text-anchor='middle' fill='%23fbf3e4'%3E1%C2%B71%3C/text%3E%3C/svg%3E">
 <style>
 :root {
   --bg: #fbf3e4; --card: #ffffff; --ink: #1d2733; --soft: #5b6573; --line: #e6dccb;
@@ -128,7 +129,8 @@ legend { font-size: 18px; font-weight: 800; margin-bottom: 8px; padding: 0; }
 #tpad button.want { outline: 4px solid var(--good); outline-offset: -4px; }
 #tpad button.bad { background: var(--bad); color: #fff; }
 #tpad button[data-t="ok"] { grid-column: 1 / -1; background: var(--accent); color: var(--accent-ink); box-shadow: 0 4px 0 color-mix(in srgb, var(--accent) 60%, #000); }
-#mode button { font-size: 16px; }
+#mode button { font-size: 16px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; padding: 6px 2px; }
+#mode button i { font-style: normal; font-size: 22px; line-height: 1; }
 #quiz.teiler #entry { display: none; }
 #quiz.teiler:not(.fix) #hint { color: var(--soft); }
 @keyframes hit {
@@ -214,10 +216,10 @@ td small { color: var(--soft); }
   <fieldset>
     <legend>Was üben?</legend>
     <div class="seg" id="mode" style="grid-template-columns:repeat(4,1fr)">
-      <button data-mode="mal">Mal</button>
-      <button data-mode="div">Geteilt</button>
-      <button data-mode="beides">Beides</button>
-      <button data-mode="teiler">Teiler</button>
+      <button data-mode="mal"><i aria-hidden="true">×</i>Mal</button>
+      <button data-mode="div"><i aria-hidden="true">÷</i>Geteilt</button>
+      <button data-mode="beides"><i aria-hidden="true">×÷</i>Beides</button>
+      <button data-mode="teiler"><i aria-hidden="true">∣</i>Teiler</button>
     </div>
   </fieldset>
   <fieldset>
