@@ -237,7 +237,7 @@ function damals(days, heute, woche) {
 function startText(units) {
   const n = flottAlle(units).reduce((s, x) => s + x, 0);
   if (n) return n === 1 ? '1 Aufgabe schon flott ›' : `${n} Aufgaben schon flott ›`;
-  return ALL.some(k => value(units[k]) != null) ? 'Dein Einmaleins-Bild ansehen ›' : 'Mal und Geteilt üben';
+  return ALL.some(k => value(units[k]) != null) ? 'Dein Bild ansehen ›' : 'Mal und Geteilt üben';
 }
 
 function validate(o) {

@@ -26,7 +26,8 @@ Live: `https://example.org/` (der Nutzer lädt `index.html` selbst hoch).
   die 1 ist vorausgewählt. Bei einem Fehler sind die richtigen grün umrandet,
   falsch angekreuzte rot; das Kind stellt die richtige Auswahl ein.
 - Rundenende: wie viele richtig, ein Satz zum Fortschritt und das Einmaleins-Bild.
-- Einmaleins-Bild (fürs Kind; am Rundenende oder per Tipp auf den Titel am Start):
+- Einmaleins-Bild (fürs Kind; am Rundenende oder am Start per Tipp auf die
+  Sprechblase des Schnabeltiers bzw. den ganzen Kopf):
   - Eine Kachel je Aufgabe, die sich mit der Stufe füllt: leer, 30 %, 60 %, voll
     mit ✓ („noch nicht dran“, „angefangen“, „fast flott“, „flott“).
   - Gerade geübte Kacheln haben einen Ring, gestiegene einen orangen und hüpfen

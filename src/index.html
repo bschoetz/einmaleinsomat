@@ -29,12 +29,10 @@
   <symbol id="i-more" viewBox="0 0 16 16"><path d="M2.5 5.5 4 4l4 4 4-4 1.5 1.5L8 11z"/></symbol>
 </svg>
 <section id="start" class="screen">
-  <div class="brand" id="brand">
-    <div class="badge" aria-hidden="true">1·1</div>
-    <div>
-      <h1>Einmal-Eins-<span>O</span>-Mat</h1>
-      <button id="toBild"></button>
-    </div>
+  <!-- Ufer und Schnabeltier kopiert init() aus dem Übungsbildschirm hierher. -->
+  <div class="ufer" id="brand">
+    <h1>Einmal-Eins-<span>O</span>-Mat</h1>
+    <button id="toBild" class="blase"></button>
   </div>
   <p id="warn" hidden style="margin:0;padding:12px 14px;border-radius:14px;background:var(--bad);color:#fff;font-weight:700">Der Spielstand konnte gerade nicht gelesen werden. Er ist nicht gelöscht. Bitte den Browser ganz schließen und neu öffnen. Bis dahin wird nichts gespeichert. Hilft das nicht: Auswertung öffnen und „Sicherung zurückholen“.</p>
   <fieldset>
@@ -74,7 +72,7 @@
     </div>
     <div class="ufer">
 @include ufer.svg
-      <p id="hint" aria-live="polite"></p>
+      <p id="hint" class="blase" aria-live="polite"></p>
 @include tier.svg
     </div>
   </div>

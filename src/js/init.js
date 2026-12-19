@@ -4,6 +4,10 @@ function init() {
   $('warn').hidden = !readFailed;
   $('rows').innerHTML = Array.from({ length: 10 }, (_, i) => `<button data-row="${i + 1}">${i + 1}</button>`).join('');
   renderStart();
+  const tier = $('tier').cloneNode(true);
+  tier.removeAttribute('id');
+  $('brand').prepend(document.querySelector('.szene').cloneNode(true));
+  $('brand').append(tier);
 
   $('mode').addEventListener('click', e => {
     const b = e.target.closest('button'); if (!b) return;
@@ -24,7 +28,7 @@ function init() {
   $('again').addEventListener('click', startRound);
   $('done').addEventListener('click', () => { renderStart(); show('start'); });
   $('quit').addEventListener('click', quit);
-  $('brand').addEventListener('click', () => showBild(null)); // ganzer Titel als Tippfläche, Tastatur über #toBild
+  $('brand').addEventListener('click', () => showBild(null)); // ganzer Kopf als Tippfläche, Tastatur über #toBild
   $('bildArt').addEventListener('click', e => {
     const b = e.target.closest('button'); if (!b) return;
     bildKind = b.dataset.art; renderBild();
