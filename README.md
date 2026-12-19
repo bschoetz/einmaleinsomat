@@ -6,7 +6,7 @@ unsichtbar die Antwortzeit pro Aufgabe, speichert sie im Browser und übt geziel
 die langsamen Aufgaben, mit eingestreuten gut laufenden. Eine Auswertung zeigt
 Eltern und Kind, wo es hapert und wie viel geübt wurde.
 
-Live: `https://example.org/` (der Nutzer lädt `index.html` selbst hoch).
+Live: `https://example.org/` (der Nutzer lädt selbst hoch, siehe „Hochladen“).
 
 ## Bedienung
 
@@ -127,13 +127,15 @@ Oberste Regel: Der Spielstand darf nie kaputtgehen. Alles liegt im
 ## Dateien
 
 - `index.html` – die fertige App in einer Datei, inklusive Icons, Favicon und
-  Selbsttest. **Generiert**, nie von Hand ändern; nur diese Datei wird hochgeladen.
+  Selbsttest. **Generiert**, nie von Hand ändern.
+- `vorschau.png` – Bild der Link-Vorschau (1200×630); die App selbst lädt es nie.
 - `build.mjs` – setzt `index.html` aus `src/` zusammen, mit Selbsttest und
   Probestart (braucht Node und `chromium`, keine Pakete).
 - `src/index.html` – Gerüst: Kopf, Icons, die vier Bildschirme. Zeilen
   `@include <Datei>` werden durch den Dateiinhalt ersetzt.
 - `src/style.css` – alle Stile außer denen des Schnabeltiers.
 - `src/tier.svg`, `src/tier.css` – das Schnabeltier und seine Animationen; `src/ufer.svg` – der Hintergrund.
+- `src/vorschau.html` – Quelle von `vorschau.png`, Renderbefehl steht darin; nicht Teil des Builds.
 - `src/js/` – das Skript, in dieser Reihenfolge eingebunden:
   - `logik.js` – reine Logik inkl. `validate()`
   - `speicher.js` – Laden, Speichern, Sicherung
@@ -159,6 +161,15 @@ Ersatzobjekt statt `localStorage`, führt den Selbsttest aus und
 startet die App einmal normal. Nur wenn alles klappt, ersetzt er die `index.html`.
 Bei einem Fehler endet er mit Exit-Code 1, `index.html` bleibt unverändert und
 `index.neu.html` zum Nachsehen liegen.
+
+## Hochladen
+
+- Nach jeder Änderung `index.html`. Einmalig auch `vorschau.png` in denselben
+  Ordner, erneut nur, wenn sich das Bild geändert hat.
+- Messenger und soziale Medien speichern Vorschauen eine Weile zwischen; nach
+  einer Änderung kann dort noch die alte erscheinen.
+- Die Adresse `https://example.org/` steht fest im Kopf von
+  `src/index.html` (`og:url`, `og:image`). Bei einem Umzug dort anpassen.
 
 ## Stolperfallen
 

@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<!-- Vorschaubild für geteilte Links (Open Graph, 1200x630). Figur und Ufer aus src/ (Stand 26e3bb8). Neu rendern im Hauptordner:
+chromium --headless --user-data-dir=/tmp/vorschau-profil --hide-scrollbars --force-device-scale-factor=1 --window-size=1200,630 --screenshot=vorschau.png "file://$PWD/src/vorschau.html"
+-->
+<html lang="de">
+<meta charset="utf-8">
+<title>Vorschaubild</title>
+<style>
+.st {
+  --st-fell: #b27c54; --st-fell2: #8c5d3c; --st-bauch: #f3dcb8;
+  --st-schnabel: #8093ad; --st-schnabel2: #5f728c; --st-zunge: #e8736a;
+  --st-dunkel: #1d2733; --st-wange: #e8572a; --st-funke: #f2c230; --st-boden: #000;
+  display: block; overflow: visible; pointer-events: none;
+}
+.st-fell { fill: var(--st-fell); }
+.st-fell2 { fill: var(--st-fell2); }
+.st-bauch { fill: var(--st-bauch); }
+.st-schn { fill: var(--st-schnabel); }
+.st-schn2 { fill: var(--st-schnabel2); }
+.st-linie { fill: none; stroke: var(--st-dunkel); stroke-width: 3.2; stroke-linecap: round; }
+
+/* Drehpunkte in Zeichnungs-Koordinaten (view-box + px: in Firefox und Chromium gleich). */
+.st-p { transform-box: view-box; transform-origin: 0 0; }
+.st-alles { transform-origin: 104px 162px; }
+.st-schatten { transform-origin: 104px 162px; fill: var(--st-boden); opacity: .13; }
+.st-schwanz { transform-origin: 140px 138px; }
+.st-rumpf { transform-origin: 104px 160px; }
+.st-kopf { transform-origin: 102px 90px; }
+.st-kiefer, .st-mund { transform-origin: 105px 84px; }
+.st-arm-l { transform-origin: 66px 106px; }
+.st-arm-r { transform-origin: 143px 106px; }
+.st-daumen { transform-origin: 143px 128px; }
+.st-lid-l { transform-origin: 78px 38px; }
+.st-lid-r { transform-origin: 109px 35px; }
+.st-pup { transform-origin: 92px 50px; }
+/* Ruhewerte */
+.st-lid { transform: scaleY(.02); }
+.st-aus { opacity: 0; }
+.st-funke { fill: var(--st-funke); }
+
+/* Eingefrorene Pose "mut" (st-m-*, etwa 24-28 %) */
+.st-kopf { transform: rotate(3deg); }
+.st-lid-l { transform: scaleY(0); }
+.st-lid-r { transform: scaleY(1); }
+.st-bogen-r, .st-daumen { opacity: 1; }
+.st-pup { transform: translate(1px, -2.5px); }
+.st-mund { transform: scale(1.25, 1.4); }
+.st-kiefer { transform: rotate(-9deg); }
+.st-arm-r { transform: rotate(-108deg); }
+.st-schwanz { transform: rotate(8deg); }
+
+/* Alles Wichtige liegt in der mittleren 630x630-Fläche (x 285 bis 915). */
+body {
+  position: relative; width: 1200px; height: 630px; margin: 0; overflow: hidden; text-align: center;
+  background: #151b24; color: #f4efe6; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+}
+h1 { margin: 0; padding-top: 26px; font-size: 66px; line-height: 1.15; font-weight: 900; letter-spacing: -1.4px; white-space: nowrap; }
+h1 span { color: #ff7a45; }
+p { margin: 2px 0 0; font-size: 31px; line-height: 1.3; font-weight: 600; color: #a8b0bb; }
+.szene {
+  --u-land: #2f4a3a; --u-land2: #263d31; --u-wasser: #1b4350; --u-welle: rgba(79, 199, 182, .45); --u-schilf: #4f8160;
+  --u-kolben: #8c5d3c; --u-stein: #55606f; --u-stein2: #434d5b; --u-blatt: #3b8a68;
+}
+.szene svg, .st { position: absolute; bottom: 0; display: block; }
+.wasser { left: 0; width: 100%; height: 92px; }
+.land { right: 0; width: 1050px; }
+.blatt { left: 54px; bottom: 16px !important; width: 120px; }
+.st { left: 290px; bottom: 16px; width: 586px; }
+</style>
+<h1>Einmal-Eins-<span>O</span>-Mat</h1>
+<p>Mal, Geteilt und Teiler üben</p>
+<div class="szene" aria-hidden="true">
+<svg class="wasser" viewBox="0 0 100 20" preserveAspectRatio="none"><path fill="var(--u-wasser)" d="M0 7Q4 3 8 7T16 7T24 7T32 7T40 7T48 7T56 7T64 7T72 7T80 7T88 7T96 7T104 7V20H0Z"/><path fill="none" stroke="var(--u-welle)" stroke-width="2" stroke-linecap="round" vector-effect="non-scaling-stroke" d="M5 13h9M30 15.5h6M40 12.5h4"/></svg>
+<svg class="blatt" viewBox="0 0 40 16"><path fill="var(--u-blatt)" fill-rule="evenodd" d="M20 1C31 1 39 4 39 8S31 15 20 15S1 12 1 8S9 1 20 1ZM20 8L33 3.2Q27 1.6 23 1.5Z"/></svg>
+<svg class="land" viewBox="0 0 300 120">
+<g fill="none" stroke="var(--u-schilf)" stroke-width="4" stroke-linecap="round"><path d="M287 96Q288 66 284 40M296 96Q296 74 299 54"/><path d="M276 96Q270 78 260 70M290 96Q282 82 281 66" stroke-width="5"/></g>
+<rect x="280" y="26" width="9" height="26" rx="4.5" fill="var(--u-kolben)" transform="rotate(-6 284 40)"/><rect x="294.5" y="42" width="8" height="22" rx="4" fill="var(--u-kolben)" transform="rotate(8 299 54)"/>
+<path fill="var(--u-land)" d="M0 120C10 104 40 95 90 93C160 90 240 93 300 90V120Z"/>
+<path fill="var(--u-land2)" d="M0 120C8 110 30 104 60 104C120 106 200 112 300 108V120Z"/>
+<ellipse cx="34" cy="109" rx="12" ry="7" fill="var(--u-stein)"/><ellipse cx="52" cy="113" rx="8" ry="5" fill="var(--u-stein2)"/>
+<path fill="var(--u-schilf)" d="M66 97Q64 84 58 78Q68 84 70 96ZM72 96Q74 82 82 76Q76 86 77 96ZM78 96Q82 88 90 86Q84 90 83 96Z"/>
+</svg>
+</div>
+<svg id="tier" class="st" viewBox="0 0 200 182" aria-hidden="true">
+<g transform="translate(0 16)">
+  <ellipse class="st-p st-schatten" cx="104" cy="162" rx="50" ry="4"/>
+  <g class="st-p st-alles">
+    <g class="st-p st-schwanz"><g transform="rotate(-16 140 138)">
+      <ellipse class="st-fell2" cx="168" cy="138" rx="31" ry="15"/>
+      <path d="M150 131l12 15M162 126l14 22M176 127l10 17M150 145l12-17M162 150l14-23M176 149l10-17" fill="none" stroke="var(--st-fell)" stroke-width="2.4" stroke-linecap="round"/>
+    </g></g>
+    <g class="st-p st-rumpf">
+      <path class="st-fell" d="M104 70C132 70 148 96 148 122C148 146 130 160 104 160C78 160 60 146 60 122C60 96 76 70 104 70Z"/>
+      <ellipse class="st-bauch" cx="97" cy="125" rx="27" ry="30"/>
+      <ellipse class="st-fell2" cx="100" cy="96" rx="30" ry="8" opacity=".3"/>
+      <path class="st-schn" d="M94 152C86 149 71 152 63 158Q61 163 67 162Q72 159 74 164Q79 159 83 164Q88 160 92 163C99 162 100 155 94 152Z"/>
+      <path class="st-schn" d="M114 152C122 149 137 152 145 158Q147 163 141 162Q136 159 134 164Q129 159 125 164Q120 160 116 163C109 162 108 155 114 152Z"/>
+      <g class="st-p st-arm-l"><g transform="rotate(12 66 106)">
+        <rect class="st-fell2" x="59.5" y="99.5" width="13" height="30" rx="6.5"/>
+        <ellipse class="st-schn" cx="66" cy="128" rx="8" ry="7.5"/>
+      </g></g>
+      <g class="st-p st-arm-r"><g transform="rotate(-12 143 106)">
+        <rect class="st-fell2" x="136.5" y="99.5" width="13" height="30" rx="6.5"/>
+        <g class="st-p st-daumen st-aus"><rect class="st-schn" x="138.5" y="110" width="9" height="18" rx="4.5" transform="rotate(120 143 128)"/></g>
+        <ellipse class="st-schn" cx="143" cy="128" rx="8" ry="7.5"/>
+      </g></g>
+    </g>
+    <g class="st-p st-kopf">
+      <path class="st-fell" d="M95 30Q93 19 100 15Q99 21 105 17Q105 24 109 29Z"/>
+      <ellipse class="st-fell" cx="100" cy="62" rx="42" ry="36"/>
+      <ellipse cx="124" cy="75" rx="7.5" ry="4.5" fill="var(--st-wange)" opacity=".45"/>
+      <ellipse cx="78" cy="51" rx="10" ry="11.5" fill="#fff"/>
+      <ellipse cx="109" cy="49" rx="11" ry="12.5" fill="#fff"/>
+      <g class="st-p st-pup">
+        <circle cx="75.5" cy="53" r="6.2" fill="var(--st-dunkel)"/><circle cx="77.6" cy="50.4" r="2.2" fill="#fff"/>
+        <circle cx="106" cy="51" r="7" fill="var(--st-dunkel)"/><circle cx="108.4" cy="48" r="2.5" fill="#fff"/>
+      </g>
+      <ellipse class="st-p st-lid st-lid-l st-fell" cx="78" cy="51" rx="11.2" ry="13"/>
+      <ellipse class="st-p st-lid st-lid-r st-fell" cx="109" cy="49" rx="12.2" ry="14"/>
+      <path class="st-p st-aus st-bogen st-bogen-l st-linie" d="M70 54Q78 44 86 54"/>
+      <path class="st-p st-aus st-bogen st-bogen-r st-linie" d="M100 53Q109 42 118 53"/>
+      <path class="st-p st-aus st-brau" d="M70 39L84 34M103 32L119 37" fill="none" stroke="var(--st-fell2)" stroke-width="3.4" stroke-linecap="round"/>
+      <g class="st-p st-kiefer">
+        <path class="st-schn2" d="M105 84C85 92 52 97 30 95C19 94 17 86 26 84L100 74Z"/>
+        <path d="M96 82C80 87 54 90 35 89C28 88 28 85 33 84L94 77Z" fill="var(--st-zunge)"/>
+      </g>
+      <path class="st-p st-mund st-linie" d="M103 86Q111 86 115 78"/>
+      <path class="st-schn" d="M106 64C96 58 76 60 60 64C40 66 16 66 12 77C9 88 28 92 50 91C72 90 98 90 108 82C113 77 112 68 106 64Z"/>
+      <path d="M26 73Q44 67 66 67" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" opacity=".22"/>
+      <ellipse class="st-schn2" cx="27" cy="79" rx="2.6" ry="1.8"/><ellipse class="st-schn2" cx="38" cy="77" rx="2.6" ry="1.8"/>
+    </g>
+  </g>
+  <g transform="translate(18 20)"><path class="st-p st-aus st-funke" d="M0-10Q2-2 10 0Q2 2 0 10Q-2 2-10 0Q-2-2 0-10Z"/></g>
+  <g transform="translate(186 18)"><path class="st-p st-aus st-funke st-funke2" d="M0-9Q2-2 9 0Q2 2 0 9Q-2 2-9 0Q-2-2 0-9Z"/></g>
+  <g transform="translate(152 2)"><path class="st-p st-aus st-funke st-funke3" d="M0-7Q1.5-1.5 7 0Q1.5 1.5 0 7Q-1.5 1.5-7 0Q-1.5-1.5 0-7Z"/></g>
+</g>
+</svg>
+</html>
