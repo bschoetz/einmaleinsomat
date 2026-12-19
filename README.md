@@ -46,6 +46,11 @@ die langsamen Aufgaben, mit eingestreuten gut laufenden.
 - Daten liegen nur im `localStorage` des jeweiligen Browsers (Key
   `einmaleinsomat`). Safari kann sie nach 7 Tagen ohne Besuch löschen; darum
   gelegentlich exportieren. Anderer Browser oder andere URL = leerer Stand.
+- Spielstand-Schutz: Beim ersten Start pro Tag wird der Stand nach
+  `einmaleinsomat.sicherung` kopiert (die vorige Sicherung nach `.sicherung.alt`);
+  „Sicherung zurückholen“ in der Auswertung spielt sie zurück. Ein unlesbarer
+  Stand wird nie überschrieben, sondern als `einmaleinsomat.unlesbar.<Zeit>`
+  aufgehoben. Die Sicherungen liegen im selben Browser, ersetzen also keinen Export.
 - `file://` und jede Web-Adresse haben getrennte Speicher; nach einem Umzug
   per Export/Import übertragen.
 - Nur „langsam“ belegt Fokus-Plätze. Würde „mittel“ mitzählen, kämen bei drei
