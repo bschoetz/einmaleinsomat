@@ -63,7 +63,7 @@ Dateiliste in der README, Abschnitt „Dateien“.
     fürs Bild `felder`, `flottAlle`, `bilanz`, `neueReihen`, `fazit`, `damals`, `startText`.
   - **Speicher** (`speicher.js`): `load`, `save`, `backupDaily`, `keepBefore`, `stateSize`, Schalter
     `readFailed` (Schlüssel-Tabelle in der README, Abschnitt „Spielstand und Schutz“).
-  - **Oberfläche:** `runde.js`: `startRound` → `ask` → `key`/`tkey` → `judge` →
+  - **Oberfläche:** `tier.js`: `zeigeTier` (reine Zierde, ändert nie Wertung oder Daten); `runde.js`: `startRound` → `ask` → `key`/`tkey` → `judge` →
     `complete` → `finish`; `bild.js`: `showBild`, `renderBild`, `tippBild`; `auswertung.js`: `renderStats`, `renderDetail`;
     `init.js`: `init` hängt alle Listener an.
 - Lerneinheiten per Schlüssel: `m:a:b` (Mal, a ≤ b), `d:p:t` (p geteilt durch t),
@@ -83,6 +83,8 @@ Dateiliste in der README, Abschnitt „Dateien“.
 - Einmaleins-Bild (19.12.2026, Konzept von Fable): eine Farbe statt Ampel, Sätze
   über Aufgaben statt Lob fürs Kind, kein „von 100“. Die Ampel bleibt der
   Auswertung (Elternsicht) vorbehalten.
+- Schnabeltier (19.12.2026, entworfen von Fable, vom Nutzer gewünscht): Jubel nur bei `firstTry`,
+  traurig bis zur richtigen Eingabe, dann `mut`. Aufruf immer erst nach `record()`/`save()`.
 - Nur dunkel, egal was das System vorgibt (Wunsch des Nutzers, 19.12.2026).
 
 ## Vorgeschichte, die man kennen sollte

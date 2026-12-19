@@ -24,11 +24,11 @@ function ask() {
   $('pad').hidden = teiler;
   $('tpad').hidden = !teiler;
   if (teiler) {
-    setQ(String(u.n));
+    $('q').textContent = u.n;
     $('hint').textContent = `Welche Zahlen teilen die ${u.n}? Tipp alle an.`;
     renderT();
   } else {
-    setQ(`${c.text} =`);
+    $('q').textContent = `${c.text} =`;
     $('hint').textContent = '';
     renderEntry();
   }
@@ -43,12 +43,6 @@ function renderT() {
     b.classList.toggle('want', fix && c.want.includes(n));
     b.classList.toggle('bad', fix && c.sel.has(n) && !c.want.includes(n));
   }
-}
-function setQ(html) {
-  const q = $('q'), len = html.replace(/<[^>]+>/g, '').length;
-  q.innerHTML = html;
-  // Lange Zeilen wie "100 : 10 = 10" müssen auch auf 320 px passen.
-  q.style.fontSize = `min(${Math.min(20, 160 / len).toFixed(1)}vw, 12dvh, 96px)`;
 }
 function renderEntry() { $('entry').textContent = Q.cur.entry || '\u00a0'; }
 
@@ -85,6 +79,7 @@ function judge(c, ok, ts) {
     save();
     c.phase = 'fix';
     $('quiz').classList.add('fix');
+    zeigeTier('traurig'); // bis die richtige Lösung eingegeben ist
     if (c.want) {
       $('hint').textContent = isPrim(c.key)
         ? `Die ${parts(c.key).n} ist eine Primzahl: nur durch 1 und sich selbst teilbar. Tipp die roten weg, dann Fertig.`
@@ -92,8 +87,7 @@ function judge(c, ok, ts) {
       return renderT();
     }
     c.entry = '';
-    setQ(`<b>${c.text} = ${c.answer}</b>`);
-    $('hint').textContent = `Tipp die ${c.answer} einmal ab.`;
+    $('hint').innerHTML = `<b>${c.text} = ${c.answer}</b>Tipp die ${c.answer} einmal ab.`;
     return renderEntry();
   }
   if (ok) return complete(c);
@@ -114,6 +108,7 @@ function complete(c) {
   if (!Q.sess) data.sessions.push(Q.sess = []);
   Q.sess.splice(0, 6, Q.start, now, activeMs(Q.start, now, Q.hidden), Q.i, Q.results.filter(r => r.ok).length, 0);
   save();
+  zeigeTier(c.firstTry ? 'freude' : 'mut');
   // Während des Blitzes werden Eingaben ignoriert, damit nichts in die nächste Aufgabe rutscht.
   setTimeout(() => {
     $('quiz').classList.remove('ok');
@@ -128,6 +123,7 @@ function finish() {
 function quit() {
   if (Q?.sess) { Q.sess[5] = 1; save(); }
   Q = null;
+  zeigeTier('ruhe');
   renderStart();
   show('start');
 }

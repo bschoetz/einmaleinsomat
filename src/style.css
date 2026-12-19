@@ -77,21 +77,51 @@ legend { font-size: 18px; font-weight: 800; margin-bottom: 8px; padding: 0; }
 #dots i { flex: 1; max-width: 8px; aspect-ratio: 1; border-radius: 50%; background: var(--line); }
 #dots i.done { background: var(--good); }
 #dots i.miss { background: var(--mittel); }
+/* Rechentafel und darunter das Ufer mit dem Schnabeltier; --tf Schrift der Tafel, --th/--tw Höhe/Breite des Tiers. */
 .task {
-  display: flex; flex-direction: column; align-items: center; justify-content: center;
-  gap: 1.8vh; min-height: 0; text-align: center;
+  --tf: min(11.5vw, 8.5dvh, 60px);
+  --th: min(calc(54dvh - 152px - 1.35 * var(--tf)), 34vw, 170px);
+  --tw: calc(var(--th) * 1.099);
+  display: flex; flex-direction: column; align-items: center; gap: 8px; min-height: 0; text-align: center;
+  align-self: end; height: min(100%, calc(1.35 * var(--tf) + 28px + 1.6 * var(--th)));
 }
-#q { font-weight: 900; white-space: nowrap; font-variant-numeric: tabular-nums; line-height: 1.1; }
-#q b { color: var(--bad); }
+.tafel {
+  width: 100%; min-height: calc(1.35 * var(--tf) + 20px); padding: 8px; font-size: var(--tf);
+  display: flex; align-items: center; justify-content: center; gap: 0.22em;
+  background: var(--card); border: 2px solid var(--line); border-radius: 22px;
+}
+#q { font-weight: 900; white-space: nowrap; font-variant-numeric: tabular-nums; line-height: 1; }
+#quiz.teiler #q { font-size: 1.3em; }
 #entry {
   min-width: 2.4em; height: 1.35em; padding: 0 0.25em; border-radius: 18px;
-  border: 3px dashed var(--line); background: var(--card);
-  font-size: min(15vw, 10dvh, 84px); font-weight: 900; line-height: 1.2;
-  font-variant-numeric: tabular-nums; color: var(--teal);
+  border: 3px dashed var(--line); background: var(--bg);
+  font-weight: 900; line-height: 1.2; font-variant-numeric: tabular-nums; color: var(--teal);
 }
 #quiz.ok #entry { border-style: solid; border-color: var(--good); color: var(--good); }
 #quiz.fix #entry { border-color: var(--bad); }
-#hint { min-height: 1.3em; margin: 0; font-size: 18px; font-weight: 700; color: var(--bad); }
+.ufer { position: relative; flex: 1; width: 100%; min-height: var(--th); }
+#tier { position: absolute; right: 0; bottom: -1px; width: var(--tw); }
+.szene {
+  --u-land: #2f4a3a; --u-land2: #263d31; --u-wasser: #1b4350; --u-welle: rgba(79, 199, 182, .45); --u-schilf: #4f8160;
+  --u-kolben: #8c5d3c; --u-stein: #55606f; --u-stein2: #434d5b; --u-blatt: #3b8a68;
+  position: absolute; left: 0; right: 0; bottom: 0; height: calc(var(--th) * .7); border-radius: 0 0 16px 16px; overflow: hidden; pointer-events: none;
+}
+.szene svg { position: absolute; bottom: 0; display: block; }
+.szene .wasser { left: 0; width: 100%; height: calc(var(--th) * .2); }
+.szene .land { right: 0; width: calc(var(--tw) * 1.5); }
+.szene .blatt { left: 9%; bottom: calc(var(--th) * .035); width: calc(var(--th) * .3); }
+/* Sprechblase des Tiers */
+#hint {
+  position: absolute; left: 0; bottom: 12px; width: calc(100% - var(--tw) - 12px); margin: 0; padding: 8px 10px;
+  background: var(--card); border: 2px solid var(--line); border-radius: 16px;
+  font-size: 15px; font-weight: 700; line-height: 1.3; color: var(--bad); text-align: left;
+}
+#hint:empty { display: none; }
+#hint::after {
+  content: ""; position: absolute; right: -8px; bottom: calc(var(--th) * 0.22); width: 13px; height: 13px;
+  background: var(--card); border: solid var(--line); border-width: 2px 2px 0 0; border-radius: 0 4px 0 0; transform: rotate(45deg);
+}
+#hint b { display: block; margin-bottom: 2px; font-size: min(6.4vw, 26px); font-weight: 900; white-space: nowrap; font-variant-numeric: tabular-nums; }
 #pad {
   display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px;
   grid-auto-rows: clamp(56px, 11.5dvh, 86px); touch-action: none;

@@ -18,6 +18,10 @@ Live: `https://example.org/` (der Nutzer lädt `index.html` selbst hoch).
 - Rechenmodi: Eingabe über den eigenen Ziffernblock, ohne OK-Taste. Gewertet
   wird, sobald die Ziffernzahl der Lösung erreicht ist. Bei einem Fehler wird
   die Lösung gezeigt und muss einmal abgetippt werden.
+- Das Schnabeltier am Ufer freut sich über Antworten, die auf Anhieb stimmen
+  (drei Varianten). Nach einem Fehler bleibt es traurig, bis die richtige Lösung
+  eingegeben ist, dann zwinkert es mit Daumen hoch. Hinweise und die Lösung stehen
+  in seiner Sprechblase. Bei „weniger Bewegung“ im System wechselt nur das Gesicht.
 - Teiler: Zu einer Zahl alle Teiler von 1 bis 10 ankreuzen und „Fertig“ tippen;
   die 1 ist vorausgewählt. Bei einem Fehler sind die richtigen grün umrandet,
   falsch angekreuzte rot; das Kind stellt die richtige Auswahl ein.
@@ -121,11 +125,13 @@ Oberste Regel: Der Spielstand darf nie kaputtgehen. Alles liegt im
   Probestart (braucht Node und `chromium`, keine Pakete).
 - `src/index.html` – Gerüst: Kopf, Icons, die vier Bildschirme. Zeilen
   `@include <Datei>` werden durch den Dateiinhalt ersetzt.
-- `src/style.css` – alle Stile.
+- `src/style.css` – alle Stile außer denen des Schnabeltiers.
+- `src/tier.svg`, `src/tier.css` – das Schnabeltier und seine Animationen; `src/ufer.svg` – der Hintergrund.
 - `src/js/` – das Skript, in dieser Reihenfolge eingebunden:
   - `logik.js` – reine Logik inkl. `validate()`
   - `speicher.js` – Laden, Speichern, Sicherung
   - `oberflaeche.js` – Hilfsfunktionen, Bildschirmwechsel, Startbildschirm
+  - `tier.js` – Steuerung des Schnabeltiers
   - `runde.js` – Übungsrunde
   - `bild.js` – Einmaleins-Bild und Rundenende
   - `auswertung.js` – Auswertung

@@ -1,0 +1,12 @@
+<div class="szene" aria-hidden="true">
+<svg class="wasser" viewBox="0 0 100 20" preserveAspectRatio="none"><path fill="var(--u-wasser)" d="M0 7Q4 3 8 7T16 7T24 7T32 7T40 7T48 7T56 7T64 7T72 7T80 7T88 7T96 7T104 7V20H0Z"/><path fill="none" stroke="var(--u-welle)" stroke-width="2" stroke-linecap="round" vector-effect="non-scaling-stroke" d="M5 13h9M30 15.5h6M40 12.5h4"/></svg>
+<svg class="blatt" viewBox="0 0 40 16"><path fill="var(--u-blatt)" fill-rule="evenodd" d="M20 1C31 1 39 4 39 8S31 15 20 15S1 12 1 8S9 1 20 1ZM20 8L33 3.2Q27 1.6 23 1.5Z"/></svg>
+<svg class="land" viewBox="0 0 300 120">
+<g fill="none" stroke="var(--u-schilf)" stroke-width="4" stroke-linecap="round"><path d="M287 96Q288 66 284 40M296 96Q296 74 299 54"/><path d="M276 96Q270 78 260 70M290 96Q282 82 281 66" stroke-width="5"/></g>
+<rect x="280" y="26" width="9" height="26" rx="4.5" fill="var(--u-kolben)" transform="rotate(-6 284 40)"/><rect x="294.5" y="42" width="8" height="22" rx="4" fill="var(--u-kolben)" transform="rotate(8 299 54)"/>
+<path fill="var(--u-land)" d="M0 120C10 104 40 95 90 93C160 90 240 93 300 90V120Z"/>
+<path fill="var(--u-land2)" d="M0 120C8 110 30 104 60 104C120 106 200 112 300 108V120Z"/>
+<ellipse cx="34" cy="109" rx="12" ry="7" fill="var(--u-stein)"/><ellipse cx="52" cy="113" rx="8" ry="5" fill="var(--u-stein2)"/>
+<path fill="var(--u-schilf)" d="M66 97Q64 84 58 78Q68 84 70 96ZM72 96Q74 82 82 76Q76 86 77 96ZM78 96Q82 88 90 86Q84 90 83 96Z"/>
+</svg>
+</div>

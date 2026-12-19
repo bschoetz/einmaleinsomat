@@ -1,0 +1,54 @@
+<svg id="tier" class="st st-ruhe" viewBox="0 0 200 182" aria-hidden="true">
+<g transform="translate(0 16)">
+  <ellipse class="st-p st-schatten" cx="104" cy="162" rx="50" ry="4"/>
+  <g class="st-p st-alles">
+    <g class="st-p st-schwanz"><g transform="rotate(-16 140 138)">
+      <ellipse class="st-fell2" cx="168" cy="138" rx="31" ry="15"/>
+      <path d="M150 131l12 15M162 126l14 22M176 127l10 17M150 145l12-17M162 150l14-23M176 149l10-17" fill="none" stroke="var(--st-fell)" stroke-width="2.4" stroke-linecap="round"/>
+    </g></g>
+    <g class="st-p st-rumpf">
+      <path class="st-fell" d="M104 70C132 70 148 96 148 122C148 146 130 160 104 160C78 160 60 146 60 122C60 96 76 70 104 70Z"/>
+      <ellipse class="st-bauch" cx="97" cy="125" rx="27" ry="30"/>
+      <ellipse class="st-fell2" cx="100" cy="96" rx="30" ry="8" opacity=".3"/>
+      <path class="st-schn" d="M94 152C86 149 71 152 63 158Q61 163 67 162Q72 159 74 164Q79 159 83 164Q88 160 92 163C99 162 100 155 94 152Z"/>
+      <path class="st-schn" d="M114 152C122 149 137 152 145 158Q147 163 141 162Q136 159 134 164Q129 159 125 164Q120 160 116 163C109 162 108 155 114 152Z"/>
+      <g class="st-p st-arm-l"><g transform="rotate(12 66 106)">
+        <rect class="st-fell2" x="59.5" y="99.5" width="13" height="30" rx="6.5"/>
+        <ellipse class="st-schn" cx="66" cy="128" rx="8" ry="7.5"/>
+      </g></g>
+      <g class="st-p st-arm-r"><g transform="rotate(-12 143 106)">
+        <rect class="st-fell2" x="136.5" y="99.5" width="13" height="30" rx="6.5"/>
+        <g class="st-p st-daumen st-aus"><rect class="st-schn" x="138.5" y="110" width="9" height="18" rx="4.5" transform="rotate(120 143 128)"/></g>
+        <ellipse class="st-schn" cx="143" cy="128" rx="8" ry="7.5"/>
+      </g></g>
+    </g>
+    <g class="st-p st-kopf">
+      <path class="st-fell" d="M95 30Q93 19 100 15Q99 21 105 17Q105 24 109 29Z"/>
+      <ellipse class="st-fell" cx="100" cy="62" rx="42" ry="36"/>
+      <ellipse cx="124" cy="75" rx="7.5" ry="4.5" fill="var(--st-wange)" opacity=".45"/>
+      <ellipse cx="78" cy="51" rx="10" ry="11.5" fill="#fff"/>
+      <ellipse cx="109" cy="49" rx="11" ry="12.5" fill="#fff"/>
+      <g class="st-p st-pup">
+        <circle cx="75.5" cy="53" r="6.2" fill="var(--st-dunkel)"/><circle cx="77.6" cy="50.4" r="2.2" fill="#fff"/>
+        <circle cx="106" cy="51" r="7" fill="var(--st-dunkel)"/><circle cx="108.4" cy="48" r="2.5" fill="#fff"/>
+      </g>
+      <ellipse class="st-p st-lid st-lid-l st-fell" cx="78" cy="51" rx="11.2" ry="13"/>
+      <ellipse class="st-p st-lid st-lid-r st-fell" cx="109" cy="49" rx="12.2" ry="14"/>
+      <path class="st-p st-aus st-bogen st-bogen-l st-linie" d="M70 54Q78 44 86 54"/>
+      <path class="st-p st-aus st-bogen st-bogen-r st-linie" d="M100 53Q109 42 118 53"/>
+      <path class="st-p st-aus st-brau" d="M70 39L84 34M103 32L119 37" fill="none" stroke="var(--st-fell2)" stroke-width="3.4" stroke-linecap="round"/>
+      <g class="st-p st-kiefer">
+        <path class="st-schn2" d="M105 84C85 92 52 97 30 95C19 94 17 86 26 84L100 74Z"/>
+        <path d="M96 82C80 87 54 90 35 89C28 88 28 85 33 84L94 77Z" fill="var(--st-zunge)"/>
+      </g>
+      <path class="st-p st-mund st-linie" d="M103 86Q111 86 115 78"/>
+      <path class="st-schn" d="M106 64C96 58 76 60 60 64C40 66 16 66 12 77C9 88 28 92 50 91C72 90 98 90 108 82C113 77 112 68 106 64Z"/>
+      <path d="M26 73Q44 67 66 67" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" opacity=".22"/>
+      <ellipse class="st-schn2" cx="27" cy="79" rx="2.6" ry="1.8"/><ellipse class="st-schn2" cx="38" cy="77" rx="2.6" ry="1.8"/>
+    </g>
+  </g>
+  <g transform="translate(18 20)"><path class="st-p st-aus st-funke" d="M0-10Q2-2 10 0Q2 2 0 10Q-2 2-10 0Q-2-2 0-10Z"/></g>
+  <g transform="translate(186 18)"><path class="st-p st-aus st-funke st-funke2" d="M0-9Q2-2 9 0Q2 2 0 9Q-2 2-9 0Q-2-2 0-9Z"/></g>
+  <g transform="translate(152 2)"><path class="st-p st-aus st-funke st-funke3" d="M0-7Q1.5-1.5 7 0Q1.5 1.5 0 7Q-1.5 1.5-7 0Q-1.5-1.5 0-7Z"/></g>
+</g>
+</svg>
