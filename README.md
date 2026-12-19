@@ -1,6 +1,6 @@
 # Einmal-Eins-O-Mat
 
-Single-Page-Web-App (eine Datei, Vanilla JS, keine Abhängigkeiten), mit der ein
+Single-Page-Web-App (ausgeliefert als eine Datei, Vanilla JS, keine Abhängigkeiten), mit der ein
 Kind am Handy das kleine Einmaleins übt: Mal, Geteilt und Teiler. Die App misst
 unsichtbar die Antwortzeit pro Aufgabe, speichert sie im Browser und übt gezielt
 die langsamen Aufgaben, mit eingestreuten gut laufenden. Eine Auswertung zeigt
@@ -91,12 +91,38 @@ Oberste Regel: Der Spielstand darf nie kaputtgehen. Alles liegt im
 
 ## Dateien
 
-- `index.html` – die gesamte App inklusive Icons (eingebettete SVGs), Favicon
-  und Selbsttest.
+- `index.html` – die fertige App in einer Datei, inklusive Icons, Favicon und
+  Selbsttest. **Generiert**, nie von Hand ändern; nur diese Datei wird hochgeladen.
+- `build.mjs` – setzt `index.html` aus `src/` zusammen und führt den Selbsttest
+  aus (braucht Node und `chromium`, keine Pakete).
+- `src/index.html` – Gerüst: Kopf, Icons, die vier Bildschirme. Zeilen
+  `@include <Datei>` werden durch den Dateiinhalt ersetzt.
+- `src/style.css` – alle Stile.
+- `src/js/` – das Skript, in dieser Reihenfolge eingebunden:
+  - `logik.js` – reine Logik inkl. `validate()`
+  - `speicher.js` – Laden, Speichern, Sicherung
+  - `oberflaeche.js` – Hilfsfunktionen, Bildschirmwechsel, Startbildschirm
+  - `runde.js` – Übungsrunde und Rundenende
+  - `auswertung.js` – Auswertung
+  - `init.js` – Start und alle Listener (auch Export, Import, Zurückholen, Löschen)
+  - `test.js` – Selbsttest (`?test`)
 - `CLAUDE.md` – Arbeitsnotizen: Prioritäten des Nutzers, Arbeitsweise, Aufbau
   des Codes, Vorgeschichte.
 
+## Bauen
+
+```sh
+node build.mjs   # erwartet „N Tests ok“
+```
+
+Bei einem Fehler endet der Build mit Exit-Code 1. `index.html` ist dann trotzdem
+schon geschrieben: nicht hochladen, erst beheben und neu bauen.
+
 ## Stolperfallen
+
+- Die Dateien in `src/js/` sind keine Module, sondern werden aneinandergehängt
+  und teilen sich einen Gültigkeitsbereich. Namen müssen also über alle Dateien
+  eindeutig sein; eine neue Datei braucht eine `@include`-Zeile in `src/index.html`.
 
 - Daten hängen an Browser und Adresse. Anderer Browser, andere URL oder
   `file://` statt Web-Adresse = leerer Stand; per Export/Import übertragen.

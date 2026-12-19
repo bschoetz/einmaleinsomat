@@ -1,0 +1,20 @@
+// ---------- Oberfläche ----------
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"]/g, c => `&#${c.charCodeAt(0)};`);
+const secs = ms => (ms / 1000).toFixed(1).replace('.', ',') + ' s';
+const mins = ms => `${Math.round(ms / 60000)} min`;
+const mmss = ms => { const s = Math.round(ms / 1000); return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`; };
+const hhmm = ms => new Date(ms).toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' });
+const ddmm = ms => new Date(ms).toLocaleDateString('de-DE', { day: '2-digit', month: '2-digit' });
+const unitText = key => label(key, false);
+function show(id) { for (const s of document.querySelectorAll('.screen')) s.hidden = s.id !== id; }
+function toast(msg) {
+  const t = $('toast'); t.textContent = msg; t.hidden = false;
+  setTimeout(() => { t.hidden = true; }, 4000);
+}
+
+function renderStart() {
+  for (const b of $('mode').children) b.setAttribute('aria-pressed', b.dataset.mode === data.settings.mode);
+  for (const b of $('len').children) b.setAttribute('aria-pressed', +b.dataset.len === data.settings.len);
+  for (const b of $('rows').children) b.setAttribute('aria-pressed', data.settings.rows.includes(+b.dataset.row));
+}

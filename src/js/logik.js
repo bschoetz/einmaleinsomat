@@ -1,0 +1,196 @@
+// ---------- Reine Logik ----------
+const ORDER = [2, 5, 10, 1, 3, 4, 6, 7, 8, 9];
+const MIN_LEN = 10, STORE = 'einmaleinsomat', BACKUP = STORE + '.sicherung', VERSION = 1, DAYS_KEPT = 60, SESS_KEPT = 10000;
+const ALL = [];
+for (let a = 1; a <= 10; a++) for (let b = a; b <= 10; b++) ALL.push(`m:${a}:${b}`);
+for (let t = 1; t <= 10; t++) for (let q = 1; q <= 10; q++) ALL.push(`d:${t * q}:${t}`);
+// Teiler-Modus: jede Zahl des Einmaleins außer der 1 (dort gäbe es nichts anzukreuzen).
+for (const n of [...new Set(ALL.filter(k => k[0] === 'm').map(k => k.split(':')[1] * k.split(':')[2]))].sort((x, y) => x - y))
+  if (n > 1) ALL.push(`t:${n}`);
+const VALID = new Set(ALL);
+
+function parts(key) {
+  const [k, x, y] = key.split(':'), a = +x, b = +y;
+  if (k === 't') {
+    const want = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10].filter(r => a % r === 0);
+    return { kind: 't', n: a, want, rows: want.filter(r => a / r <= 10) };
+  }
+  return k === 'm'
+    ? { kind: 'm', a, b, answer: a * b, rows: [a, b] }
+    : { kind: 'd', p: a, t: b, answer: a / b, rows: [b, a / b] };
+}
+function label(key, swap) {
+  const u = parts(key);
+  if (u.kind === 't') return `Teiler von ${u.n}`;
+  return u.kind === 'm' ? (swap ? `${u.b} · ${u.a}` : `${u.a} · ${u.b}`) : `${u.p} : ${u.t}`;
+}
+const solved = key => parts(key).kind === 't' ? `${label(key)}: ${parts(key).want.join(', ')}` : `${label(key)} = ${parts(key).answer}`;
+// Zeitzuschlag fürs Tippen: zweite Ziffer bzw. pro anzukreuzendem Teiler eine Sekunde.
+function tol(key) {
+  const u = parts(key);
+  return u.kind === 't' ? 1000 * (u.want.length - 1) : u.answer >= 10 ? 500 : 0;
+}
+const sameSet = (want, sel) => want.length === sel.size && want.every(n => sel.has(n));
+function median(arr) {
+  if (!arr.length) return null;
+  const s = [...arr].sort((x, y) => x - y), m = s.length >> 1;
+  return s.length % 2 ? s[m] : (s[m - 1] + s[m]) / 2;
+}
+const value = rec => rec ? median(rec.times) : null;
+function level(key, rec) {
+  const v = value(rec);
+  if (v == null) return 'neu';
+  const add = tol(key);
+  return v > 5000 + add ? 'langsam' : v >= 3000 + add ? 'mittel' : 'schnell';
+}
+const multOf = (x, y) => `m:${Math.min(x, y)}:${Math.max(x, y)}`;
+
+function buildPool(units, s) {
+  const on = r => s.rows.includes(r);
+  return ALL.filter(key => {
+    const u = parts(key);
+    if (u.kind === 't') return s.mode === 'teiler' && u.rows.some(on);
+    if (s.mode === 'teiler') return false;
+    if (u.kind === 'm') return s.mode !== 'div' && (on(u.a) || on(u.b));
+    if (s.mode === 'mal' || !(on(u.t) || on(u.answer))) return false;
+    if (s.mode === 'div') return true;
+    const l = level(multOf(u.t, u.answer), units[multOf(u.t, u.answer)]);
+    return l === 'mittel' || l === 'schnell';
+  });
+}
+const rank = key => Math.min(...parts(key).rows.map(r => ORDER.indexOf(r)));
+function byOrder(x, y) {
+  const a = parts(x), b = parts(y);
+  return rank(x) - rank(y) || (a.kind === 't' ? a.n - b.n : a.kind === 'm' ? a.answer - b.answer || a.b - b.b : a.p - b.p || a.t - b.t);
+}
+
+function isPause(ms, wasHidden, rec, extra = 0) {
+  const v = value(rec);
+  return wasHidden || (v != null ? ms > 10000 && ms > 3 * v : ms > 20000 + extra);
+}
+
+// ~50 % Fokus, ~30 % übrige langsam/mittel, ~20 % schnell; leere Töpfe: Fokus → mittel → schnell → neu.
+function pick(units, pool, recent, rnd, now) {
+  const free = pool.filter(k => !recent.includes(k));
+  const cand = new Set(free.length ? free : pool);
+  const lv = k => level(k, units[k]);
+  const slow = pool.filter(k => lv(k) === 'langsam' || lv(k) === 'mittel')
+    .sort((x, y) => value(units[y]) - value(units[x]));
+  const fresh = pool.filter(k => lv(k) === 'neu').sort(byOrder);
+  // Nur "langsam" belegt Fokus-Plätze: dauerhaft mittlere Aufgaben würden sonst neue für immer aussperren.
+  const focus = slow.filter(k => lv(k) === 'langsam').slice(0, 3);
+  focus.push(...fresh.slice(0, 3 - focus.length));
+  const pots = {
+    fokus: focus.filter(k => cand.has(k)),
+    mittel: slow.filter(k => !focus.includes(k) && cand.has(k)),
+    schnell: pool.filter(k => lv(k) === 'schnell' && cand.has(k)),
+    neu: fresh.filter(k => !focus.includes(k) && cand.has(k)),
+  };
+  const r = rnd();
+  const first = r < 0.5 ? 'fokus' : r < 0.8 ? 'mittel' : 'schnell';
+  const name = [first, 'fokus', 'mittel', 'schnell', 'neu'].find(n => pots[n].length);
+  const pot = pots[name];
+  if (name !== 'schnell') return pot[Math.floor(rnd() * pot.length)];
+  // Lange nicht geübte schnelle Aufgaben kommen eher dran.
+  const w = pot.map(k => 1 + Math.max(0, now - (units[k].last || 0)) / 864e5);
+  let x = rnd() * w.reduce((s, v) => s + v, 0);
+  for (let i = 0; i < pot.length; i++) if ((x -= w[i]) < 0) return pot[i];
+  return pot[pot.length - 1];
+}
+
+// Wiedervorlage hat Vorrang vor der Ziehung.
+function nextTask(q, units, pool, rnd, now) {
+  const i = q.queue.findIndex(e => e.at <= q.i);
+  if (i >= 0) return q.queue.splice(i, 1)[0];
+  return { key: pick(units, pool, q.recent, rnd, now), scored: true };
+}
+function schedule(q, key, why) {
+  q.queue = q.queue.filter(e => e.key !== key);
+  if (why === 'wrong') q.queue.push({ key, at: q.i + 3, scored: false }, { key, at: q.i + 7, scored: true });
+  else q.queue.push({ key, at: q.i + 4, scored: true });
+}
+
+function dayKey(ms) {
+  const d = new Date(ms), p = n => String(n).padStart(2, '0');
+  return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}`;
+}
+function record(data, key, res, now) {
+  const u = data.units[key] ??= { times: [], n: 0, wrong: 0, paused: 0, last: 0 };
+  u.last = now;
+  if (res.correct && res.pause) { u.paused++; return; }
+  u.times = [...u.times, res.correct ? Math.round(res.ms) : 15000].slice(-5);
+  u.n++;
+  if (!res.correct) u.wrong++;
+  const d = data.days[dayKey(now)] ??= { n: 0, r: 0, t: [] };
+  d.n++;
+  // Teiler-Zeiten (mehrere Tipper) würden die Tageszeit der Rechenaufgaben verzerren.
+  if (res.correct) { d.r++; if (key[0] !== 't') d.t.push(Math.round(res.ms)); }
+}
+
+function press(entry, d, len) {
+  if (entry === '' && d === '0') return { entry, done: false };
+  entry += d;
+  return { entry, done: entry.length >= len };
+}
+
+// Sitzung kompakt als Array: [start, ende, aktive ms, Aufgaben, richtig, abgebrochen 0/1]
+function activeMs(start, end, hidden) {
+  let ms = end - start;
+  for (const [a, b] of hidden) ms -= Math.max(0, Math.min(b ?? end, end) - Math.max(a, start));
+  return Math.max(0, ms);
+}
+// Nur für die Anzeige: Runden mit weniger als 15 min Abstand gelten als eine Übung.
+// Die Dauer bleibt die Summe der aktiven Zeiten, die Pausen dazwischen zählen nicht.
+function groupSessions(sessions, gap = 15 * 60000) {
+  const out = [];
+  for (const s of sessions) {
+    const g = out[out.length - 1];
+    if (g && s[0] - g[1] < gap) { g[1] = s[1]; g[2] += s[2]; g[3] += s[3]; g[4] += s[4]; g[5] &= s[5]; }
+    else out.push([...s]);
+  }
+  return out;
+}
+function practiceSums(sessions, now) {
+  const today = dayKey(now), from = new Date(now);
+  from.setHours(0, 0, 0, 0);
+  from.setDate(from.getDate() - 6);
+  let t = 0, w = 0;
+  for (const s of sessions) {
+    if (dayKey(s[0]) === today) t += s[2];
+    if (s[0] >= from.getTime()) w += s[2];
+  }
+  return { today: t, week: w };
+}
+
+function validate(o) {
+  if (!o || typeof o !== 'object' || o.v !== VERSION) return null;
+  const s = o.settings && typeof o.settings === 'object' ? o.settings : {};
+  const int = x => Number.isInteger(x) && x >= 0 ? x : 0;
+  const pos = x => typeof x === 'number' && Number.isFinite(x) && x > 0;
+  const rows = Array.isArray(s.rows) ? [...new Set(s.rows.filter(r => Number.isInteger(r) && r >= 1 && r <= 10))] : [];
+  const out = {
+    v: VERSION,
+    settings: {
+      mode: ['mal', 'div', 'beides', 'teiler'].includes(s.mode) ? s.mode : 'mal',
+      rows: rows.length ? rows.sort((a, b) => a - b) : [1, 2, 3, 4, 5, 6, 7, 8, 9, 10],
+      len: Number.isInteger(s.len) && s.len >= MIN_LEN && s.len <= 100 ? s.len : 20,
+    },
+    units: {}, days: {},
+    sessions: (Array.isArray(o.sessions) ? o.sessions : [])
+      .filter(x => Array.isArray(x) && x.length === 6 && x.every(n => Number.isFinite(n) && n >= 0))
+      .slice(-SESS_KEPT),
+  };
+  for (const [k, u] of Object.entries(o.units || {}))
+    // Auch unbekannte Einheiten-Schlüssel behalten: sonst löscht eine ältere App-Version Daten einer neueren.
+    if ((VALID.has(k) || /^[a-z]:\d+(:\d+)?$/.test(k)) && u && typeof u === 'object')
+      out.units[k] = {
+        times: (Array.isArray(u.times) ? u.times.filter(pos) : []).slice(-5),
+        n: int(u.n), wrong: int(u.wrong), paused: int(u.paused), last: pos(u.last) ? u.last : 0,
+      };
+  for (const [k, d] of Object.entries(o.days || {}))
+    if (/^\d{4}-\d\d-\d\d$/.test(k) && d && typeof d === 'object')
+      out.days[k] = { n: int(d.n), r: int(d.r), t: Array.isArray(d.t) ? d.t.filter(pos) : [] };
+  return out;
+}
+const empty = () => validate({ v: VERSION });
+function parseStored(raw) { try { return validate(JSON.parse(raw)); } catch { return null; } }

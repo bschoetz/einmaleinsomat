@@ -1,7 +1,8 @@
 # Einmal-Eins-O-Mat – Arbeitsnotizen für Claude
 
-Einmaleins-Trainer als eine einzige `index.html` (Vanilla JS, keine Abhängigkeiten,
-kein Build). Ein Grundschulkind übt damit am Handy; ein Elternteil (der Nutzer)
+Einmaleins-Trainer, ausgeliefert als eine einzige `index.html` (Vanilla JS, keine
+Abhängigkeiten). **Geändert wird nur in `src/`**, `node build.mjs` baut daraus die
+`index.html`. Nur die betroffene Datei in `src/` lesen, nicht die fertige. Ein Grundschulkind übt damit am Handy; ein Elternteil (der Nutzer)
 schaut in die Auswertung. Fachliche Logik, Bedienung und Stolperfallen stehen in
 `README.md` – vor jeder Änderung lesen und danach mitpflegen.
 
@@ -25,14 +26,14 @@ schaut in die Auswertung. Fachliche Logik, Bedienung und Stolperfallen stehen in
 ## Arbeitsweise
 
 - Sprache: Deutsch, auch UI-Texte (echte Umlaute), Commit-Messages ohne Umlaute.
-- Nach jeder Änderung: Selbsttest ausführen und committen (kein Remote, kein Push).
-  `chromium --headless --dump-dom "file://$PWD/index.html?test"` → „N Tests ok“.
+- Nach jeder Änderung: `node build.mjs` (baut und testet, → „N Tests ok“), dann
+  `src/` und `index.html` zusammen committen (kein Remote, kein Push).
 - Neue Logik als reine Funktion schreiben und im Selbsttest (`runTests()`) abdecken.
 - Sichtbare Änderungen headless rendern und ansehen (360×640), nie ein sichtbares
   Fenster öffnen. Chromium lässt sich per CDP mit Touch-Emulation steuern;
   Firefox nur per `--headless --screenshot` mit eigenem `--profile --no-remote`
-  (Screenshot entsteht beim load-Event; für Abläufe ein Skript vor `</body>`
-  injizieren).
+  (Screenshot entsteht beim load-Event; für Abläufe in einer Kopie der
+  `index.html` ein Skript vor `</body>` injizieren).
 - Der Nutzer wünscht für größere Änderungen: Konzept → Opus baut → Review durch
   Opus-Agents. Reviews ausdrücklich an Opus-Subagents geben, wenn er es verlangt.
 - Deployment macht der Nutzer selbst: Er lädt `index.html` nach
@@ -40,25 +41,30 @@ schaut in die Auswertung. Fachliche Logik, Bedienung und Stolperfallen stehen in
   Was live ist, lässt sich prüfen: Datei per `curl` holen und mit `git show
   <commit>:index.html` vergleichen. Die Testseite live: `…/einmaleinsomat/?test`.
 - Es können Commits von anderen Sitzungen dazukommen (z. B. `2213d44`, `c03b570`). Vor dem
-  Arbeiten `git log` ansehen und fremde Änderungen als gewollt behandeln.
+  Arbeiten `git log` ansehen und fremde Änderungen als gewollt behandeln. Hat
+  jemand direkt `index.html` geändert, die Änderung erst nach `src/` übertragen,
+  sonst überschreibt sie der nächste Build.
 
-## Aufbau von index.html
+## Aufbau des Codes
 
-- `<style>`: Farben als CSS-Variablen (hell/dunkel), ein Abschnitt je Bildschirm.
-- Vier Bildschirme als `<section class="screen">`: `#start`, `#quiz`, `#end`, `#stats`.
+Dateiliste in der README, Abschnitt „Dateien“.
+
+- `src/style.css`: Farben als CSS-Variablen (hell/dunkel), ein Abschnitt je Bildschirm.
+- `src/index.html`: vier Bildschirme als `<section class="screen">`: `#start`, `#quiz`, `#end`, `#stats`.
   In `#quiz` gibt es zwei Eingabeblöcke: `#pad` (Ziffern) und `#tpad` (Teiler).
 - Icons: SVG-Sammlung (`<symbol id="i-…">`) direkt nach `<body>`, eingebunden per
   `<svg class="ic"><use href="#i-…"/></svg>`; Modus-Knöpfe und Tabs nutzen
   Textzeichen (×, ÷, ∣). Knöpfe haben Text plus Icon, Zahlenknöpfe nur die Zahl.
   Favicon als Data-URL im `<head>`.
-- Skript in drei Teilen:
-  - **Reine Logik:** `parts`, `label`, `solved`, `tol`, `level`, `buildPool`,
+- Skript (`src/js/`):
+  - **Reine Logik** (`logik.js`): `parts`, `label`, `solved`, `tol`, `level`, `buildPool`,
     `pick`, `nextTask`, `schedule`, `isPause`, `record`, `press`, `sameSet`,
-    `activeMs`, `groupSessions`, `practiceSums`, `stateSize`, `validate`.
-  - **Speicher:** `load`, `save`, `backupDaily`, `keepBefore`, Schalter
+    `activeMs`, `groupSessions`, `practiceSums`, `validate`, `parseStored`.
+  - **Speicher** (`speicher.js`): `load`, `save`, `backupDaily`, `keepBefore`, `stateSize`, Schalter
     `readFailed` (Schlüssel-Tabelle in der README, Abschnitt „Spielstand und Schutz“).
-  - **Oberfläche:** `startRound` → `ask` → `key`/`tkey` → `judge` → `complete`
-    → `finish`; `renderStats`, `renderDetail`; `init` hängt alle Listener an.
+  - **Oberfläche:** `runde.js`: `startRound` → `ask` → `key`/`tkey` → `judge` →
+    `complete` → `finish`; `auswertung.js`: `renderStats`, `renderDetail`;
+    `init.js`: `init` hängt alle Listener an.
 - Lerneinheiten per Schlüssel: `m:a:b` (Mal, a ≤ b), `d:p:t` (p geteilt durch t),
   `t:N` (Teiler von N). `ALL` listet alle, `VALID` prüft beim Laden.
 - Sitzung = kompaktes Array `[start, ende, aktive ms, Aufgaben, richtig, abgebrochen]`.

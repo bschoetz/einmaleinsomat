@@ -1,0 +1,140 @@
+// ---------- Selbsttest (?test) ----------
+function runTests() {
+  const fails = []; let n = 0;
+  const ok = (cond, msg) => { n++; if (!cond) fails.push(msg); };
+  const seeded = s => () => { s = s + 0x6D2B79F5 | 0; let t = Math.imul(s ^ s >>> 15, 1 | s); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
+  const rec = times => ({ times, n: times.length, wrong: 0, paused: 0, last: 0 });
+  const all = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10];
+
+  ok(median([3, 1, 2]) === 2 && median([1, 2, 3, 4]) === 2.5 && median([]) === null, 'Median');
+  ok(ALL.length === 196, `Anzahl Einheiten 55+100+41 (ist ${ALL.length})`);
+  ok(parts('t:24').want.join() === '1,2,3,4,6,8' && parts('t:7').want.join() === '1,7' && !VALID.has('t:1') && !VALID.has('t:11'), 'Teiler: gesuchte Zahlen');
+  ok(solved('t:10') === 'Teiler von 10: 1, 2, 5, 10' && solved('m:7:8') === '7 · 8 = 56', 'Lösungstext');
+  ok(buildPool({}, { mode: 'teiler', rows: all }).length === 41 && buildPool({}, { mode: 'teiler', rows: [7] }).join() === 't:7,t:14,t:21,t:28,t:35,t:42,t:49,t:56,t:63,t:70', 'Pool Teiler');
+  ok(sameSet([1, 2, 5, 10], new Set([1, 10, 5, 2])) && !sameSet([1, 2, 5, 10], new Set([1, 2, 5])) && !sameSet([1, 7], new Set([1, 7, 3])), 'Teiler: Auswahl prüfen');
+  ok(tol('t:24') === 5000 && level('t:24', rec([7900])) === 'schnell' && level('t:24', rec([10100])) === 'langsam', 'Teiler: Zeitzuschlag pro Teiler');
+  ok(!isPause(24000, false, undefined, 5000) && isPause(26000, false, undefined, 5000), 'Teiler: Pausengrenze mit Zuschlag');
+  const dt = { units: {}, days: {} };
+  record(dt, 't:24', { ms: 6000, correct: true, pause: false }, 1e12);
+  ok(dt.units['t:24'].times[0] === 6000 && dt.days[dayKey(1e12)].r === 1 && !dt.days[dayKey(1e12)].t.length, 'Teiler: zählt am Tag, aber nicht in die Tageszeit');
+  ok(level('m:2:3') === 'neu', 'Stufe neu');
+  ok(level('m:2:3', rec([2999])) === 'schnell', 'Stufe schnell < 3000');
+  ok(level('m:2:3', rec([3000])) === 'mittel', 'Stufe mittel ab 3000');
+  ok(level('m:2:3', rec([5000])) === 'mittel' && level('m:2:3', rec([5001])) === 'langsam', 'Stufe langsam > 5000');
+  ok(level('m:7:8', rec([3400])) === 'schnell', 'Tippzuschlag schnell');
+  ok(level('m:7:8', rec([5400])) === 'mittel' && level('m:7:8', rec([5600])) === 'langsam', 'Tippzuschlag langsam');
+  ok(level('d:56:7', rec([3400])) === 'mittel', 'Geteilt einstellig ohne Zuschlag');
+  ok(level('m:2:3', rec([1000, 9000, 2000])) === 'schnell', 'Stufe nach Median');
+
+  ok(buildPool({}, { mode: 'mal', rows: all }).length === 55, 'Pool Mal alle');
+  ok(buildPool({}, { mode: 'mal', rows: [2] }).length === 10, 'Pool Mal Reihe 2');
+  ok(buildPool({}, { mode: 'div', rows: all }).length === 100, 'Pool Geteilt alle');
+  ok(buildPool({}, { mode: 'div', rows: [2] }).length === 19, 'Pool Geteilt Reihe 2');
+  ok(buildPool({}, { mode: 'beides', rows: all }).length === 55, 'Beides: Geteilt gesperrt');
+  const p1 = buildPool({ 'm:2:3': rec([4000]) }, { mode: 'beides', rows: all });
+  ok(p1.length === 57 && p1.includes('d:6:2') && p1.includes('d:6:3'), 'Beides: mittel schaltet Geteilt frei');
+  ok(buildPool({ 'm:2:3': rec([8000]) }, { mode: 'beides', rows: all }).length === 55, 'Beides: langsam bleibt gesperrt');
+
+  ok(isPause(1000, true, rec([2000])), 'Pause (a) verborgen');
+  ok(isPause(11000, false, rec([2000])), 'Pause (b) > 10 s und > 3x');
+  ok(!isPause(11000, false, rec([4000])), 'keine Pause (b) unter 3x');
+  ok(!isPause(9000, false, rec([2000])), 'keine Pause (b) unter 10 s');
+  ok(isPause(21000, false, undefined) && !isPause(19000, false, undefined), 'Pause (c) neue Einheit > 20 s');
+
+  const units = {}, pool = buildPool({}, { mode: 'mal', rows: all });
+  for (const k of pool) units[k] = rec([2000]);
+  const focus = ['m:7:8', 'm:6:7', 'm:6:8'];
+  focus.forEach((k, i) => { units[k] = rec([9000 - i * 500]); });
+  for (const k of ['m:3:7', 'm:4:8', 'm:6:9', 'm:7:9', 'm:8:9']) units[k] = rec([4000]);
+  let rnd = seeded(42), hits = 0, recent = [], repeat = false;
+  for (let i = 0; i < 10000; i++) {
+    const k = pick(units, pool, recent, rnd, 0);
+    if (recent.includes(k)) repeat = true;
+    if (focus.includes(k)) hits++;
+    recent = [k, ...recent].slice(0, 2);
+  }
+  ok(!repeat, 'keine Wiederholung in den letzten 2');
+  ok(hits / 10000 > 0.44 && hits / 10000 < 0.56, `Fokus-Anteil ~50 % (ist ${(hits / 100).toFixed(1)} %)`);
+  ok(['m:1:2', 'm:2:2', 'm:2:3'].includes(pick({}, pool, [], seeded(1), 0)), 'neue Einheiten beginnen mit Reihe 2');
+  ok(['m:2:2', 'm:1:2'].includes(pick({}, ['m:1:2', 'm:2:2'], ['m:1:2', 'm:2:2'], seeded(3), 0)), 'zu kleiner Pool: Wiederholung erlaubt');
+  const mid = { 'm:3:7': rec([4000]), 'm:4:8': rec([4000]), 'm:6:9': rec([4000]) };
+  rnd = seeded(5); let fresh = 0;
+  for (let i = 0; i < 1000; i++) if (!mid[pick(mid, pool, [], rnd, 0)]) fresh++;
+  ok(fresh > 400, `mittlere Aufgaben sperren neue nicht aus (neu: ${fresh}/1000)`);
+
+  const q = { i: 0, queue: [], recent: ['m:7:8'] };
+  schedule(q, 'm:7:8', 'wrong');
+  const seen = [];
+  rnd = seeded(7);
+  for (q.i = 1; q.i <= 7; q.i++) {
+    const t = nextTask(q, units, pool, rnd, 0);
+    if (t.key === 'm:7:8') seen.push([q.i, t.scored]);
+    q.recent = [t.key, ...q.recent].slice(0, 2);
+  }
+  ok(seen.some(([i, s]) => i === 3 && !s), 'Wiedervorlage nach 2 Zwischenaufgaben, ungewertet');
+  ok(seen.some(([i, s]) => i === 7 && s), 'zweite Wiedervorlage nach 6, gewertet');
+  ok(!seen.some(([i]) => i < 3), 'keine Wiedervorlage vor Ablauf');
+  const q2 = { i: 5, queue: [] };
+  schedule(q2, 'm:3:4', 'pause');
+  ok(q2.queue.length === 1 && q2.queue[0].at === 9 && q2.queue[0].scored, 'Pause: einmal nach 3, gewertet');
+
+  ok(!press('', '5', 2).done && press('5', '6', 2).done, 'Auto-Wertung bei 2 Ziffern');
+  ok(press('', '6', 1).done, 'Auto-Wertung bei 1 Ziffer');
+  ok(press('', '0', 2).entry === '', 'führende 0 ignoriert');
+  ok(press('1', '0', 3).entry === '10' && !press('1', '0', 3).done, '100 braucht 3 Ziffern');
+
+  const d = { v: 1, units: {}, days: {} };
+  record(d, 'm:2:3', { ms: 25000, correct: true, pause: true }, 1e12);
+  ok(d.units['m:2:3'].paused === 1 && d.units['m:2:3'].n === 0 && !d.units['m:2:3'].times.length, 'Pause verworfen');
+  record(d, 'm:2:3', { ms: 4000, correct: false, pause: true }, 1e12);
+  ok(d.units['m:2:3'].times[0] === 15000 && d.units['m:2:3'].wrong === 1, 'Fehler zählt trotz Pause');
+  for (let i = 0; i < 6; i++) record(d, 'm:2:3', { ms: 1000 + i, correct: true, pause: false }, 1e12);
+  ok(d.units['m:2:3'].times.length === 5 && d.units['m:2:3'].n === 7, 'times auf 5 gekürzt');
+  const day = d.days[dayKey(1e12)];
+  ok(day.n === 7 && day.r === 6 && day.t.length === 6, 'Tageslog');
+
+  ok(activeMs(1000, 61000, []) === 60000, 'Dauer ohne Pause');
+  ok(activeMs(1000, 61000, [[11000, 31000]]) === 40000, 'verborgene Zeit abgezogen');
+  ok(activeMs(1000, 61000, [[51000]]) === 50000, 'noch verborgen bis Ende abgezogen');
+  ok(activeMs(1000, 61000, [[0, 6000], [60000, 90000]]) === 54000, 'verborgene Zeit nur innerhalb der Sitzung');
+  const now = new Date(2026, 11, 19, 15, 0).getTime(), at = (dd, h) => new Date(2026, 11, dd, h).getTime();
+  const sums = practiceSums([[at(19, 9), 0, 300000, 20, 20, 0], [at(19, 8), 0, 60000, 3, 3, 1],
+    [at(13, 0), 0, 120000, 20, 18, 0], [at(12, 23), 0, 999999, 20, 18, 0]], now);
+  ok(sums.today === 360000, 'Summe heute');
+  const M = 60000, grp = groupSessions([[0, 5 * M, 4 * M, 20, 18, 0], [19 * M, 22 * M, 2 * M, 9, 9, 1], [37 * M, 40 * M, 3 * M, 20, 20, 0]]);
+  ok(grp.length === 2 && grp[0].join() === [0, 22 * M, 6 * M, 29, 27, 0].join(), 'Runden unter 15 min Abstand zusammengefasst, Dauer = Summe aktiv');
+  ok(grp[1][0] === 37 * M && groupSessions([[0, M, M, 1, 1, 1], [2 * M, 3 * M, M, 1, 1, 1]])[0][5] === 1, 'ab 15 min getrennt; abgebrochen nur wenn alle');
+  ok(sums.week === 480000, 'Summe letzte 7 Tage (ab Mitternacht vor 6 Tagen)');
+
+  ok(parseStored('{kaputt') === null, 'kaputtes JSON');
+  ok(validate(null) === null && validate({}) === null && validate({ v: 2 }) === null && validate([]) === null, 'fremde Daten');
+  const v = validate({ v: 1, settings: { mode: 'xx', rows: [0, 3, 3, 11] },
+    units: { 'm:2:3': { times: [1000, 'x', -5, null, 2000], n: -1 }, bogus: {}, 'm:3:2': {}, 'm:4:4': 'kaputt' },
+    days: { '2026-01-01': { n: 3, r: 2, t: [1, 'a'] }, nope: {} },
+    sessions: [[1, 2, 1, 20, 18, 0], [1, 2, 3], 'x', [1, 2, 'a', 4, 5, 0]] });
+  ok(v && v.settings.mode === 'mal' && v.settings.rows.join() === '3', 'Einstellungen repariert');
+  ok(v && Object.keys(v.units).join() === 'm:2:3,m:3:2' && v.units['m:2:3'].times.join() === '1000,2000' && v.units['m:2:3'].n === 0, 'Einheiten bereinigt');
+  ok(v && Object.keys(v.days).join() === '2026-01-01' && v.days['2026-01-01'].t.length === 1, 'Tage bereinigt');
+  ok(v && v.sessions.length === 1, 'Sitzungen bereinigt');
+  const fut = validate({ v: 1, units: { 'x:12': { times: [900], n: 4 }, 'q:1:2:3': {}, '__proto__x': {} } });
+  ok(fut.units['x:12'].n === 4 && Object.keys(fut.units).join() === 'x:12', 'Einheiten künftiger Versionen bleiben erhalten');
+  ok(stateSize(empty()) === 0 && stateSize(validate({ v: 1, units: { 'm:2:3': { n: 5 }, 't:8': { n: 2 } }, sessions: [[1, 2, 3, 4, 5, 0]] })) === 8, 'Umfang eines Stands');
+  ok(validate({ v: 1, settings: { rows: [] } }).settings.rows.length === 10, 'leere Reihen → alle');
+  // Echter Altstand (vor Rundenlänge) muss vollständig erhalten bleiben.
+  const alt = { v: 1, settings: { mode: 'beides', rows: [2, 5, 10] },
+    units: { 'm:2:5': { times: [2100, 15000, 1800], n: 3, wrong: 1, paused: 2, last: 1797700000000 }, 'd:10:2': { times: [4200], n: 1, wrong: 0, paused: 0, last: 1797700001000 } },
+    days: { '2026-12-19': { n: 4, r: 3, t: [2100, 1800, 4200] } },
+    sessions: [[1797700000000, 1797700090000, 88000, 20, 18, 0], [1797700100000, 1797700120000, 0, 3, 3, 1]] };
+  const neu = parseStored(JSON.stringify(alt));
+  ok(neu && ['units', 'days', 'sessions'].every(k => JSON.stringify(neu[k]) === JSON.stringify(alt[k]))
+    && neu.settings.mode === 'beides' && neu.settings.rows.join() === '2,5,10' && neu.settings.len === 20, 'Altstand bleibt beim Laden vollständig erhalten');
+  ok(JSON.stringify(parseStored(JSON.stringify(neu))) === JSON.stringify(neu), 'Laden und Speichern verändert den Stand nicht');
+  const len = x => validate({ v: 1, settings: { len: x } }).settings.len;
+  ok(len(10) === 10 && len(30) === 30 && len(9) === 20 && len('30') === 20 && len(undefined) === 20, 'Rundenlänge: Minimum 10, sonst Standard 20');
+  ok(JSON.stringify([Date.now(), Date.now(), 1234567, 20, 20, 0]).length < 100, 'Sitzung < 100 Bytes');
+
+  document.body.innerHTML = `<pre id="testout">${fails.length
+    ? `${fails.length} von ${n} Tests FEHLGESCHLAGEN:\n- ${fails.map(esc).join('\n- ')}`
+    : `${n} Tests ok`}</pre>`;
+  console.log(document.getElementById('testout').textContent);
+}
