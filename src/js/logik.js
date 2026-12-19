@@ -85,7 +85,9 @@ function pick(units, pool, recent, rnd, now) {
   const free = pool.filter(k => !recent.includes(k));
   const cand = new Set(free.length ? free : pool);
   // tempo statt level: sonst kämen die einmal schnell gelösten Aufgaben in der nächsten Runde gehäuft wieder.
-  const lv = k => tempo(k, units[k]);
+  // Sind über 66 % der Felder einer Rechenart flott, gilt dort doch level: Sonst gingen die letzten gelben zwischen den schnellen unter.
+  const flott = flottAlle(units), fast = ['m', 'd', 't'].filter((kind, i) => flott[i] > 0.66 * felder(kind).length);
+  const lv = k => (fast.includes(k[0]) ? level : tempo)(k, units[k]);
   const slow = pool.filter(k => lv(k) === 'langsam' || lv(k) === 'mittel')
     .sort((x, y) => value(units[y]) - value(units[x]));
   const fresh = pool.filter(k => lv(k) === 'neu').sort(byOrder);

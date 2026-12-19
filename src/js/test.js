@@ -74,6 +74,18 @@ function runTests() {
   let offen = 0;
   for (let i = 0; i < 1000; i++) if (pick(zwei, Object.keys(zwei), [], rnd, 0) === 'm:2:2') offen++;
   ok(offen > 740 && offen < 860, `schnelle mit erst einer Zeit kommen viermal so oft (${offen}/1000, erwartet ~800)`);
+  // Nur 1 · 3 fehlt die zweite Zeit. 66 Felder (6 Quadrate, 30 Paare) reichen noch nicht, 68 schon.
+  const anteil = flotte => {
+    const u = Object.fromEntries(pool.map(k => [k, rec([4000])]));
+    for (const k of flotte) u[k] = rec([1000]);
+    u['m:1:3'] = einmal(1000);
+    let x = 0;
+    for (let i = 0; i < 1000; i++) if (pick(u, ['m:1:3', ...flotte], [], rnd, 0) === 'm:1:3') x++;
+    return x;
+  };
+  const quad = pool.filter(k => parts(k).a === parts(k).b).slice(0, 6), paare = pool.filter(k => parts(k).a !== parts(k).b && k !== 'm:1:3');
+  const bis66 = anteil([...quad, ...paare.slice(0, 30)]), ab66 = anteil([...quad, ...paare.slice(0, 31)]);
+  ok(bis66 < 200 && ab66 > 700, `über 66 % flott: letzte gelbe Felder kommen oft (${bis66} bzw. ${ab66}/1000)`);
 
   const q = { i: 0, queue: [], recent: ['m:7:8'] };
   schedule(q, 'm:7:8', 'wrong');

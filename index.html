@@ -732,7 +732,7 @@ td small { color: var(--soft); }
   <header>
     <button id="helpBack" class="plain" aria-label="Zurück">←</button>
     <h2>Hilfe</h2>
-    <p id="build" class="muted">Build 25<br>19.12.2026, 21:41</p>
+    <p id="build" class="muted">Build 26<br>19.12.2026, 21:58</p>
   </header>
   <!-- Ufer und Schnabeltier kopiert init() hierher, wie auf dem Start. -->
   <div class="ufer"><p class="blase">Hallo! So übst du hier das Einmaleins.</p></div>
@@ -782,7 +782,7 @@ td small { color: var(--soft); }
   </details>
   <details>
     <summary>Was drankommt</summary>
-    <p>Etwa die Hälfte sind die drei langsamsten Aufgaben; gibt es weniger langsame, rücken neue nach. Rund 30 % sind weitere langsame und mittlere, 20 % schnelle, vor allem lange nicht geübte. Fehlt eine Gruppe, springt eine andere ein. Für die Auswahl reicht schon eine schnelle Zeit: Die Aufgabe gehört dann zu den schnellen und kommt nicht gleich gehäuft wieder, auch wenn ihr Feld erst fast flott ist. Unter den schnellen kommt sie aber eher dran, damit sie ihre zweite Zeit bekommt.</p>
+    <p>Etwa die Hälfte sind die drei langsamsten Aufgaben; gibt es weniger langsame, rücken neue nach. Rund 30 % sind weitere langsame und mittlere, 20 % schnelle, vor allem lange nicht geübte. Fehlt eine Gruppe, springt eine andere ein. Für die Auswahl reicht schon eine schnelle Zeit: Die Aufgabe gehört dann zu den schnellen und kommt nicht gleich gehäuft wieder, auch wenn ihr Feld erst fast flott ist. Unter den schnellen kommt sie aber eher dran, damit sie ihre zweite Zeit bekommt. Sind mehr als 66 % der Felder einer Rechenart flott, kommen deren fast flotte Felder deutlich häufiger, damit das Bild fertig wird.</p>
     <p><b>Nach einem Fehler</b> kommt die Aufgabe nach 2 anderen wieder (ohne Wertung) und nach 6 anderen noch einmal (mit Wertung), solange die Runde läuft.</p>
     <p><b>Beides:</b> Eine Geteilt-Aufgabe kommt erst, wenn die passende Mal-Aufgabe mittel oder schnell ist: 56 : 7 also erst, wenn 7 · 8 mindestens fast flott ist. Nach jedem Neuladen steht die App wieder auf „Beides“.</p>
     <p><b>Primzahlen über 10</b> sind bei Teiler immer dabei, egal welche Reihen gewählt sind, aber höchstens eine in 10 Aufgaben. Nach einem Fehler kommt sie deshalb erst 10 Aufgaben später wieder.</p>
@@ -899,7 +899,9 @@ function pick(units, pool, recent, rnd, now) {
   const free = pool.filter(k => !recent.includes(k));
   const cand = new Set(free.length ? free : pool);
   // tempo statt level: sonst kämen die einmal schnell gelösten Aufgaben in der nächsten Runde gehäuft wieder.
-  const lv = k => tempo(k, units[k]);
+  // Sind über 66 % der Felder einer Rechenart flott, gilt dort doch level: Sonst gingen die letzten gelben zwischen den schnellen unter.
+  const flott = flottAlle(units), fast = ['m', 'd', 't'].filter((kind, i) => flott[i] > 0.66 * felder(kind).length);
+  const lv = k => (fast.includes(k[0]) ? level : tempo)(k, units[k]);
   const slow = pool.filter(k => lv(k) === 'langsam' || lv(k) === 'mittel')
     .sort((x, y) => value(units[y]) - value(units[x]));
   const fresh = pool.filter(k => lv(k) === 'neu').sort(byOrder);
@@ -1662,6 +1664,18 @@ function runTests() {
   let offen = 0;
   for (let i = 0; i < 1000; i++) if (pick(zwei, Object.keys(zwei), [], rnd, 0) === 'm:2:2') offen++;
   ok(offen > 740 && offen < 860, `schnelle mit erst einer Zeit kommen viermal so oft (${offen}/1000, erwartet ~800)`);
+  // Nur 1 · 3 fehlt die zweite Zeit. 66 Felder (6 Quadrate, 30 Paare) reichen noch nicht, 68 schon.
+  const anteil = flotte => {
+    const u = Object.fromEntries(pool.map(k => [k, rec([4000])]));
+    for (const k of flotte) u[k] = rec([1000]);
+    u['m:1:3'] = einmal(1000);
+    let x = 0;
+    for (let i = 0; i < 1000; i++) if (pick(u, ['m:1:3', ...flotte], [], rnd, 0) === 'm:1:3') x++;
+    return x;
+  };
+  const quad = pool.filter(k => parts(k).a === parts(k).b).slice(0, 6), paare = pool.filter(k => parts(k).a !== parts(k).b && k !== 'm:1:3');
+  const bis66 = anteil([...quad, ...paare.slice(0, 30)]), ab66 = anteil([...quad, ...paare.slice(0, 31)]);
+  ok(bis66 < 200 && ab66 > 700, `über 66 % flott: letzte gelbe Felder kommen oft (${bis66} bzw. ${ab66}/1000)`);
 
   const q = { i: 0, queue: [], recent: ['m:7:8'] };
   schedule(q, 'm:7:8', 'wrong');

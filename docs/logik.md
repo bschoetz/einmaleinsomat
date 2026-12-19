@@ -14,7 +14,9 @@
   alle Zahlen durchzuprüfen sind (Schätzwert).
 - „Schnell“ (flott) gibt es erst ab 2 gewerteten Zeiten, vorher höchstens „mittel“ (`level`).
   Die Auswahl richtet sich dagegen nur nach der Zeit (`tempo`), damit einmal schnell
-  gelöste Aufgaben in der nächsten Runde nicht gehäuft wiederkommen.
+  gelöste Aufgaben in der nächsten Runde nicht gehäuft wiederkommen. Ausnahme: Sind über 66 % der
+  Felder einer Rechenart flott (gezählt am ganzen Bild, egal welche Reihen gewählt sind), gilt dort
+  auch für die Auswahl `level`, damit die letzten gelben Felder bald drankommen.
 - Auswahl: ca. 50 % Fokus (die 3 langsamsten, aufgefüllt mit neuen Aufgaben in
   Reihenfolge 2, 5, 10, 1, 3, 4, 6, 7, 8, 9), 30 % übrige langsame und mittlere, 20 % schnelle
   (lange nicht geübte bevorzugt, solche mit erst einer Zeit vierfach gewichtet, damit das Bild

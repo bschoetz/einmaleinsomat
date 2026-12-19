@@ -90,6 +90,8 @@ Dateiliste in `docs/entwicklung.md`, Abschnitt „Dateien“.
   (simuliert, Kind kann alles: mit `level` rund 41 % Wiederholung, mit `tempo` unverändert rund 30 %).
   Im Topf „schnell“ zählen Aufgaben mit erst einer Zeit vierfach, sonst wächst das Bild zu langsam
   (Review-Befund; Beides nach 20 Runden 185 statt 148 Felder, Wiederholung nicht höher).
+- Über 66 % flotte Felder einer Rechenart: `pick()` nimmt dort `level` statt `tempo` (19.12.2026, Vorgabe
+  des Nutzers: die letzten gelben Felder kamen kaum noch dran).
 - Zurück-Geste (19.12.2026, vom Nutzer gewählt): beendet die Runde wie ✕, ohne Rückfrage. `show()` hält
   genau einen Verlaufseintrag (`'offen'`), `popstate` in `init.js` führt zum Start. Kein `beforeunload`.
 - Kein `navigator.storage.persist()` und kein `Array.prototype.at()`.
