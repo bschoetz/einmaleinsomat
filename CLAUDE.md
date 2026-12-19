@@ -27,7 +27,7 @@ schaut in die Auswertung. Fachliche Logik, Bedienung und Stolperfallen stehen in
 
 - Sprache: Deutsch, auch UI-Texte (echte Umlaute), Commit-Messages ohne Umlaute.
 - Nach jeder Änderung: `node build.mjs` (baut und testet, → „N Tests ok, M Speichertests ok, App startet“), dann
-  `src/` und `index.html` zusammen committen (kein Remote, kein Push).
+  `src/` und `index.html` zusammen committen (Remote `origin`: privates GitHub-Repo `bschoetz/einmaleinsomat`, per HTTPS).
 - Neue Logik als reine Funktion schreiben und im Selbsttest (`runTests()`) abdecken.
   Speichertests nur in `src/speicher.test.mjs` (Node, Ersatzobjekt): `?test` läuft live neben
   dem echten Spielstand und darf den `localStorage` nie anfassen.
