@@ -471,8 +471,10 @@ function parseStored(raw) { try { return validate(JSON.parse(raw)); } catch { re
 // ---------- Speicher ----------
 let data, warned = false, persistAsked = false;
 function load() {
+  let raw = null, ok = null;
+  try { raw = localStorage.getItem(STORE); ok = raw && parseStored(raw); } catch {}
+  // Sicherungen getrennt absichern: scheitert eine (Speicher voll), darf der geladene Stand nicht verworfen werden.
   try {
-    const raw = localStorage.getItem(STORE), ok = raw && parseStored(raw);
     // Unlesbaren Altbestand aufheben, statt ihn beim nächsten Speichern zu überschreiben.
     if (raw && !ok) localStorage.setItem(`${STORE}.unlesbar.${Date.now()}`, raw);
     // Einmal pro Tag den Stand vor der ersten Änderung sichern; die vorige Sicherung bleibt als ".alt".
@@ -483,8 +485,8 @@ function load() {
       localStorage.setItem(BACKUP, raw);
       localStorage.setItem(BACKUP + '.tag', today);
     }
-    return ok || empty();
-  } catch { return empty(); }
+  } catch {}
+  return ok || empty();
 }
 function save() {
   for (const k of Object.keys(data.days).sort().reverse().slice(DAYS_KEPT)) delete data.days[k];
