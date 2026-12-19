@@ -87,7 +87,9 @@ Dateiliste in `docs/entwicklung.md`, Abschnitt „Dateien“.
 - Nur „langsam“ belegt Fokus-Plätze, sonst rücken nie neue Aufgaben nach.
 - Flott erst ab 2 gewerteten Zeiten (19.12.2026, vom Nutzer gewählt). `pick()` nimmt trotzdem `tempo`
   statt `level`: Vorgabe des Nutzers, Runde 2 soll nicht wieder die Aufgaben aus Runde 1 bringen
-  (simuliert, Kind kann alles: mit `level` 41 % Wiederholung, mit `tempo` 29 %, vorher 26 %).
+  (simuliert, Kind kann alles: mit `level` rund 41 % Wiederholung, mit `tempo` unverändert rund 30 %).
+  Im Topf „schnell“ zählen Aufgaben mit erst einer Zeit vierfach, sonst wächst das Bild zu langsam
+  (Review-Befund; Beides nach 20 Runden 185 statt 148 Felder, Wiederholung nicht höher).
 - Kein `navigator.storage.persist()` und kein `Array.prototype.at()`.
 - Übungszeiten werden nur für die Anzeige zusammengefasst (< 15 min Abstand);
   gespeichert bleiben Einzelrunden, die Dauer ist die Summe der aktiven Zeiten.
@@ -132,6 +134,8 @@ Dateiliste in `docs/entwicklung.md`, Abschnitt „Dateien“.
 - 19.12.2026, drei Opus-Reviews nach Einmaleins-Bild und Schnabeltier: zwölf Befunde, alle
   behoben (u. a. Doppeltipp auf „Los!“ und ✕, „gewachsen“ nach lauter Fehlern, Enter bei
   Knopf mit Fokus, Kontraste, Speichertests im Build).
+- 19.12.2026, Fable-Review der Flott-Regel (`463e361`), auch mit echtem Spielstand: kein Fehler an
+  Wertung oder Spielstand; behoben: Bild wuchs zu langsam, Testlücken bei `bilanz`/`neueReihen`/`fazit`, Hilfetext.
 
 ## Offen / nie geprüft
 

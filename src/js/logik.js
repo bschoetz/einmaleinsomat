@@ -103,8 +103,8 @@ function pick(units, pool, recent, rnd, now) {
   const name = [first, 'fokus', 'mittel', 'schnell', 'neu'].find(n => pots[n].length);
   const pot = pots[name];
   if (name !== 'schnell') return pot[Math.floor(rnd() * pot.length)];
-  // Lange nicht geübte schnelle Aufgaben kommen eher dran.
-  const w = pot.map(k => 1 + Math.max(0, now - (units[k].last || 0)) / 864e5);
+  // Lange nicht geübte kommen eher dran, und solche mit erst einer Zeit viermal so oft: Ihnen fehlt die zweite bis flott.
+  const w = pot.map(k => (units[k].times.length < 2 ? 4 : 1) * (1 + Math.max(0, now - (units[k].last || 0)) / 864e5));
   let x = rnd() * w.reduce((s, v) => s + v, 0);
   for (let i = 0; i < pot.length; i++) if ((x -= w[i]) < 0) return pot[i];
   return pot[pot.length - 1];

@@ -70,6 +70,10 @@ function runTests() {
   rnd = seeded(9); let wieder = 0;
   for (let i = 0; i < 1000; i++) if (eins[pick(eins, pool, [], rnd, 0)]) wieder++;
   ok(wieder > 140 && wieder < 260, `einmal schnelle Aufgaben kommen nicht gehäuft wieder (${wieder}/1000, erwartet ~200)`);
+  const zwei = { 'm:2:2': einmal(1000), 'm:1:2': rec([1000, 1000]) };
+  let offen = 0;
+  for (let i = 0; i < 1000; i++) if (pick(zwei, Object.keys(zwei), [], rnd, 0) === 'm:2:2') offen++;
+  ok(offen > 740 && offen < 860, `schnelle mit erst einer Zeit kommen viermal so oft (${offen}/1000, erwartet ~800)`);
 
   const q = { i: 0, queue: [], recent: ['m:7:8'] };
   schedule(q, 'm:7:8', 'wrong');
@@ -170,11 +174,15 @@ function runTests() {
   ok(bi.flott.join() === 'm:2:3,m:2:8' && bi.hoch.join() === 'm:2:4' && bi.schneller.join() === 'm:2:5' && bi.runter.join() === 'm:2:7', 'Bild: Bilanz der Runde');
   const nf = bilanz({ 'm:2:3': vor('neu'), 'm:2:4': vor('neu') }, { 'm:2:3': rec([15000, 15000]), 'm:2:4': rec([17000]) });
   ok(nf.hoch.join() === 'm:2:4' && !nf.flott.length && !nf.schneller.length, 'Bild: nur falsch beantwortet ist nicht gewachsen, langsam richtig schon');
+  const ez = bilanz({ 'm:2:3': vor('neu') }, { 'm:2:3': einmal(2000) });
+  ok(ez.hoch.join() === 'm:2:3' && !ez.flott.length, 'Bild: eine schnelle Zeit ist gewachsen, nicht flott');
   const voll = keys => Object.fromEntries(keys.map(k => [k, rec([1000])]));
   const r5 = voll(felder('m').slice(40, 50)), g3 = voll(felder('d').slice(20, 30));
   ok(neueReihen('m', ['m:5:7'], r5).join() === '5' && !neueReihen('m', ['m:2:3'], r5).length && neueReihen('d', ['d:12:3'], g3).join() === '3', 'Bild: neu komplette Reihe');
+  ok(!neueReihen('m', ['m:5:7'], { ...r5, 'm:5:8': einmal(1000) }).length, 'Bild: Reihe mit nur einer schnellen Zeit ist nicht komplett');
   const fz = (x, units = {}) => fazit({ flott: [], hoch: [], schneller: [], runter: [], ...x }, 20, units);
   ok(fz({ flott: ['m:7:8'] }, voll(felder('m')))[0].startsWith('Alle Mal-Aufgaben') && fz({ flott: ['t:7'] }, voll(felder('t')))[0] === 'Alle Teiler-Aufgaben sind flott!', 'Fazit: alles flott');
+  ok(!fz({ flott: ['m:7:8'] }, { ...voll(felder('m')), 'm:5:8': einmal(1000) })[0].startsWith('Alle'), 'Fazit: nicht alles flott, solange eine zweite Zeit fehlt');
   ok(fz({ flott: ['m:5:7'] }, r5)[0] === 'Die 5er-Reihe ist komplett flott!' && fz({ flott: ['d:12:3'] }, g3)[0] === 'Geteilt durch 3 ist komplett flott!', 'Fazit: Reihe komplett');
   ok(fz({ flott: ['m:7:8'] })[0] === '2 neue Felder sind flott!' && fz({ flott: ['m:5:5'] })[0] === '1 neues Feld ist flott!', 'Fazit: neue Felder wie im Bild gezählt');
   ok(fz({ hoch: ['d:6:2'] })[0] === '1 Feld ist gewachsen.' && fz({ hoch: ['m:2:3'] })[0] === '2 Felder sind gewachsen.', 'Fazit: gewachsen');

@@ -17,7 +17,8 @@
   gelöste Aufgaben in der nächsten Runde nicht gehäuft wiederkommen.
 - Auswahl: ca. 50 % Fokus (die 3 langsamsten, aufgefüllt mit neuen Aufgaben in
   Reihenfolge 2, 5, 10, 1, 3, 4, 6, 7, 8, 9), 30 % übrige langsame und mittlere, 20 % schnelle
-  (lange nicht geübte bevorzugt). Gezogen wird nie eine der letzten 2 Aufgaben;
+  (lange nicht geübte bevorzugt, solche mit erst einer Zeit vierfach gewichtet, damit das Bild
+  nicht zu langsam wächst). Gezogen wird nie eine der letzten 2 Aufgaben;
   nur die Wiedervorlage oder ein zu kleiner Vorrat kann eine davon bringen.
 - Fehler: Wiedervorlage nach 2 Zwischenaufgaben (ungewertet) und nach 6 (gewertet).
 - Teiler, Primzahlen von 11 bis 97: immer dabei, egal welche Reihen gewählt sind.

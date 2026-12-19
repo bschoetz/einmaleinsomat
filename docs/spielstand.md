@@ -27,5 +27,8 @@ Oberste Regel: Der Spielstand darf nie kaputtgehen. Alles liegt im
 - `days[tag].f` fehlt in älteren Ständen und wird dann weggelassen. Eine ältere
   App-Version entfernt das Feld beim Speichern; es fehlt dann nur der Vergleich
   mit früher, keine Übungsdaten.
+- Seit Build 23 braucht „flott“ zwei Zeiten. Ältere Stände zeigen danach einmalig weniger flotte
+  Felder; die Zeiten selbst bleiben erhalten. `days[tag].f` von davor ist nach der alten Regel
+  gezählt, der Vergleich mit früher kann deshalb eine Weile fehlen.
 - Die Sicherungen liegen im selben Browser. Gegen gelöschte Website-Daten oder
   ein verlorenes Handy hilft nur „Exportieren“.
