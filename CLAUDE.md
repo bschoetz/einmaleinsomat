@@ -1,0 +1,104 @@
+# Einmal-Eins-O-Mat – Arbeitsnotizen für Claude
+
+Einmaleins-Trainer als eine einzige `index.html` (Vanilla JS, keine Abhängigkeiten,
+kein Build). Ein Grundschulkind übt damit am Handy; ein Elternteil (der Nutzer)
+schaut in die Auswertung. Fachliche Logik, Bedienung und Stolperfallen stehen in
+`README.md` – vor jeder Änderung lesen und danach mitpflegen.
+
+## Was dem Nutzer wichtig ist (in dieser Reihenfolge)
+
+1. **Der Spielstand darf nie kaputtgehen.** Wörtliche Vorgabe. Jede Änderung an
+   `load()`, `save()`, `validate()`, Import, Sicherung oder am Datenformat darauf
+   prüfen: Was passiert mit einem bestehenden Stand? Im Zweifel nicht speichern,
+   statt etwas zu überschreiben. Altstände müssen ohne Verlust geladen werden
+   (Test „Altstand bleibt beim Laden vollständig erhalten“ erweitern, wenn sich
+   das Format ändert; `VERSION` nur mit Migration anheben, sonst verwirft
+   `validate()` den Stand).
+2. **Mobile first.** Zielgerät: Handy, Firefox für Android, Hochformat. Der
+   Übungsbildschirm muss ohne Scrollen passen (ab 320×560).
+3. **Eingabe muss flutschen**, weil die Antwortzeit gemessen wird: eigener
+   Ziffernblock, `pointerdown`, keine OK-Taste in den Rechenmodi, kein sichtbarer
+   Timer, kein Zeitdruck.
+4. Keine ungefragten Extras (keine Töne, Punkte, Streaks, Profile). Vorschläge
+   nennen, aber erst nach einem Ja bauen.
+
+## Arbeitsweise
+
+- Sprache: Deutsch, auch UI-Texte (echte Umlaute), Commit-Messages ohne Umlaute.
+- Nach jeder Änderung: Selbsttest ausführen und committen (kein Remote, kein Push).
+  `chromium --headless --dump-dom "file://$PWD/index.html?test"` → „N Tests ok“.
+- Neue Logik als reine Funktion schreiben und im Selbsttest (`runTests()`) abdecken.
+- Sichtbare Änderungen headless rendern und ansehen (360×640), nie ein sichtbares
+  Fenster öffnen. Chromium lässt sich per CDP mit Touch-Emulation steuern;
+  Firefox nur per `--headless --screenshot` mit eigenem `--profile --no-remote`
+  (Screenshot entsteht beim load-Event; für Abläufe ein Skript vor `</body>`
+  injizieren).
+- Der Nutzer wünscht für größere Änderungen: Konzept → Opus baut → Review durch
+  Opus-Agents. Reviews ausdrücklich an Opus-Subagents geben, wenn er es verlangt.
+- Deployment macht der Nutzer selbst: Er lädt `index.html` nach
+  `https://example.org/` hoch (Apache, kein Cache-Control).
+  Was live ist, lässt sich prüfen: Datei per `curl` holen und mit `git show
+  <commit>:index.html` vergleichen. Die Testseite live: `…/einmaleinsomat/?test`.
+- Es können Commits von anderen Sitzungen dazukommen (z. B. `2213d44`, `c03b570`). Vor dem
+  Arbeiten `git log` ansehen und fremde Änderungen als gewollt behandeln.
+
+## Aufbau von index.html
+
+- `<style>`: Farben als CSS-Variablen (hell/dunkel), ein Abschnitt je Bildschirm.
+- Vier Bildschirme als `<section class="screen">`: `#start`, `#quiz`, `#end`, `#stats`.
+  In `#quiz` gibt es zwei Eingabeblöcke: `#pad` (Ziffern) und `#tpad` (Teiler).
+- Icons: SVG-Sammlung (`<symbol id="i-…">`) direkt nach `<body>`, eingebunden per
+  `<svg class="ic"><use href="#i-…"/></svg>`; Modus-Knöpfe und Tabs nutzen
+  Textzeichen (×, ÷, ∣). Knöpfe haben Text plus Icon, Zahlenknöpfe nur die Zahl.
+  Favicon als Data-URL im `<head>`.
+- Skript in drei Teilen:
+  - **Reine Logik:** `parts`, `label`, `solved`, `tol`, `level`, `buildPool`,
+    `pick`, `nextTask`, `schedule`, `isPause`, `record`, `press`, `sameSet`,
+    `activeMs`, `groupSessions`, `practiceSums`, `stateSize`, `validate`.
+  - **Speicher:** `load`, `save`, `backupDaily`, `keepBefore`, Schalter
+    `readFailed` (Schlüssel-Tabelle in der README, Abschnitt „Spielstand und Schutz“).
+  - **Oberfläche:** `startRound` → `ask` → `key`/`tkey` → `judge` → `complete`
+    → `finish`; `renderStats`, `renderDetail`; `init` hängt alle Listener an.
+- Lerneinheiten per Schlüssel: `m:a:b` (Mal, a ≤ b), `d:p:t` (p geteilt durch t),
+  `t:N` (Teiler von N). `ALL` listet alle, `VALID` prüft beim Laden.
+- Sitzung = kompaktes Array `[start, ende, aktive ms, Aufgaben, richtig, abgebrochen]`.
+
+## Bewusste Entscheidungen (nicht „reparieren“)
+
+- Modus wird bei jedem Laden auf „Beides“ gesetzt (`init`, Commit `2213d44`,
+  vom Nutzer): damit nicht unbemerkt nur Mal geübt wird.
+- Nur „langsam“ belegt Fokus-Plätze, sonst rücken nie neue Aufgaben nach.
+- Kein `navigator.storage.persist()` und kein `Array.prototype.at()`.
+- Übungszeiten werden nur für die Anzeige zusammengefasst (< 15 min Abstand);
+  gespeichert bleiben Einzelrunden, die Dauer ist die Summe der aktiven Zeiten.
+- Schwellen (3 s / 5 s, 50/30/20, Zuschläge) sind Faustregeln aus der Recherche.
+
+## Vorgeschichte, die man kennen sollte
+
+- 19.12.2026: Auf dem Handy (Firefox Android) war nach einem Upload mehrfach die
+  Auswertung leer bzw. die App reagierte nicht; `?test` lief, ein Firefox-Neustart
+  brachte alles zurück. Nie reproduziert. Verdacht: Browser-Speicher klemmte
+  nach dem Neuladen (möglicher Auslöser `storage.persist()`), nicht bewiesen.
+  Folge: Lesefehler-Sperre (`readFailed`), tägliche Sicherung, Aufheben
+  unlesbarer Stände. Wenn es wieder auftritt: fragen, ob die rote Warnung auf
+  dem Startbildschirm erscheint (ja = Speicher-Theorie bestätigt).
+- Das Projekt lag anfangs versehentlich in `~/Github/linux/einmaleinsomat` und
+  wurde hierher umgezogen; es gehört nicht ins Dotfiles-Repo.
+
+## Reviews bisher
+
+- 19.12.2026, zwei Opus-Reviews nach dem Teiler-Einbau. Logik/Spielstand fand
+  die Lücken zweiter Tab, fälschlich leeres Lesen, voller Speicher, veraltete
+  App-Version (behoben in `6bb016e`); Eingabe/Bedienung fand nur Kosmetik.
+  Nachstell-Skripte lagen im Sitzungs-Scratchpad und sind nicht im Repo.
+
+## Offen / nie geprüft
+
+- Speicherpfade (`load`, `save`, Sicherung, Import) haben keinen Test im Repo.
+- Querformat ist nicht gestaltet; bei 320 px Breite wird es eng.
+
+- Echte Geräte: alles ist nur headless (Chromium mit Touch-Emulation, Desktop-
+  Firefox) getestet, nie auf echtem Android oder iOS.
+- Export/Import mit echter Datei auf dem Handy.
+- Vorschlag ohne Antwort: kleine Versionsangabe in der Auswertung, um zu sehen,
+  welcher Stand auf dem Handy läuft.
