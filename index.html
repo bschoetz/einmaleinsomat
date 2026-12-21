@@ -764,7 +764,7 @@ td small { color: var(--soft); }
   <header>
     <button id="helpBack" class="plain" aria-label="Zurück">←</button>
     <h2>Hilfe</h2>
-    <p id="build" class="muted">Build 44<br>21.12.2026, 08:53</p>
+    <p id="build" class="muted">Build 46<br>21.12.2026, 09:53</p>
   </header>
   <!-- Ufer und Schnabeltier kopiert init() hierher, wie auf dem Start. -->
   <div class="ufer"><p class="blase">Hallo! So übst du hier das Einmaleins.</p></div>
@@ -809,20 +809,20 @@ td small { color: var(--soft); }
       </tbody>
     </table>
     <p>Bei Teilern gibt es 1 s mehr für jede Zahl, die außer der 1 anzutippen ist. Die Grenzen sind Faustregeln.</p>
-    <p><b>Es zählt der mittlere Wert der letzten 5 Zeiten, ein Fehler gilt als 15 s.</b> Beispiel 7 · 8: Aus 3,1 · Fehler · 2,9 · 3,3 · 3,0 s wird 3,1 s, also flott. Ein einzelner Fehler schadet hier nicht. Bei neuen Aufgaben mit wenigen Zeiten wiegt er schwerer.</p>
-    <p><b>Flott wird eine Aufgabe frühestens mit der zweiten gewerteten Zeit.</b> Eine einzelne schnelle Antwort kann Glück sein und zählt erst als fast flott, auch wenn der Wert schon gut ist.</p>
+    <p><b>Es zählt der mittlere Wert der letzten 5 Zeiten, ein Fehler gilt als 15 s.</b> Beispiel 7 · 8: Aus 3,1 · Fehler · 2,9 · 3,3 · 3,0 s wird 3,1 s. Flott ist sie trotzdem noch nicht, siehe nächster Absatz.</p>
+    <p><b>Flott wird eine Aufgabe frühestens mit der zweiten gewerteten Zeit, und nur, wenn unter den letzten 5 Zeiten kein Fehler ist.</b> Eine einzelne schnelle Antwort kann Glück sein, und ein Fehler zeigt, dass die Aufgabe noch nicht sicher sitzt. Bis dahin zählt sie als fast flott, auch wenn der Wert schon gut ist.</p>
     <p><b>Pausen:</b> Bei einer richtigen Antwort wird die Zeit verworfen, wenn die App im Hintergrund war oder es auffällig lange gedauert hat. Die Aufgabe kommt dann später noch mal. Auffällig heißt: über 10 s und mehr als dreimal so lang wie üblich, bei neuen Aufgaben über 60 s plus Zuschlag wie in der Tabelle, und das nur beim ersten Mal. Danach zählt auch eine so lange Zeit. Ist die Wiederholung in derselben Runde wieder so langsam, zählt sie ebenfalls.</p>
   </details>
   <details>
     <summary>Was drankommt</summary>
-    <p>Etwa die Hälfte sind die drei langsamsten Aufgaben; gibt es weniger langsame, rücken neue nach. Rund 30 % sind weitere langsame und mittlere, 20 % schnelle, vor allem lange nicht geübte. Fehlt eine Gruppe, springt eine andere ein. Für die Auswahl reicht schon eine schnelle Zeit: Die Aufgabe gehört dann zu den schnellen und kommt nicht gleich gehäuft wieder, auch wenn ihr Feld erst fast flott ist. Unter den schnellen kommt sie aber eher dran, damit sie ihre zweite Zeit bekommt. Sind mehr als 66 % der Felder einer Rechenart flott, kommen deren fast flotte Felder deutlich häufiger, damit das Bild fertig wird.</p>
+    <p>Rund 35 % sind die drei langsamsten Aufgaben, 25 % neue, zufällig aus allen gewählten Reihen (nicht erst die leichten), 20 % weitere langsame und mittlere, 20 % schnelle, vor allem lange nicht geübte. Fehlt eine Gruppe, springen zuerst die langsamsten ein, dann neue. Für die Auswahl reicht schon eine schnelle Zeit: Die Aufgabe gehört dann zu den schnellen und kommt nicht gleich gehäuft wieder, auch wenn ihr Feld erst fast flott ist. Unter den schnellen kommt sie aber eher dran, damit sie ihre zweite Zeit bekommt. Sind mehr als 66 % der Felder einer Rechenart flott, kommen deren fast flotte Felder deutlich häufiger, damit das Bild fertig wird.</p>
     <p><b>Nach einem Fehler</b> kommt die Aufgabe nach 2 anderen wieder (ohne Wertung) und nach 6 anderen noch einmal (mit Wertung), solange die Runde läuft.</p>
     <p><b>Beides:</b> Eine Geteilt-Aufgabe kommt erst, wenn die passende Mal-Aufgabe mittel oder schnell ist: 56 : 7 also erst, wenn 7 · 8 mindestens fast flott ist. Nach jedem Neuladen steht die App wieder auf „Beides“.</p>
     <p><b>Primzahlen über 10</b> sind bei Teiler immer dabei, egal welche Reihen gewählt sind, aber höchstens eine in 10 Aufgaben. Nach einem Fehler kommt sie deshalb erst 10 Aufgaben später wieder.</p>
   </details>
   <details>
     <summary>Wenn ein Feld zurückfällt</summary>
-    <p>Das Bild zeigt den aktuellen Stand, nicht den besten. Liegen fünf Zeiten vor, fällt eine flotte Aufgabe erst zurück, wenn drei davon zu langsam oder falsch waren. Sie steigt genauso wieder auf.</p>
+    <p>Das Bild zeigt den aktuellen Stand, nicht den besten. Ein Fehler macht eine flotte Aufgabe wieder fast flott; flott wird sie erst wieder, wenn er nach fünf weiteren Antworten aus den letzten 5 Zeiten heraus ist. Angefangen (langsam) wird sie, wenn der mittlere Wert über die Grenze steigt, also bei drei Fehlern unter den letzten fünf.</p>
     <p>7 · 8 und 8 · 7 sind eine Aufgabe, füllen im Bild aber zwei Felder und steigen oder fallen gemeinsam.</p>
   </details>
   <details>
@@ -847,7 +847,6 @@ td small { color: var(--soft); }
 <script>
 'use strict';
 // ---------- Reine Logik ----------
-const ORDER = [2, 5, 10, 1, 3, 4, 6, 7, 8, 9];
 const MIN_LEN = 10, STORE = 'einmaleinsomat', BACKUP = STORE + '.sicherung', VERSION = 1, DAYS_KEPT = 60, SESS_KEPT = 10000;
 const ALL = [];
 for (let a = 1; a <= 10; a++) for (let b = a; b <= 10; b++) ALL.push(`m:${a}:${b}`);
@@ -890,12 +889,13 @@ function median(arr) {
   return s.length % 2 ? s[m] : (s[m - 1] + s[m]) / 2;
 }
 const value = rec => rec ? median(rec.times) : null;
-// Stufe allein nach der Zeit; danach wählt pick() aus.
+// Stufe nach der Zeit; danach wählt pick() aus. Schnell nur ohne Fehler (15 s) unter den letzten 5 Zeiten:
+// Sonst blieb eine Aufgabe mit zwei Fehlern im Fenster flott (Nachrechnung vom 21.12.2026).
 function tempo(key, rec) {
   const v = value(rec);
   if (v == null) return 'neu';
   const add = tol(key);
-  return v > 5000 + add ? 'langsam' : v >= 3000 + add ? 'mittel' : 'schnell';
+  return v > 5000 + add ? 'langsam' : v >= 3000 + add || rec.times.includes(15000) ? 'mittel' : 'schnell';
 }
 // Angezeigte Stufe: eine einzelne schnelle Zeit kann Glück sein, darum zählt sie erst als mittel.
 function level(key, rec) {
@@ -917,11 +917,6 @@ function buildPool(units, s) {
     return l === 'mittel' || l === 'schnell';
   });
 }
-const rank = key => Math.min(...parts(key).rows.map(r => ORDER.indexOf(r)));
-function byOrder(x, y) {
-  const a = parts(x), b = parts(y);
-  return rank(x) - rank(y) || (a.kind === 't' ? a.n - b.n : a.kind === 'm' ? a.answer - b.answer || a.b - b.b : a.p - b.p || a.t - b.t);
-}
 
 // wiederholt: Wiedervorlage nach einer Pause. Ist es wieder so langsam, war es keine Pause, sondern die Aufgabe ist verlernt.
 // Bei neuen Aufgaben wird nur die erste lange Zeit verworfen: Wer immer so lange rechnet, käme sonst nie voran.
@@ -930,7 +925,9 @@ function isPause(ms, wasHidden, rec, extra = 0, wiederholt = false) {
   return wasHidden || !wiederholt && (v != null ? ms > 10000 && ms > 3 * v : !rec?.paused && ms > 60000 + extra);
 }
 
-// ~50 % Fokus, ~30 % übrige langsam/mittel, ~20 % schnell; leere Töpfe: Fokus → mittel → schnell → neu.
+// ~35 % Fokus (die 3 langsamsten), ~25 % neu (zufällig aus allen gewählten Reihen), ~20 % übrige langsam/mittel, ~20 % schnell.
+// Leere Töpfe: Fokus → neu → mittel → schnell. Neue kamen früher der Reihe nach (2, 5, 10, 1 …) und nur über die
+// Fokus-Plätze; so kamen viele Runden lang nur leichte Aufgaben (echte Nutzung, 21.12.2026).
 function pick(units, pool, recent, rnd, now) {
   const free = pool.filter(k => !recent.includes(k));
   const cand = new Set(free.length ? free : pool);
@@ -940,19 +937,18 @@ function pick(units, pool, recent, rnd, now) {
   const lv = k => (fast.includes(k[0]) ? level : tempo)(k, units[k]);
   const slow = pool.filter(k => lv(k) === 'langsam' || lv(k) === 'mittel')
     .sort((x, y) => value(units[y]) - value(units[x]));
-  const fresh = pool.filter(k => lv(k) === 'neu').sort(byOrder);
-  // Nur "langsam" belegt Fokus-Plätze: dauerhaft mittlere Aufgaben würden sonst neue für immer aussperren.
+  const fresh = pool.filter(k => lv(k) === 'neu');
+  // Nur "langsam" belegt Fokus-Plätze: dauerhaft mittlere Aufgaben würden sonst den Fokus für immer belegen.
   const focus = slow.filter(k => lv(k) === 'langsam').slice(0, 3);
-  focus.push(...fresh.slice(0, 3 - focus.length));
   const pots = {
     fokus: focus.filter(k => cand.has(k)),
     mittel: slow.filter(k => !focus.includes(k) && cand.has(k)),
     schnell: pool.filter(k => lv(k) === 'schnell' && cand.has(k)),
-    neu: fresh.filter(k => !focus.includes(k) && cand.has(k)),
+    neu: fresh.filter(k => cand.has(k)),
   };
   const r = rnd();
-  const first = r < 0.5 ? 'fokus' : r < 0.8 ? 'mittel' : 'schnell';
-  const name = [first, 'fokus', 'mittel', 'schnell', 'neu'].find(n => pots[n].length);
+  const first = r < 0.35 ? 'fokus' : r < 0.6 ? 'neu' : r < 0.8 ? 'mittel' : 'schnell';
+  const name = [first, 'fokus', 'neu', 'mittel', 'schnell'].find(n => pots[n].length);
   const pot = pots[name];
   if (name !== 'schnell') return pot[Math.floor(rnd() * pot.length)];
   // Lange nicht geübte kommen eher dran, und solche mit erst einer Zeit viermal so oft: Ihnen fehlt die zweite bis flott.
@@ -1752,6 +1748,8 @@ function runTests() {
   ok(level('m:7:8', rec([5400])) === 'mittel' && level('m:7:8', rec([5600])) === 'langsam', 'Tippzuschlag langsam');
   ok(level('d:56:7', rec([3400])) === 'mittel', 'Geteilt einstellig ohne Zuschlag');
   ok(level('m:2:3', rec([1000, 9000, 2000])) === 'schnell', 'Stufe nach Median');
+  ok(level('m:2:3', rec([1000, 15000, 1000, 1000, 1000])) === 'mittel' && level('m:2:3', rec([1000, 1000, 1000, 1000, 1000])) === 'schnell'
+    && level('m:2:3', rec([1000, 15000, 15000, 15000, 1000])) === 'langsam', 'flott nur ohne Fehler unter den letzten 5');
   ok(level('m:2:3', einmal(1000)) === 'mittel' && level('m:2:3', rec([1000, 1000])) === 'schnell' && level('m:2:3', einmal(9000)) === 'langsam', 'Stufe schnell erst ab zwei Zeiten');
   ok(buildPool({ 'm:2:3': einmal(1000) }, { mode: 'beides', rows: all }).includes('d:6:2'), 'Beides: eine schnelle Zeit schaltet Geteilt frei');
 
@@ -1785,8 +1783,11 @@ function runTests() {
     recent = [k, ...recent].slice(0, 2);
   }
   ok(!repeat, 'keine Wiederholung in den letzten 2');
-  ok(hits / 10000 > 0.44 && hits / 10000 < 0.56, `Fokus-Anteil ~50 % (ist ${(hits / 100).toFixed(1)} %)`);
-  ok(['m:1:2', 'm:2:2', 'm:2:3'].includes(pick({}, pool, [], seeded(1), 0)), 'neue Einheiten beginnen mit Reihe 2');
+  // 35 % Fokus, dazu die 25 % für Neues, weil es hier nichts Neues gibt.
+  ok(hits / 10000 > 0.54 && hits / 10000 < 0.66, `Fokus-Anteil ~60 % ohne neue Aufgaben (ist ${(hits / 100).toFixed(1)} %)`);
+  rnd = seeded(1); const neuGezogen = new Set();
+  for (let i = 0; i < 300; i++) neuGezogen.add(pick({}, pool, [], rnd, 0));
+  ok(neuGezogen.size > 45 && neuGezogen.has('m:7:8') && neuGezogen.has('m:9:9'), `neue Aufgaben zufällig aus allen Reihen, nicht erst die leichten (${neuGezogen.size} von 55)`);
   ok(['m:2:2', 'm:1:2'].includes(pick({}, ['m:1:2', 'm:2:2'], ['m:1:2', 'm:2:2'], seeded(3), 0)), 'zu kleiner Pool: Wiederholung erlaubt');
   const mid = { 'm:3:7': rec([4000]), 'm:4:8': rec([4000]), 'm:6:9': rec([4000]) };
   rnd = seeded(5); let fresh = 0;

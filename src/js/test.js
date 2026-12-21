@@ -27,6 +27,8 @@ function runTests() {
   ok(level('m:7:8', rec([5400])) === 'mittel' && level('m:7:8', rec([5600])) === 'langsam', 'Tippzuschlag langsam');
   ok(level('d:56:7', rec([3400])) === 'mittel', 'Geteilt einstellig ohne Zuschlag');
   ok(level('m:2:3', rec([1000, 9000, 2000])) === 'schnell', 'Stufe nach Median');
+  ok(level('m:2:3', rec([1000, 15000, 1000, 1000, 1000])) === 'mittel' && level('m:2:3', rec([1000, 1000, 1000, 1000, 1000])) === 'schnell'
+    && level('m:2:3', rec([1000, 15000, 15000, 15000, 1000])) === 'langsam', 'flott nur ohne Fehler unter den letzten 5');
   ok(level('m:2:3', einmal(1000)) === 'mittel' && level('m:2:3', rec([1000, 1000])) === 'schnell' && level('m:2:3', einmal(9000)) === 'langsam', 'Stufe schnell erst ab zwei Zeiten');
   ok(buildPool({ 'm:2:3': einmal(1000) }, { mode: 'beides', rows: all }).includes('d:6:2'), 'Beides: eine schnelle Zeit schaltet Geteilt frei');
 
@@ -60,8 +62,11 @@ function runTests() {
     recent = [k, ...recent].slice(0, 2);
   }
   ok(!repeat, 'keine Wiederholung in den letzten 2');
-  ok(hits / 10000 > 0.44 && hits / 10000 < 0.56, `Fokus-Anteil ~50 % (ist ${(hits / 100).toFixed(1)} %)`);
-  ok(['m:1:2', 'm:2:2', 'm:2:3'].includes(pick({}, pool, [], seeded(1), 0)), 'neue Einheiten beginnen mit Reihe 2');
+  // 35 % Fokus, dazu die 25 % für Neues, weil es hier nichts Neues gibt.
+  ok(hits / 10000 > 0.54 && hits / 10000 < 0.66, `Fokus-Anteil ~60 % ohne neue Aufgaben (ist ${(hits / 100).toFixed(1)} %)`);
+  rnd = seeded(1); const neuGezogen = new Set();
+  for (let i = 0; i < 300; i++) neuGezogen.add(pick({}, pool, [], rnd, 0));
+  ok(neuGezogen.size > 45 && neuGezogen.has('m:7:8') && neuGezogen.has('m:9:9'), `neue Aufgaben zufällig aus allen Reihen, nicht erst die leichten (${neuGezogen.size} von 55)`);
   ok(['m:2:2', 'm:1:2'].includes(pick({}, ['m:1:2', 'm:2:2'], ['m:1:2', 'm:2:2'], seeded(3), 0)), 'zu kleiner Pool: Wiederholung erlaubt');
   const mid = { 'm:3:7': rec([4000]), 'm:4:8': rec([4000]), 'm:6:9': rec([4000]) };
   rnd = seeded(5); let fresh = 0;

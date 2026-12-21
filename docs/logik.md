@@ -22,13 +22,16 @@
   | Teiler von 12 (4 anzukreuzen) | unter 7 s | 7–9 s | über 9 s |
   | Primzahl über 10 | unter 8 s | 8–10 s | über 10 s |
 
-- „Schnell“ (flott) gibt es erst ab 2 gewerteten Zeiten, vorher höchstens „mittel“ (`level`).
+- „Schnell“ (flott) gibt es nur ohne Fehler unter den letzten 5 Zeiten (`tempo`, seit 21.12.2026: vorher blieb eine
+  Aufgabe mit zwei Fehlern im Fenster flott), und erst ab 2 gewerteten Zeiten, vorher höchstens „mittel“ (`level`).
   Die Auswahl richtet sich dagegen nur nach der Zeit (`tempo`), damit einmal schnell
   gelöste Aufgaben in der nächsten Runde nicht gehäuft wiederkommen. Ausnahme: Sind über 66 % der
   Felder einer Rechenart flott (gezählt am ganzen Bild, egal welche Reihen gewählt sind), gilt dort
   auch für die Auswahl `level`, damit die letzten gelben Felder bald drankommen.
-- Auswahl: ca. 50 % Fokus (die 3 langsamsten, aufgefüllt mit neuen Aufgaben in
-  Reihenfolge 2, 5, 10, 1, 3, 4, 6, 7, 8, 9), 30 % übrige langsame und mittlere, 20 % schnelle
+- Auswahl: ca. 35 % Fokus (die 3 langsamsten), 25 % neue (zufällig aus allen gewählten Reihen), 20 % übrige
+  langsame und mittlere, 20 % schnelle; leere Töpfe: Fokus, dann neu, dann mittel, dann schnell. Bis 21.12.2026
+  füllten neue nur die Fokus-Plätze, in der Reihenfolge 2, 5, 10, 1, 3 …; in echter Nutzung kamen so viele Runden
+  lang nur leichte Aufgaben. Schnelle
   (lange nicht geübte bevorzugt, solche mit erst einer Zeit vierfach gewichtet, damit das Bild
   nicht zu langsam wächst). Gezogen wird nie eine der letzten 2 Aufgaben;
   nur die Wiedervorlage oder ein zu kleiner Vorrat kann eine davon bringen.

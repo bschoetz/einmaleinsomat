@@ -95,8 +95,8 @@ wieder bei 23, also nie löschen. Zu welchem Commit eine Nummer gehört:
 - Das Einmaleins-Bild misst seinen Platz mit Container-Abfragen (`cqw`/`cqh`, Firefox ab 110, Chrome ab 105);
   ältere Browser zeigen es kleiner. `#bildInfo` hält immer zwei Zeilen frei, sonst ändert das Bild
   beim Antippen seine Größe.
-- Nur „langsam“ belegt Fokus-Plätze. Würde „mittel“ mitzählen, kämen bei drei
-  dauerhaft mittleren Aufgaben nie neue nach.
+- Nur „langsam“ belegt Fokus-Plätze. Würde „mittel“ mitzählen, wäre der Fokus bei drei dauerhaft mittleren
+  Aufgaben für immer belegt. Neue Aufgaben haben seit 21.12.2026 einen eigenen Topf.
 - Die Schwellen (3 s, 5 s, 50/30/20, Zuschläge) sind Praxis-Faustregeln, keine
   Studienwerte.
 - Der Tagesverlauf behält 60 Tage, die Sitzungsliste 10000 Einträge.

@@ -87,7 +87,14 @@ Dateiliste in `docs/entwicklung.md`, Abschnitt „Dateien“.
 
 - Modus wird bei jedem Laden auf „Beides“ gesetzt (`init`, Commit `2213d44`,
   vom Nutzer): damit nicht unbemerkt nur Mal geübt wird.
-- Nur „langsam“ belegt Fokus-Plätze, sonst rücken nie neue Aufgaben nach.
+- Nur „langsam“ belegt Fokus-Plätze, sonst wäre der Fokus dauerhaft belegt.
+- Flott nur ohne Fehler unter den letzten 5 Zeiten, und neue Aufgaben in einem eigenen Topf (25 %, zufällig aus allen
+  gewählten Reihen) statt der Reihe nach über die Fokus-Plätze (21.12.2026, vom Nutzer gewählt nach Nachrechnung mit
+  echten Daten und der Vergleichsseite `entwurf/bewertung/`). Leere Töpfe: Fokus → neu → mittel → schnell; die Simulation
+  des Agents hatte „neu“ zuletzt, dann kamen am Anfang zu drei Vierteln schon gekonnte leichte Aufgaben.
+  Simuliert (Kind wie in den Daten, Beides, 40er-Runden): leichte Aufgaben in Runde 1–5 45 % statt 100 %, alle 55 Mal-
+  Aufgaben nach 26 Runden statt nie in 30; eine nicht gekonnte Aufgabe fällt nach 3 statt 16 Runden, ein Kind mit 10 %
+  Ausrutschern bleibt zu 96 % flott. Preis: das Bild wächst langsamer (46 statt 57 flotte Mal-Felder nach 22 Runden).
 - Flott erst ab 2 gewerteten Zeiten (19.12.2026, vom Nutzer gewählt). `pick()` nimmt trotzdem `tempo`
   statt `level`: Vorgabe des Nutzers, Runde 2 soll nicht wieder die Aufgaben aus Runde 1 bringen
   (simuliert, Kind kann alles: mit `level` rund 41 % Wiederholung, mit `tempo` unverändert rund 30 %).
@@ -178,8 +185,7 @@ Dateiliste in `docs/entwicklung.md`, Abschnitt „Dateien“.
   Lösung vorgeschlagen; vor einem Umbau den Nutzer fragen.
 - Zweiter Tab und die Knöpfe für Import, Zurückholen und Löschen haben keinen Test im Repo (`load`, `save`, `ersetze` und
   tägliche Sicherung schon; Import, Löschen und Vorigen Stand zurückholen prüft `entwurf/pruefung/`).
-- Sind drei Aufgaben langsam und keine mittel oder schnell, kommen nur diese drei (Fokus-Regel). Simuliert: 200 Antworten
-  zu je 22 s, nur 3 verschiedene Aufgaben. Ob dann neue nachrücken sollen, entscheidet der Nutzer.
+- Die neue Auswahl (21.12.2026) mit einem echten Kind beobachten: Wird es zu schwer, weil gleich schwere Reihen kommen?
 - Querformat ist nicht gestaltet (Sprechblase verdeckt Tasten); bei 320 px Breite wird es eng.
 - `entwurf/` (Entwürfe, UX-Konzept, Prüfwerkzeug) liegt nur auf dem Rechner des Nutzers, ohne Sicherung.
 - Echte Geräte: alles ist nur headless (Chromium mit Touch-Emulation, Desktop-

@@ -1,5 +1,4 @@
 // ---------- Reine Logik ----------
-const ORDER = [2, 5, 10, 1, 3, 4, 6, 7, 8, 9];
 const MIN_LEN = 10, STORE = 'einmaleinsomat', BACKUP = STORE + '.sicherung', VERSION = 1, DAYS_KEPT = 60, SESS_KEPT = 10000;
 const ALL = [];
 for (let a = 1; a <= 10; a++) for (let b = a; b <= 10; b++) ALL.push(`m:${a}:${b}`);
@@ -42,12 +41,13 @@ function median(arr) {
   return s.length % 2 ? s[m] : (s[m - 1] + s[m]) / 2;
 }
 const value = rec => rec ? median(rec.times) : null;
-// Stufe allein nach der Zeit; danach wählt pick() aus.
+// Stufe nach der Zeit; danach wählt pick() aus. Schnell nur ohne Fehler (15 s) unter den letzten 5 Zeiten:
+// Sonst blieb eine Aufgabe mit zwei Fehlern im Fenster flott (Nachrechnung vom 21.12.2026).
 function tempo(key, rec) {
   const v = value(rec);
   if (v == null) return 'neu';
   const add = tol(key);
-  return v > 5000 + add ? 'langsam' : v >= 3000 + add ? 'mittel' : 'schnell';
+  return v > 5000 + add ? 'langsam' : v >= 3000 + add || rec.times.includes(15000) ? 'mittel' : 'schnell';
 }
 // Angezeigte Stufe: eine einzelne schnelle Zeit kann Glück sein, darum zählt sie erst als mittel.
 function level(key, rec) {
@@ -69,11 +69,6 @@ function buildPool(units, s) {
     return l === 'mittel' || l === 'schnell';
   });
 }
-const rank = key => Math.min(...parts(key).rows.map(r => ORDER.indexOf(r)));
-function byOrder(x, y) {
-  const a = parts(x), b = parts(y);
-  return rank(x) - rank(y) || (a.kind === 't' ? a.n - b.n : a.kind === 'm' ? a.answer - b.answer || a.b - b.b : a.p - b.p || a.t - b.t);
-}
 
 // wiederholt: Wiedervorlage nach einer Pause. Ist es wieder so langsam, war es keine Pause, sondern die Aufgabe ist verlernt.
 // Bei neuen Aufgaben wird nur die erste lange Zeit verworfen: Wer immer so lange rechnet, käme sonst nie voran.
@@ -82,7 +77,9 @@ function isPause(ms, wasHidden, rec, extra = 0, wiederholt = false) {
   return wasHidden || !wiederholt && (v != null ? ms > 10000 && ms > 3 * v : !rec?.paused && ms > 60000 + extra);
 }
 
-// ~50 % Fokus, ~30 % übrige langsam/mittel, ~20 % schnell; leere Töpfe: Fokus → mittel → schnell → neu.
+// ~35 % Fokus (die 3 langsamsten), ~25 % neu (zufällig aus allen gewählten Reihen), ~20 % übrige langsam/mittel, ~20 % schnell.
+// Leere Töpfe: Fokus → neu → mittel → schnell. Neue kamen früher der Reihe nach (2, 5, 10, 1 …) und nur über die
+// Fokus-Plätze; so kamen viele Runden lang nur leichte Aufgaben (echte Nutzung, 21.12.2026).
 function pick(units, pool, recent, rnd, now) {
   const free = pool.filter(k => !recent.includes(k));
   const cand = new Set(free.length ? free : pool);
@@ -92,19 +89,18 @@ function pick(units, pool, recent, rnd, now) {
   const lv = k => (fast.includes(k[0]) ? level : tempo)(k, units[k]);
   const slow = pool.filter(k => lv(k) === 'langsam' || lv(k) === 'mittel')
     .sort((x, y) => value(units[y]) - value(units[x]));
-  const fresh = pool.filter(k => lv(k) === 'neu').sort(byOrder);
-  // Nur "langsam" belegt Fokus-Plätze: dauerhaft mittlere Aufgaben würden sonst neue für immer aussperren.
+  const fresh = pool.filter(k => lv(k) === 'neu');
+  // Nur "langsam" belegt Fokus-Plätze: dauerhaft mittlere Aufgaben würden sonst den Fokus für immer belegen.
   const focus = slow.filter(k => lv(k) === 'langsam').slice(0, 3);
-  focus.push(...fresh.slice(0, 3 - focus.length));
   const pots = {
     fokus: focus.filter(k => cand.has(k)),
     mittel: slow.filter(k => !focus.includes(k) && cand.has(k)),
     schnell: pool.filter(k => lv(k) === 'schnell' && cand.has(k)),
-    neu: fresh.filter(k => !focus.includes(k) && cand.has(k)),
+    neu: fresh.filter(k => cand.has(k)),
   };
   const r = rnd();
-  const first = r < 0.5 ? 'fokus' : r < 0.8 ? 'mittel' : 'schnell';
-  const name = [first, 'fokus', 'mittel', 'schnell', 'neu'].find(n => pots[n].length);
+  const first = r < 0.35 ? 'fokus' : r < 0.6 ? 'neu' : r < 0.8 ? 'mittel' : 'schnell';
+  const name = [first, 'fokus', 'neu', 'mittel', 'schnell'].find(n => pots[n].length);
   const pot = pots[name];
   if (name !== 'schnell') return pot[Math.floor(rnd() * pot.length)];
   // Lange nicht geübte kommen eher dran, und solche mit erst einer Zeit viermal so oft: Ihnen fehlt die zweite bis flott.
