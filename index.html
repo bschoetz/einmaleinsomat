@@ -764,7 +764,7 @@ td small { color: var(--soft); }
   <header>
     <button id="helpBack" class="plain" aria-label="Zurück">←</button>
     <h2>Hilfe</h2>
-    <p id="build" class="muted">Build 42<br>21.12.2026, 08:18</p>
+    <p id="build" class="muted">Build 43<br>21.12.2026, 08:41</p>
   </header>
   <!-- Ufer und Schnabeltier kopiert init() hierher, wie auf dem Start. -->
   <div class="ufer"><p class="blase">Hallo! So übst du hier das Einmaleins.</p></div>
@@ -1290,8 +1290,8 @@ function spieleKlang(richtig) {
     if (data.settings.stumm || !klangCtx) return;
     if (klangCtx.state !== 'running') klangCtx.resume(); // nach dem Hintergrund oft angehalten
     const t = klangCtx.currentTime + 0.01;
-    if (richtig) [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => marimba(t + i * 0.06, f, 0.21)); // C E G C nach oben
-    else [329.63, 261.63].forEach((f, i) => marimba(t + i * 0.14, f, 0.25)); // E, C nach unten
+    if (richtig) [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => marimba(t + i * 0.06, f, 0.19)); // C E G C nach oben
+    else [329.63, 261.63].forEach((f, i) => marimba(t + i * 0.14, f, 0.225)); // E, C nach unten
   } catch (e) { console.error(e); }
 }
 function zeigeTonKnopf() {
