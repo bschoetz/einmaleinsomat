@@ -137,10 +137,14 @@ function init() {
     ersetzeStand(v);
   });
   $('undo').addEventListener('click', () => {
-    let v = null;
-    try { v = parseStored(localStorage.getItem(STORE + '.vorher')); } catch {}
-    if (!v) return alert('Der vorige Stand ist nicht lesbar.');
-    if (confirm('Den aufgehobenen Stand von vor dem Importieren, Zurückholen oder Löschen wieder einsetzen? Er ersetzt den aktuellen.')) ersetzeStand(v);
+    const staende = vorigeStaende();
+    if (!staende.length) return alert('Der vorige Stand ist nicht lesbar.');
+    // Zwei aufgehobene Stände (größter und kleinerer): nacheinander anbieten, der zuletzt geübte zuerst.
+    for (const [i, s] of staende.entries()) {
+      const wann = s.wann ? `zuletzt geübt am ${ddmm(s.wann)}` : 'ohne Übungen';
+      const weiter = i < staende.length - 1 ? ' „Abbrechen“ zeigt den anderen aufgehobenen Stand.' : '';
+      if (confirm(`Stand ${wann}, ${s.n} Antworten, wieder einsetzen? Er ersetzt den aktuellen.${weiter}`)) return ersetzeStand(s.v);
+    }
   });
   $('wipe').addEventListener('click', () => {
     if (confirm('Wirklich alle Übungsdaten löschen?')) ersetzeStand(empty());

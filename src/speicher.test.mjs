@@ -16,7 +16,7 @@ export function testSpeicher(code) {
       setItem(k, v) { if (!app.schreibbar) throw Error('voll'); app.inhalt[k] = String(v); },
     };
     const teile = new Function('localStorage', 'toast', `'use strict';${code}
-      data = load(); return { data, save, ersetze, empty, dayKey, gesperrt: () => readFailed, umfang: () => stateSize(data) };`)(localStorage, () => {});
+      data = load(); return { data, save, ersetze, vorigeStaende, empty, dayKey, gesperrt: () => readFailed, umfang: () => stateSize(data) };`)(localStorage, () => {});
     return Object.assign(app, teile);
   };
   const stand = (anzahl, rest) => JSON.stringify({ v: 1, settings: { mode: 'beides', rows: [2, 5], len: 20 },
@@ -80,6 +80,10 @@ export function testSpeicher(code) {
   const neuanfang = starte({ [STORE]: stand(3), [BACKUP]: stand(3), [TAG]: heute, [VORHER]: stand(9) });
   neuanfang.ersetze(neuanfang.empty());
   gleich([neuanfang.inhalt[VORHER], neuanfang.inhalt[VORHER + '.klein']], [stand(9), stand(3)], 'kleinerer Stand kommt nach .vorher.klein statt verloren zu gehen');
+  const geuebt = (n, wann) => JSON.stringify({ ...JSON.parse(stand(n)), sessions: [[wann - 9e4, wann, 88000, 20, 18, 0]] });
+  const zwei = starte({ [STORE]: raw, [VORHER]: geuebt(9, 1797700000000), [VORHER + '.klein']: geuebt(3, 1797800000000) });
+  gleich(zwei.vorigeStaende().map(s => [s.n, s.wann]), [[3, 1797800000000], [9, 1797700000000]], 'Vorigen Stand zurückholen: beide angeboten, der zuletzt geübte zuerst');
+  gleich(starte({ [STORE]: raw }).vorigeStaende(), [], 'ohne aufgehobenen Stand nichts anzubieten');
   const kurz = starte({ [STORE]: raw, [BACKUP]: stand(2), [TAG]: heute }, { lesbar: false });
   gleich([kurz.ersetze(JSON.parse(stand(2))), kurz.inhalt[STORE], kurz.gesperrt()], [false, raw, true], 'solange Lesen scheitert, wird nichts ersetzt');
   kurz.lesbar = true;

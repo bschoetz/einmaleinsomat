@@ -35,6 +35,15 @@ function ersetze(neu) {
   save();
   return true;
 }
+// Für „Vorigen Stand zurückholen“: die aufgehobenen Stände (.vorher, .vorher.klein), der zuletzt geübte zuerst.
+function vorigeStaende() {
+  const out = [];
+  for (const k of ['.vorher', '.vorher.klein']) try {
+    const v = parseStored(localStorage.getItem(STORE + k)), u = v && Object.values(v.units);
+    if (v) out.push({ v, wann: Math.max(0, ...v.sessions.map(s => s[1]), ...u.map(x => x.last)), n: u.reduce((s, x) => s + x.n, 0) });
+  } catch {}
+  return out.sort((a, b) => b.wann - a.wann);
+}
 function load() {
   let raw = null, ok = null;
   // Lesefehler ist nicht "kein Spielstand": dann wird in diesem Seitenaufruf nie gespeichert,

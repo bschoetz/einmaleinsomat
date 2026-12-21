@@ -53,7 +53,7 @@
   - Tagesverlauf: die letzten 7 Tage mit Aufgaben, Anteil richtig, mittlerer Zeit, Übungsdauer.
     Beide Listen wachsen mit „Mehr anzeigen“.
   - Daten: Exportieren, Importieren, Sicherung zurückholen, Vorigen Stand zurückholen (der Stand von vor
-    Import, Zurückholen oder Löschen; erst dann sichtbar), Alles löschen.
+    Import, Zurückholen oder Löschen; erst dann sichtbar; bei zwei aufgehobenen Ständen fragt es nach, welcher), Alles löschen.
 - „Hilfe“ (am Start der Knopf „?“ unten rechts): oben fürs Kind, ohne Sekunden; darunter
   aufklappbar für Eltern mit den Regeln der Wertung. Wer Grenzen oder Regeln in
   `logik.js` ändert, muss die Texte in `src/hilfe.html` mitziehen.

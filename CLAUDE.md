@@ -98,7 +98,8 @@ Dateiliste in `docs/entwicklung.md`, Abschnitt „Dateien“.
 - Die Wiederholung nach einer verworfenen Zeit zählt in derselben Runde immer, außer die App war im Hintergrund
   (19.12.2026, vom Nutzer bestätigt): sonst blieben verlernte Aufgaben für immer flott.
 - `.vorher` behält den größten Stand, nicht den letzten (19.12.2026, vom Nutzer bestätigt, siehe `docs/spielstand.md`);
-  ein kleinerer ersetzter Stand kommt nach `.vorher.klein` (Fable-Review 21.12.2026).
+  ein kleinerer ersetzter Stand kommt nach `.vorher.klein` (Fable-Review 21.12.2026). Liegen beide bereit, bietet
+  „Vorigen Stand zurückholen“ beide nacheinander an, der zuletzt geübte zuerst (21.12.2026, vom Nutzer gewünscht).
 - Über 66 % flotte Felder einer Rechenart: `pick()` nimmt dort `level` statt `tempo` (19.12.2026, Vorgabe
   des Nutzers: die letzten gelben Felder kamen kaum noch dran).
 - Zurück-Geste (19.12.2026, vom Nutzer gewählt): beendet die Runde wie ✕, ohne Rückfrage. `show()` hält

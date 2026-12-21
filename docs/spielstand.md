@@ -12,7 +12,7 @@ Oberste Regel: Der Spielstand darf nie kaputtgehen. Alles liegt im
 | `einmaleinsomat.sicherung.ersetzt` | Tag des letzten Imports, Zurückholens oder Löschens, bis zur nächsten Sicherung |
 | `einmaleinsomat.sicherung.alt` | die Sicherung davor |
 | `einmaleinsomat.vorher` | größter Stand, der durch Import, Zurückholen oder Löschen ersetzt wurde („Vorigen Stand zurückholen“) |
-| `einmaleinsomat.vorher.klein` | zuletzt ersetzter Stand, wenn er kleiner war als der in `.vorher`; nur über die Entwicklerwerkzeuge erreichbar |
+| `einmaleinsomat.vorher.klein` | zuletzt ersetzter Stand, wenn er kleiner war als der in `.vorher`; ebenfalls über „Vorigen Stand zurückholen“ |
 | `einmaleinsomat.unlesbar.<Länge>` | aufgehobener Stand, den die App nicht lesen konnte |
 
 - Tägliche Sicherung: beim ersten Laden und beim ersten Rundenstart des Tages.
@@ -25,7 +25,9 @@ Oberste Regel: Der Spielstand darf nie kaputtgehen. Alles liegt im
 - In `.vorher` verdrängt ein kleinerer Stand nie einen größeren. „Vorigen Stand zurückholen“ holt also den
   größten aufgehobenen Stand, nicht immer den letzten. Ein kleinerer ersetzter Stand landet in `.vorher.klein`,
   sonst wäre z. B. das Kind nach einem Neuanfang und einem Fehltipp auf „Alles löschen“ ganz weg.
-- `.sicherung.alt`, `.vorher.klein` und `.unlesbar.<Länge>` sind in der App nicht erreichbar, nur über die Entwicklerwerkzeuge.
+  Liegen beide bereit, fragt „Vorigen Stand zurückholen“ nach (`vorigeStaende()`): zuerst der zuletzt geübte,
+  mit Datum und Zahl der Antworten, nach „Abbrechen“ der andere.
+- `.sicherung.alt` und `.unlesbar.<Länge>` sind in der App nicht erreichbar, nur über die Entwicklerwerkzeuge.
 - Lesefehler-Sperre: Wirft der Browser beim Lesen einen Fehler, fehlt der Stand
   oder ist er unlesbar, obwohl eine Sicherung da ist, oder lässt sich ein unlesbarer Stand nicht
   aufheben, zeigt der Start eine rote Warnung. Dann startet keine Runde und es
