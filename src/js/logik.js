@@ -264,6 +264,7 @@ function validate(o) {
       mode: ['mal', 'div', 'beides', 'teiler'].includes(s.mode) ? s.mode : 'mal',
       rows: rows.length ? rows.sort((a, b) => a - b) : [1, 2, 3, 4, 5, 6, 7, 8, 9, 10],
       len: Number.isInteger(s.len) && s.len >= MIN_LEN && s.len <= 100 ? s.len : 20,
+      ...(s.stumm === true && { stumm: true }), // nur „aus“ wird gespeichert, sonst änderte schon das Laden alte Stände
     },
     units: {}, days: {},
     sessions: (Array.isArray(o.sessions) ? o.sessions : [])

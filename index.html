@@ -303,6 +303,7 @@ td small { color: var(--soft); }
 #help details tr > :first-child { padding-inline: 0; }
 @media (max-width: 340px) { #help details table, #help details th, #help details th small { font-size: 11.5px; } }
 #help a { color: var(--teal); }
+#help #ton { align-self: start; }
 
 #toast {
   position: fixed; left: 50%; bottom: max(16px, env(safe-area-inset-bottom)); transform: translateX(-50%);
@@ -758,7 +759,7 @@ td small { color: var(--soft); }
   <header>
     <button id="helpBack" class="plain" aria-label="Zurück">←</button>
     <h2>Hilfe</h2>
-    <p id="build" class="muted">Build 32<br>19.12.2026, 23:13</p>
+    <p id="build" class="muted">Build 34<br>21.12.2026, 07:56</p>
   </header>
   <!-- Ufer und Schnabeltier kopiert init() hierher, wie auf dem Start. -->
   <div class="ufer"><p class="blase">Hallo! So übst du hier das Einmaleins.</p></div>
@@ -772,6 +773,8 @@ td small { color: var(--soft); }
   </ol>
   <p><b>Etwas war falsch?</b> Nicht schlimm. Das Schnabeltier zeigt dir die Lösung. Du tippst sie einmal ab und weiter geht's. Die Aufgabe kommt später wieder dran.</p>
   <p><b>Das Schnabeltier</b> freut sich, wenn es gleich beim ersten Mal stimmt. Nach einem Fehler ist es traurig, bis du die Lösung eingetippt hast. Dann zwinkert es dir zu.</p>
+  <p><b>Töne:</b> Stimmt es gleich beim ersten Mal, klingt eine kleine Marimba nach oben. Nach einem Fehler klingen zwei tiefere Töne.</p>
+  <button id="ton" class="plain" aria-pressed="true">♪ Töne an</button>
 
   <h3>Teiler</h3>
   <p>Du siehst eine Zahl. Tipp alle Zahlen an, durch die du sie ohne Rest teilen kannst, und dann auf „Fertig“. Die 1 ist schon an. Bei der 12 sind es 1, 2, 3, 4 und 6.</p>
@@ -1105,6 +1108,7 @@ function validate(o) {
       mode: ['mal', 'div', 'beides', 'teiler'].includes(s.mode) ? s.mode : 'mal',
       rows: rows.length ? rows.sort((a, b) => a - b) : [1, 2, 3, 4, 5, 6, 7, 8, 9, 10],
       len: Number.isInteger(s.len) && s.len >= MIN_LEN && s.len <= 100 ? s.len : 20,
+      ...(s.stumm === true && { stumm: true }), // nur „aus“ wird gespeichert, sonst änderte schon das Laden alte Stände
     },
     units: {}, days: {},
     sessions: (Array.isArray(o.sessions) ? o.sessions : [])
@@ -1244,11 +1248,48 @@ function setzeTier(name) { // '' = Ruhe
   if (TIER_MS[name]) tierTimer = setTimeout(setzeTier, TIER_MS[name] + 30, '');
 }
 
+// Töne bei richtig und falsch: Marimba, im Browser erzeugt (Vorlage: entwurf/sounds/, Paar 3).
+// Reine Zierde wie das Schnabeltier: Ein Fehler hier darf die Runde nie anhalten.
+let klangCtx = null;
+// Nur aus einem Klick heraus aufrufen (Los!, Nochmal, Schalter): Vorher lässt der Browser keinen Ton zu.
+function klangWecken() {
+  try {
+    if (data.settings.stumm) return;
+    klangCtx ??= new AudioContext();
+    if (klangCtx.state !== 'running') klangCtx.resume();
+  } catch (e) { console.error(e); }
+}
+function marimba(t, f, laut) { // Grundton plus kurzer, heller Anschlag bei der vierfachen Frequenz
+  for (const [mal, dauer, l] of [[1, 0.28, laut], [4, 0.05, laut * 0.3]]) {
+    const osc = klangCtx.createOscillator(), g = klangCtx.createGain();
+    osc.frequency.value = f * mal;
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.exponentialRampToValueAtTime(l, t + 0.005);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + 0.005 + dauer);
+    osc.connect(g).connect(klangCtx.destination);
+    osc.start(t); osc.stop(t + dauer + 0.06);
+  }
+}
+function spieleKlang(richtig) {
+  try {
+    if (data.settings.stumm || !klangCtx) return;
+    if (klangCtx.state !== 'running') klangCtx.resume(); // nach dem Hintergrund oft angehalten
+    const t = klangCtx.currentTime + 0.01;
+    if (richtig) [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => marimba(t + i * 0.06, f, 0.21)); // C E G C nach oben
+    else [329.63, 261.63].forEach((f, i) => marimba(t + i * 0.14, f, 0.25)); // E, C nach unten
+  } catch (e) { console.error(e); }
+}
+function zeigeTonKnopf() {
+  $('ton').setAttribute('aria-pressed', !data.settings.stumm);
+  $('ton').textContent = data.settings.stumm ? '♪ Töne aus' : '♪ Töne an';
+}
+
 // Rundenzustand
 let Q = null;
 const PRELL_MS = 300; // der zweite Tipp eines Doppeltipps auf "Los!" trifft sonst eine Taste und zählt als Antwort
 const prellt = (c, ts) => Q.i === 0 && c.phase === 'ask' && ts - c.start < PRELL_MS;
 function startRound() {
+  klangWecken(); // läuft im Klick auf Los! oder Nochmal; erst danach darf ein Ton kommen
   backupDaily(); // auch bei tagelang offenem Tab
   if (readFailed) return alert('Der Spielstand konnte nicht gelesen werden. Bitte den Browser ganz schließen und neu öffnen.');
   Q = { len: data.settings.len, i: 0, queue: [], recent: [], results: [], before: {}, cur: null, start: Date.now(), hidden: [], sess: null };
@@ -1341,6 +1382,7 @@ function judge(c, ok, ts) {
     if (!ok) schedule(Q, c.key, 'wrong');
     if (ok) return complete(c);
     save();
+    spieleKlang(false);
     c.phase = 'fix';
     $('quiz').classList.add('fix');
     zeigeTier('traurig'); // bis die richtige Lösung eingegeben ist
@@ -1353,6 +1395,7 @@ function judge(c, ok, ts) {
     return falscheEingabe(c, `Tipp die ${c.answer} einmal ab.`);
   }
   if (ok) return complete(c);
+  spieleKlang(false);
   if (c.want && isPrim(c.key)) return; // die Erklärung zur Primzahl bleibt stehen
   if (c.want) { $('hint').textContent = 'Noch nicht ganz: grün umrandete antippen, rote wieder weg.'; return renderT(); }
   falscheEingabe(c, `Noch nicht. Tipp die ${c.answer}.`);
@@ -1370,6 +1413,7 @@ function complete(c) {
   Q.sess.splice(0, 6, Q.start, now, activeMs(Q.start, now, Q.hidden), Q.i, Q.results.filter(r => r.ok).length, +(Q.i < Q.len)); // bis zur letzten Aufgabe gilt sie als abgebrochen
   save();
   zeigeTier(c.firstTry ? 'freude' : 'mut');
+  if (c.firstTry) spieleKlang(true); // wie der Jubel nur auf Anhieb, nicht nach dem Abtippen
   // Während des Blitzes werden Eingaben ignoriert, damit nichts in die nächste Aufgabe rutscht.
   setTimeout(() => {
     $('quiz').classList.remove('ok');
@@ -1554,7 +1598,11 @@ function init() {
   $('toStats').addEventListener('click', openStats);
   $('toDaten').addEventListener('click', () => { openStats(); $('daten').scrollIntoView(); });
   $('back').addEventListener('click', () => show('start'));
-  $('toHelp').addEventListener('click', () => { show('help'); $('help').scrollTop = 0; });
+  $('toHelp').addEventListener('click', () => { zeigeTonKnopf(); show('help'); $('help').scrollTop = 0; });
+  $('ton').addEventListener('click', () => {
+    if (data.settings.stumm) delete data.settings.stumm; else data.settings.stumm = true;
+    save(); zeigeTonKnopf(); klangWecken(); spieleKlang(true); // zum Anhören beim Einschalten
+  });
   $('helpBack').addEventListener('click', () => show('start'));
   $('more').addEventListener('click', () => { sessShown += 30; renderStats(); });
   $('moreDays').addEventListener('click', () => { daysShown += 30; renderStats(); });
@@ -1830,6 +1878,7 @@ function runTests() {
   ok(neu && ['units', 'days', 'sessions'].every(k => JSON.stringify(neu[k]) === JSON.stringify(alt[k]))
     && neu.settings.mode === 'beides' && neu.settings.rows.join() === '2,5,10' && neu.settings.len === 20, 'Altstand bleibt beim Laden vollständig erhalten');
   ok(JSON.stringify(parseStored(JSON.stringify(neu))) === JSON.stringify(neu), 'Laden und Speichern verändert den Stand nicht');
+  ok(validate({ v: 1, settings: { stumm: true } }).settings.stumm === true && !('stumm' in validate({ v: 1, settings: { stumm: 'ja' } }).settings) && !('stumm' in empty().settings), 'Töne: nur „aus“ wird gespeichert');
   const len = x => validate({ v: 1, settings: { len: x } }).settings.len;
   ok(len(10) === 10 && len(30) === 30 && len(9) === 20 && len('30') === 20 && len(undefined) === 20, 'Rundenlänge: Minimum 10, sonst Standard 20');
   ok(JSON.stringify([Date.now(), Date.now(), 1234567, 20, 20, 0]).length < 100, 'Sitzung < 100 Bytes');

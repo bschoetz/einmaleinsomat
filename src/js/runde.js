@@ -3,6 +3,7 @@ let Q = null;
 const PRELL_MS = 300; // der zweite Tipp eines Doppeltipps auf "Los!" trifft sonst eine Taste und zählt als Antwort
 const prellt = (c, ts) => Q.i === 0 && c.phase === 'ask' && ts - c.start < PRELL_MS;
 function startRound() {
+  klangWecken(); // läuft im Klick auf Los! oder Nochmal; erst danach darf ein Ton kommen
   backupDaily(); // auch bei tagelang offenem Tab
   if (readFailed) return alert('Der Spielstand konnte nicht gelesen werden. Bitte den Browser ganz schließen und neu öffnen.');
   Q = { len: data.settings.len, i: 0, queue: [], recent: [], results: [], before: {}, cur: null, start: Date.now(), hidden: [], sess: null };
@@ -95,6 +96,7 @@ function judge(c, ok, ts) {
     if (!ok) schedule(Q, c.key, 'wrong');
     if (ok) return complete(c);
     save();
+    spieleKlang(false);
     c.phase = 'fix';
     $('quiz').classList.add('fix');
     zeigeTier('traurig'); // bis die richtige Lösung eingegeben ist
@@ -107,6 +109,7 @@ function judge(c, ok, ts) {
     return falscheEingabe(c, `Tipp die ${c.answer} einmal ab.`);
   }
   if (ok) return complete(c);
+  spieleKlang(false);
   if (c.want && isPrim(c.key)) return; // die Erklärung zur Primzahl bleibt stehen
   if (c.want) { $('hint').textContent = 'Noch nicht ganz: grün umrandete antippen, rote wieder weg.'; return renderT(); }
   falscheEingabe(c, `Noch nicht. Tipp die ${c.answer}.`);
@@ -124,6 +127,7 @@ function complete(c) {
   Q.sess.splice(0, 6, Q.start, now, activeMs(Q.start, now, Q.hidden), Q.i, Q.results.filter(r => r.ok).length, +(Q.i < Q.len)); // bis zur letzten Aufgabe gilt sie als abgebrochen
   save();
   zeigeTier(c.firstTry ? 'freude' : 'mut');
+  if (c.firstTry) spieleKlang(true); // wie der Jubel nur auf Anhieb, nicht nach dem Abtippen
   // Während des Blitzes werden Eingaben ignoriert, damit nichts in die nächste Aufgabe rutscht.
   setTimeout(() => {
     $('quiz').classList.remove('ok');

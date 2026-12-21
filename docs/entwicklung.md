@@ -25,6 +25,7 @@ Alle Pfade ab dem Hauptordner des Repos.
   - `speicher.js` – Laden, Speichern, Sicherung, Ersetzen
   - `oberflaeche.js` – Hilfsfunktionen, Bildschirmwechsel, Startbildschirm
   - `tier.js` – Steuerung des Schnabeltiers
+  - `klang.js` – Töne bei richtig und falsch (Marimba, Web Audio)
   - `runde.js` – Übungsrunde
   - `bild.js` – Einmaleins-Bild und Rundenende
   - `auswertung.js` – Auswertung

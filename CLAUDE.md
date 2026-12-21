@@ -21,7 +21,7 @@ die passende Seite lesen und danach mitpflegen. Die `README.md` ist nur die kurz
 3. **Eingabe muss flutschen**, weil die Antwortzeit gemessen wird: eigener
    Ziffernblock, `pointerdown`, keine OK-Taste in den Rechenmodi, kein sichtbarer
    Timer, kein Zeitdruck.
-4. Keine ungefragten Extras (keine Töne, Punkte, Streaks, Profile). Vorschläge
+4. Keine ungefragten Extras (keine Punkte, Streaks, Profile; Töne gibt es seit 21.12.2026 auf Wunsch des Kindes). Vorschläge
    nennen, aber erst nach einem Ja bauen.
 
 ## Arbeitsweise
@@ -76,7 +76,7 @@ Dateiliste in `docs/entwicklung.md`, Abschnitt „Dateien“.
     fürs Bild `felder`, `flottAlle`, `bilanz`, `neueReihen`, `fazit`, `damals`, `startText`.
   - **Speicher** (`speicher.js`): `load`, `save`, `backupDaily`, `ersetze` (einziger Weg, den ganzen Stand auszutauschen), `stateSize`, Schalter
     `readFailed` (Schlüssel-Tabelle in `docs/spielstand.md`).
-  - **Oberfläche:** `oberflaeche.js`: `show`, `toast`, `renderStart`; `tier.js`: `zeigeTier` (reine Zierde, ändert nie Wertung oder Daten); `runde.js`: `startRound` → `ask` → `key`/`tkey` → `judge` →
+  - **Oberfläche:** `oberflaeche.js`: `show`, `toast`, `renderStart`; `tier.js`: `zeigeTier` (reine Zierde, ändert nie Wertung oder Daten); `klang.js`: `klangWecken`, `spieleKlang` (ebenso Zierde); `runde.js`: `startRound` → `ask` → `key`/`tkey` → `judge` →
     `complete` → `finish`, `falscheEingabe` (rot stehen lassen); `bild.js`: `showBild`, `renderBild`, `tippBild`; `auswertung.js`: `openStats`, `renderStats`, `renderDetail`;
     `init.js`: `init` hängt alle Listener an.
 - Lerneinheiten per Schlüssel: `m:a:b` (Mal, a ≤ b), `d:p:t` (p geteilt durch t),
@@ -124,6 +124,11 @@ Dateiliste in `docs/entwicklung.md`, Abschnitt „Dateien“.
   Platz gewählt: Übung am Ufer über den Tasten, Start im Kopf (Sprechblase führt zum Bild).
 - Grüne Phase 500 ms und weiches Einblenden von Rot: Wunsch des Nutzers, war ihm zu „blitzig“. Die nächste
   Ziffer nach einem Fehler ist dagegen sofort türkis, sonst sähe sie kurz falsch aus.
+- Töne (21.12.2026, Wunsch des Kindes, vom Nutzer aus zehn Vorschlägen in `entwurf/sounds/` gewählt: Marimba). Im
+  Browser erzeugt, keine Tondateien. „Richtig“ nur auf Anhieb (wie der Jubel), „falsch“ bei jedem Fehler. Schalter in
+  der Hilfe, nicht im Übungsbildschirm (dort fehlt bei 320 px und 40 Punkten der Platz). Gespeichert wird nur
+  `settings.stumm: true`, damit Laden alte Stände nicht verändert. Der Ton ist erst nach einem Klick erlaubt,
+  darum weckt `startRound()` ihn bei „Los!“/„Nochmal“.
 - Name bleibt „Einmal-Eins-O-Mat“ („Ein-Mal-Eins-O-Mat“ wurde erwogen).
 - Nur dunkel, egal was das System vorgibt (Wunsch des Nutzers, 19.12.2026).
 
@@ -179,5 +184,6 @@ Dateiliste in `docs/entwicklung.md`, Abschnitt „Dateien“.
 - Link-Vorschau in echten Messengern.
 - Dem Kind einmal zusehen: Trifft es die Felder im Bild? Merkt es nach einem Fehler, was es getippt hat?
   Das entscheidet über die UX-Änderungen besser als jede Messung.
+- Töne auf echtem Handy: Lautstärke, Verzögerung, ob Firefox Android sie nach dem Hintergrund wieder zulässt.
 - Ob das Schnabeltier beim Rechnen ablenkt und ob die Zuschläge für Primzahlen passen:
   nach einigen Runden in der Auswertung nachsehen.

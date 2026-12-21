@@ -172,6 +172,7 @@ function runTests() {
   ok(neu && ['units', 'days', 'sessions'].every(k => JSON.stringify(neu[k]) === JSON.stringify(alt[k]))
     && neu.settings.mode === 'beides' && neu.settings.rows.join() === '2,5,10' && neu.settings.len === 20, 'Altstand bleibt beim Laden vollständig erhalten');
   ok(JSON.stringify(parseStored(JSON.stringify(neu))) === JSON.stringify(neu), 'Laden und Speichern verändert den Stand nicht');
+  ok(validate({ v: 1, settings: { stumm: true } }).settings.stumm === true && !('stumm' in validate({ v: 1, settings: { stumm: 'ja' } }).settings) && !('stumm' in empty().settings), 'Töne: nur „aus“ wird gespeichert');
   const len = x => validate({ v: 1, settings: { len: x } }).settings.len;
   ok(len(10) === 10 && len(30) === 30 && len(9) === 20 && len('30') === 20 && len(undefined) === 20, 'Rundenlänge: Minimum 10, sonst Standard 20');
   ok(JSON.stringify([Date.now(), Date.now(), 1234567, 20, 20, 0]).length < 100, 'Sitzung < 100 Bytes');

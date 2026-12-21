@@ -16,6 +16,8 @@
   (drei Varianten). Nach einem Fehler bleibt es traurig, bis die richtige Lösung
   eingegeben ist, dann zwinkert es mit Daumen hoch. Hinweise und die Lösung stehen
   in seiner Sprechblase. Bei „weniger Bewegung“ im System wechselt nur das Gesicht.
+- Töne (Marimba): bei einer Antwort, die auf Anhieb stimmt, vier Töne nach oben; bei jedem Fehler zwei
+  tiefere. Nach dem Abtippen der Lösung kein Ton. An- und ausschalten in der Hilfe (Knopf „♪ Töne an“ bzw. „aus“), Standard an.
 - Teiler: Zu einer Zahl alle Teiler von 1 bis 10 ankreuzen und „Fertig“ tippen;
   die 1 ist vorausgewählt. Bei einem Fehler sind die richtigen grün umrandet,
   falsch angekreuzte rot; das Kind stellt die richtige Auswahl ein.

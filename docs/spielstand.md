@@ -36,6 +36,7 @@ Oberste Regel: Der Spielstand darf nie kaputtgehen. Alles liegt im
 - Zweiter Tab: Speichert ein anderer Tab, lädt dieser neu, statt dessen Stand
   mit seinem älteren zu überschreiben. Dasselbe gilt, wenn der Browser die Seite per „Zurück“ aus seinem
   Zwischenspeicher (bfcache) holt: Dort kommen keine `storage`-Ereignisse an.
+- `settings.stumm: true` heißt Töne aus. Fehlt der Schlüssel, sind sie an; so ändert das Laden alte Stände nicht.
 - Einheiten mit unbekanntem Schlüssel bleiben beim Laden erhalten, damit eine
   ältere App-Version keine Daten einer neueren löscht.
 - `days[tag].f` fehlt in älteren Ständen und wird dann weggelassen. Eine ältere
