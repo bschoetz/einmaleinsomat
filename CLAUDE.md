@@ -67,7 +67,7 @@ Dateiliste in `docs/entwicklung.md`, Abschnitt „Dateien“.
   In `#quiz` gibt es zwei Eingabeblöcke: `#pad` (Ziffern) und `#tpad` (Teiler).
 - Icons: SVG-Sammlung (`<symbol id="i-…">`) direkt nach `<body>`, eingebunden per
   `<svg class="ic"><use href="#i-…"/></svg>`; Modus-Knöpfe und Tabs nutzen
-  Textzeichen (×, ÷, ∣). Knöpfe haben Text plus Icon, Zahlenknöpfe nur die Zahl.
+  Textzeichen (×, ÷, ∣). Knöpfe haben Text plus Icon, Zahlenknöpfe nur die Zahl; Ausnahme am Start unten: Töne (Note) und Hilfe („?“) nur als Symbol.
   Favicon als Data-URL im `<head>`.
 - Skript (`src/js/`):
   - **Reine Logik** (`logik.js`): `parts`, `label`, `solved`, `tol`, `tempo`, `level`, `buildPool`,
@@ -97,7 +97,8 @@ Dateiliste in `docs/entwicklung.md`, Abschnitt „Dateien“.
   des Nutzers): Bei einem langsam rechnenden Kind zählte sonst nie etwas.
 - Die Wiederholung nach einer verworfenen Zeit zählt in derselben Runde immer, außer die App war im Hintergrund
   (19.12.2026, vom Nutzer bestätigt): sonst blieben verlernte Aufgaben für immer flott.
-- `.vorher` behält den größten Stand, nicht den letzten (19.12.2026, vom Nutzer bestätigt, siehe `docs/spielstand.md`).
+- `.vorher` behält den größten Stand, nicht den letzten (19.12.2026, vom Nutzer bestätigt, siehe `docs/spielstand.md`);
+  ein kleinerer ersetzter Stand kommt nach `.vorher.klein` (Fable-Review 21.12.2026).
 - Über 66 % flotte Felder einer Rechenart: `pick()` nimmt dort `level` statt `tempo` (19.12.2026, Vorgabe
   des Nutzers: die letzten gelben Felder kamen kaum noch dran).
 - Zurück-Geste (19.12.2026, vom Nutzer gewählt): beendet die Runde wie ✕, ohne Rückfrage. `show()` hält
@@ -167,6 +168,8 @@ Dateiliste in `docs/entwicklung.md`, Abschnitt „Dateien“.
   leerer Start bei unlesbarem Stand trotz Sicherung, voriger Stand nicht erreichbar.
 - 19.12.2026, Fable-Audit danach: sechs Befunde, alle behoben. Der schwerste kam aus dem Audit-Commit `b4dad17`:
   „Sicherung zurückholen“ konnte einige Tage nach dem Löschen den alten Stand endgültig überschreiben.
+- 21.12.2026, Fable-Review von `93c64b4`, `2525ec3`, `0c8388c`: ein Befund am Spielstand (kleinerer Stand ging beim
+  Ersetzen verloren), behoben; Töne, Notenknopf, Tippsperre unauffällig.
 
 ## Offen / nie geprüft
 

@@ -26,7 +26,8 @@ function ersetze(neu) {
     const vorher = parseStored(localStorage.getItem(STORE + '.vorher'));
     if (raw && !alt) unlesbarAufheben(raw);
     // Ein kleinerer Stand verdrängt nie einen größeren, sonst wäre der nach zwei falschen Tipps weg.
-    if (alt && stateSize(alt) >= (vorher ? stateSize(vorher) : 1)) localStorage.setItem(STORE + '.vorher', raw);
+    // Er kommt dann nach .vorher.klein, damit auch ein Neuanfang nach dem Löschen nicht verloren geht.
+    if (alt && stateSize(alt)) localStorage.setItem(STORE + (vorher && stateSize(alt) < stateSize(vorher) ? '.vorher.klein' : '.vorher'), raw);
     localStorage.setItem(BACKUP + '.ersetzt', dayKey(Date.now()));
   } catch { return false; }
   readFailed = false;

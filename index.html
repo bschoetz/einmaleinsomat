@@ -764,7 +764,7 @@ td small { color: var(--soft); }
   <header>
     <button id="helpBack" class="plain" aria-label="Zurück">←</button>
     <h2>Hilfe</h2>
-    <p id="build" class="muted">Build 40<br>21.12.2026, 08:02</p>
+    <p id="build" class="muted">Build 41<br>21.12.2026, 08:16</p>
   </header>
   <!-- Ufer und Schnabeltier kopiert init() hierher, wie auf dem Start. -->
   <div class="ufer"><p class="blase">Hallo! So übst du hier das Einmaleins.</p></div>
@@ -1165,7 +1165,8 @@ function ersetze(neu) {
     const vorher = parseStored(localStorage.getItem(STORE + '.vorher'));
     if (raw && !alt) unlesbarAufheben(raw);
     // Ein kleinerer Stand verdrängt nie einen größeren, sonst wäre der nach zwei falschen Tipps weg.
-    if (alt && stateSize(alt) >= (vorher ? stateSize(vorher) : 1)) localStorage.setItem(STORE + '.vorher', raw);
+    // Er kommt dann nach .vorher.klein, damit auch ein Neuanfang nach dem Löschen nicht verloren geht.
+    if (alt && stateSize(alt)) localStorage.setItem(STORE + (vorher && stateSize(alt) < stateSize(vorher) ? '.vorher.klein' : '.vorher'), raw);
     localStorage.setItem(BACKUP + '.ersetzt', dayKey(Date.now()));
   } catch { return false; }
   readFailed = false;

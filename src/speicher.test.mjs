@@ -77,6 +77,9 @@ export function testSpeicher(code) {
   gleich([falsch.inhalt[STORE], falsch.inhalt[VORHER]], [stand(2), raw], 'kleinerer Stand verdrängt den aufgehobenen nicht');
   falsch.ersetze(JSON.parse(stand(9))); falsch.ersetze(falsch.empty());
   gleich(falsch.inhalt[VORHER], stand(9), 'größerer Stand wird aufgehoben');
+  const neuanfang = starte({ [STORE]: stand(3), [BACKUP]: stand(3), [TAG]: heute, [VORHER]: stand(9) });
+  neuanfang.ersetze(neuanfang.empty());
+  gleich([neuanfang.inhalt[VORHER], neuanfang.inhalt[VORHER + '.klein']], [stand(9), stand(3)], 'kleinerer Stand kommt nach .vorher.klein statt verloren zu gehen');
   const kurz = starte({ [STORE]: raw, [BACKUP]: stand(2), [TAG]: heute }, { lesbar: false });
   gleich([kurz.ersetze(JSON.parse(stand(2))), kurz.inhalt[STORE], kurz.gesperrt()], [false, raw, true], 'solange Lesen scheitert, wird nichts ersetzt');
   kurz.lesbar = true;
