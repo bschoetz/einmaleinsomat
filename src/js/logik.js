@@ -119,12 +119,13 @@ function nextTask(q, units, pool, rnd, now) {
     return t;
   }
   const prims = pool.filter(isPrim);
-  // Getrennt ziehen: in einem Topf kämen sie als "neu" zuletzt oder belegten gesperrt die Fokus-Plätze.
+  // Getrennt ziehen: im gemeinsamen Topf stünden sie bei "neu" zwischen den 55 Rechenaufgaben und kämen zu selten.
   if (prims.length && !(q.i - q.prim < PRIM_PAUSE) && rnd() < 0.15) {
     q.prim = q.i;
     pool = prims;
   } else if (prims.length) pool = pool.filter(k => !isPrim(k));
-  return { key: pick(units, pool, q.recent, rnd, now), scored: true };
+  // Wartende Wiedervorlagen mitsperren: sonst kommt eine Aufgabe regulär und gleich danach als Wiedervorlage.
+  return { key: pick(units, pool, [...q.recent, ...q.queue.map(e => e.key)], rnd, now), scored: true };
 }
 function schedule(q, key, why) {
   const nachPause = why === 'pause';
@@ -142,7 +143,7 @@ function record(data, key, res, now) {
   const u = data.units[key] ??= { times: [], n: 0, wrong: 0, paused: 0, last: 0 };
   u.last = now;
   if (res.correct && res.pause) { u.paused++; return; }
-  u.times = [...u.times, res.correct ? Math.round(res.ms) : 15000].slice(-5);
+  u.times = [...u.times, res.correct ? Math.min(14999, Math.round(res.ms)) : 15000].slice(-5);
   u.n++;
   if (!res.correct) u.wrong++;
   const d = data.days[dayKey(now)] ??= { n: 0, r: 0, t: [] };

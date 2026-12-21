@@ -117,7 +117,7 @@ Dateiliste in `docs/entwicklung.md`, Abschnitt „Dateien“.
 - Kein `navigator.storage.persist()` und kein `Array.prototype.at()`.
 - Übungszeiten werden nur für die Anzeige zusammengefasst (< 15 min Abstand);
   gespeichert bleiben Einzelrunden, die Dauer ist die Summe der aktiven Zeiten.
-- Schwellen (3 s / 5 s, 50/30/20, Zuschläge) sind Faustregeln aus der Recherche.
+- Schwellen (3 s / 5 s, 35/25/20/20, Zuschläge) sind Faustregeln aus der Recherche.
 - Einmaleins-Bild (19.12.2026, Konzept von Fable): eine Farbe statt Ampel, Sätze
   über Aufgaben statt Lob fürs Kind, kein „von 100“. Die Ampel bleibt der
   Auswertung (Elternsicht) vorbehalten. Sekunden sieht das Kind nur beim Tipp auf eine

@@ -49,7 +49,7 @@ Oberste Regel: Der Spielstand darf nie kaputtgehen. Alles liegt im
 - Seit Build 23 braucht „flott“ zwei Zeiten. Ältere Stände zeigen danach einmalig weniger flotte
   Felder; die Zeiten selbst bleiben erhalten. `days[tag].f` von davor ist nach der alten Regel
   gezählt, der Vergleich mit früher kann deshalb eine Weile fehlen.
-- Seit Build 45 ist „flott“ nur ohne Fehler unter den letzten 5 Zeiten. Ältere Stände zeigen danach einmalig weniger
+- Seit Build 46 ist „flott“ nur ohne Fehler unter den letzten 5 Zeiten. Ältere Stände zeigen danach einmalig weniger
   flotte Felder; die Zeiten bleiben erhalten, `days[tag].f` von davor ist nach der alten Regel gezählt.
 - Die Sicherungen liegen im selben Browser. Gegen gelöschte Website-Daten oder
   ein verlorenes Handy hilft nur „Exportieren“.

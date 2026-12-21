@@ -97,7 +97,7 @@ wieder bei 23, also nie löschen. Zu welchem Commit eine Nummer gehört:
   beim Antippen seine Größe.
 - Nur „langsam“ belegt Fokus-Plätze. Würde „mittel“ mitzählen, wäre der Fokus bei drei dauerhaft mittleren
   Aufgaben für immer belegt. Neue Aufgaben haben seit 21.12.2026 einen eigenen Topf.
-- Die Schwellen (3 s, 5 s, 50/30/20, Zuschläge) sind Praxis-Faustregeln, keine
+- Die Schwellen (3 s, 5 s, 35/25/20/20, Zuschläge) sind Praxis-Faustregeln, keine
   Studienwerte.
 - Der Tagesverlauf behält 60 Tage, die Sitzungsliste 10000 Einträge.
 - Bei 320 px Breite sind die Teiler-Tasten nur etwa 53 px breit, und der

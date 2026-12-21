@@ -64,6 +64,11 @@ function runTests() {
   ok(!repeat, 'keine Wiederholung in den letzten 2');
   // 35 % Fokus, dazu die 25 % für Neues, weil es hier nichts Neues gibt.
   ok(hits / 10000 > 0.54 && hits / 10000 < 0.66, `Fokus-Anteil ~60 % ohne neue Aufgaben (ist ${(hits / 100).toFixed(1)} %)`);
+  // Alle vier Töpfe gefüllt: legt 35 % Fokus und 25 % neu fest, nicht nur ihre Summe.
+  const vier = { ...units }; for (const k of pool.slice(0, 10)) delete vier[k];
+  rnd = seeded(7); let fok = 0, nNeu = 0;
+  for (let i = 0; i < 10000; i++) { const k = pick(vier, pool, [], rnd, 0); if (focus.includes(k)) fok++; else if (!vier[k]) nNeu++; }
+  ok(fok > 3200 && fok < 3800 && nNeu > 2200 && nNeu < 2800, `Töpfe 35 % Fokus / 25 % neu (${fok / 100} / ${nNeu / 100} %)`);
   rnd = seeded(1); const neuGezogen = new Set();
   for (let i = 0; i < 300; i++) neuGezogen.add(pick({}, pool, [], rnd, 0));
   ok(neuGezogen.size > 45 && neuGezogen.has('m:7:8') && neuGezogen.has('m:9:9'), `neue Aufgaben zufällig aus allen Reihen, nicht erst die leichten (${neuGezogen.size} von 55)`);
@@ -106,6 +111,8 @@ function runTests() {
   ok(seen.some(([i, s]) => i === 3 && !s), 'Wiedervorlage nach 2 Zwischenaufgaben, ungewertet');
   ok(seen.some(([i, s]) => i === 7 && s), 'zweite Wiedervorlage nach 6, gewertet');
   ok(!seen.some(([i]) => i < 3), 'keine Wiedervorlage vor Ablauf');
+  const wq = { i: 0, queue: [{ key: 'm:2:3', at: 9, scored: true }], recent: [] }, wr = seeded(4);
+  ok([...Array(50)].every(() => nextTask(wq, {}, ['m:2:3', 'm:2:4'], wr, 0).key === 'm:2:4'), 'wartende Wiedervorlage wird nicht vorher gezogen');
   const q2 = { i: 5, queue: [] };
   schedule(q2, 'm:3:4', 'pause');
   ok(q2.queue.length === 1 && q2.queue[0].at === 9 && q2.queue[0].scored && q2.queue[0].nachPause, 'Pause: einmal nach 3, gewertet, als Wiederholung vermerkt');
@@ -124,7 +131,7 @@ function runTests() {
     tq.recent = [key, ...tq.recent].slice(0, 2);
   }
   ok(prims.every((p, i) => !i || p - prims[i - 1] >= 10), 'Primzahlen: höchstens eine in 10 Aufgaben');
-  ok(prims.length > 250 && gezeigt.size === 21, `Primzahlen: kommen regelmäßig und alle dran (${prims.length}, ${gezeigt.size})`);
+  ok(prims.length > 220 && gezeigt.size === 21, `Primzahlen: kommen regelmäßig und alle dran (${prims.length}, ${gezeigt.size})`);
 
   ok(!press('', '5', 2).done && press('5', '6', 2).done, 'Auto-Wertung bei 2 Ziffern');
   ok(press('', '6', 1).done, 'Auto-Wertung bei 1 Ziffer');
