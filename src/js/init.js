@@ -41,10 +41,10 @@ function init() {
   $('toStats').addEventListener('click', openStats);
   $('toDaten').addEventListener('click', () => { openStats(); $('daten').scrollIntoView(); });
   $('back').addEventListener('click', () => show('start'));
-  $('toHelp').addEventListener('click', () => { zeigeTonKnopf(); show('help'); $('help').scrollTop = 0; });
+  $('toHelp').addEventListener('click', () => { show('help'); $('help').scrollTop = 0; });
   $('ton').addEventListener('click', () => {
     if (data.settings.stumm) delete data.settings.stumm; else data.settings.stumm = true;
-    save(); zeigeTonKnopf(); klangWecken(); spieleKlang(true); // zum Anhören beim Einschalten
+    save(); renderStart(); klangWecken(); spieleKlang(true); // zum Anhören beim Einschalten
   });
   $('helpBack').addEventListener('click', () => show('start'));
   $('more').addEventListener('click', () => { sessShown += 30; renderStats(); });

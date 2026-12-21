@@ -87,8 +87,11 @@ legend { font-size: 18px; font-weight: 800; margin-bottom: 8px; padding: 0; }
 .seg button[aria-pressed="true"], .chips button[aria-pressed="true"] {
   background: var(--teal); border-color: var(--teal); color: var(--bg);
 }
-.fuss { display: grid; grid-template-columns: 1fr auto; gap: 8px; margin-top: auto; }
+/* Töne und Hilfe nur als Symbol: Eine eigene Zeile für Töne passte nicht mehr ohne Scrollen auf den Start. */
+.fuss { display: grid; grid-template-columns: 1fr auto auto; gap: 8px; margin-top: auto; }
 .fuss .plain { padding: 0 14px; white-space: nowrap; }
+.fuss #ton, .fuss #toHelp { width: 52px; padding: 0; font-size: 22px; }
+#ton svg { width: 1.1em; height: 1.1em; margin: 0; }
 
 /* Übung */
 #quiz {
@@ -303,7 +306,6 @@ td small { color: var(--soft); }
 #help details tr > :first-child { padding-inline: 0; }
 @media (max-width: 340px) { #help details table, #help details th, #help details th small { font-size: 11.5px; } }
 #help a { color: var(--teal); }
-#help #ton { align-self: start; }
 
 #toast {
   position: fixed; left: 50%; bottom: max(16px, env(safe-area-inset-bottom)); transform: translateX(-50%);
@@ -559,6 +561,8 @@ td small { color: var(--soft); }
   <symbol id="i-down" viewBox="0 0 16 16"><path d="M7 1h2v7l2.5-2.5L13 7l-5 5-5-5 1.5-1.5L7 8zM2 13h12v2H2z"/></symbol>
   <symbol id="i-up" viewBox="0 0 16 16"><path d="M7 12h2V5l2.5 2.5L13 6 8 1 3 6l1.5 1.5L7 5zM2 13h12v2H2z"/></symbol>
   <symbol id="i-trash" viewBox="0 0 16 16"><path fill-rule="evenodd" d="M6 1h4l1 1h3v2H2V2h3zM3 5h10l-1 10H4zm3 2v6h1.2V7zm2.8 0v6H10V7z"/></symbol>
+  <symbol id="i-ton" viewBox="0 0 16 16"><path d="M6 2h6v3H7.5v7.5a2.5 2.5 0 1 1-1.5-2.3z"/></symbol>
+  <symbol id="i-stumm" viewBox="0 0 16 16"><path d="M6 2h6v3H7.5v7.5a2.5 2.5 0 1 1-1.5-2.3z"/><path d="M1.5 1.5l13 13" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
   <symbol id="i-more" viewBox="0 0 16 16"><path d="M2.5 5.5 4 4l4 4 4-4 1.5 1.5L8 11z"/></symbol>
 </svg>
 <section id="start" class="screen">
@@ -594,7 +598,8 @@ td small { color: var(--soft); }
   <button id="go" class="big"><svg class="ic" aria-hidden="true"><use href="#i-play"/></svg>Los!</button>
   <div class="fuss">
     <button id="toStats" class="plain"><svg class="ic" aria-hidden="true"><use href="#i-chart"/></svg>Auswertung</button>
-    <button id="toHelp" class="plain"><i class="ic" aria-hidden="true">?</i>Hilfe</button>
+    <button id="ton" class="plain" aria-label="Töne" aria-pressed="true"><svg class="ic" aria-hidden="true"><use href="#i-ton"/></svg></button>
+    <button id="toHelp" class="plain" aria-label="Hilfe">?</button>
   </div>
 </section>
 
@@ -759,7 +764,7 @@ td small { color: var(--soft); }
   <header>
     <button id="helpBack" class="plain" aria-label="Zurück">←</button>
     <h2>Hilfe</h2>
-    <p id="build" class="muted">Build 34<br>21.12.2026, 07:56</p>
+    <p id="build" class="muted">Build 40<br>21.12.2026, 08:02</p>
   </header>
   <!-- Ufer und Schnabeltier kopiert init() hierher, wie auf dem Start. -->
   <div class="ufer"><p class="blase">Hallo! So übst du hier das Einmaleins.</p></div>
@@ -773,8 +778,7 @@ td small { color: var(--soft); }
   </ol>
   <p><b>Etwas war falsch?</b> Nicht schlimm. Das Schnabeltier zeigt dir die Lösung. Du tippst sie einmal ab und weiter geht's. Die Aufgabe kommt später wieder dran.</p>
   <p><b>Das Schnabeltier</b> freut sich, wenn es gleich beim ersten Mal stimmt. Nach einem Fehler ist es traurig, bis du die Lösung eingetippt hast. Dann zwinkert es dir zu.</p>
-  <p><b>Töne:</b> Stimmt es gleich beim ersten Mal, klingt eine kleine Marimba nach oben. Nach einem Fehler klingen zwei tiefere Töne.</p>
-  <button id="ton" class="plain" aria-pressed="true">♪ Töne an</button>
+  <p><b>Töne:</b> Stimmt es gleich beim ersten Mal, klingt eine kleine Marimba nach oben. Nach einem Fehler klingen zwei tiefere Töne. Ausschalten kannst du sie auf dem Start mit dem Knopf mit der Note. Ist sie durchgestrichen, ist es still.</p>
 
   <h3>Teiler</h3>
   <p>Du siehst eine Zahl. Tipp alle Zahlen an, durch die du sie ohne Rest teilen kannst, und dann auf „Fertig“. Die 1 ist schon an. Bei der 12 sind es 1, 2, 3, 4 und 6.</p>
@@ -1220,6 +1224,7 @@ function renderStart() {
   $('toBild').innerHTML = startText(data.units).replace(/^\d+ Aufgaben?/, '<b>$&</b>');
   for (const b of $('mode').children) b.setAttribute('aria-pressed', b.dataset.mode === data.settings.mode);
   for (const b of $('len').children) b.setAttribute('aria-pressed', +b.dataset.len === data.settings.len);
+  zeigeTonKnopf();
   for (const b of $('rows').children) b.setAttribute('aria-pressed', data.settings.rows.includes(+b.dataset.row));
 }
 
@@ -1281,7 +1286,7 @@ function spieleKlang(richtig) {
 }
 function zeigeTonKnopf() {
   $('ton').setAttribute('aria-pressed', !data.settings.stumm);
-  $('ton').textContent = data.settings.stumm ? '♪ Töne aus' : '♪ Töne an';
+  $('ton').querySelector('use').setAttribute('href', data.settings.stumm ? '#i-stumm' : '#i-ton');
 }
 
 // Rundenzustand
@@ -1598,10 +1603,10 @@ function init() {
   $('toStats').addEventListener('click', openStats);
   $('toDaten').addEventListener('click', () => { openStats(); $('daten').scrollIntoView(); });
   $('back').addEventListener('click', () => show('start'));
-  $('toHelp').addEventListener('click', () => { zeigeTonKnopf(); show('help'); $('help').scrollTop = 0; });
+  $('toHelp').addEventListener('click', () => { show('help'); $('help').scrollTop = 0; });
   $('ton').addEventListener('click', () => {
     if (data.settings.stumm) delete data.settings.stumm; else data.settings.stumm = true;
-    save(); zeigeTonKnopf(); klangWecken(); spieleKlang(true); // zum Anhören beim Einschalten
+    save(); renderStart(); klangWecken(); spieleKlang(true); // zum Anhören beim Einschalten
   });
   $('helpBack').addEventListener('click', () => show('start'));
   $('more').addEventListener('click', () => { sessShown += 30; renderStats(); });

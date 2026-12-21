@@ -17,7 +17,8 @@
   eingegeben ist, dann zwinkert es mit Daumen hoch. Hinweise und die Lösung stehen
   in seiner Sprechblase. Bei „weniger Bewegung“ im System wechselt nur das Gesicht.
 - Töne (Marimba): bei einer Antwort, die auf Anhieb stimmt, vier Töne nach oben; bei jedem Fehler zwei
-  tiefere. Nach dem Abtippen der Lösung kein Ton. An- und ausschalten in der Hilfe (Knopf „♪ Töne an“ bzw. „aus“), Standard an.
+  tiefere. Nach dem Abtippen der Lösung kein Ton. An- und ausschalten am Start unten mit dem Notenknopf (durchgestrichen = aus), Standard an.
+- Untere Zeile am Start: „Auswertung“, Notenknopf, „?“ für die Hilfe.
 - Teiler: Zu einer Zahl alle Teiler von 1 bis 10 ankreuzen und „Fertig“ tippen;
   die 1 ist vorausgewählt. Bei einem Fehler sind die richtigen grün umrandet,
   falsch angekreuzte rot; das Kind stellt die richtige Auswahl ein.
@@ -53,7 +54,7 @@
     Beide Listen wachsen mit „Mehr anzeigen“.
   - Daten: Exportieren, Importieren, Sicherung zurückholen, Vorigen Stand zurückholen (der Stand von vor
     Import, Zurückholen oder Löschen; erst dann sichtbar), Alles löschen.
-- „Hilfe“ (am Start neben „Auswertung“): oben fürs Kind, ohne Sekunden; darunter
+- „Hilfe“ (am Start der Knopf „?“ unten rechts): oben fürs Kind, ohne Sekunden; darunter
   aufklappbar für Eltern mit den Regeln der Wertung. Wer Grenzen oder Regeln in
   `logik.js` ändert, muss die Texte in `src/hilfe.html` mitziehen.
   Rechts oben stehen Nummer und Zeit des Builds, also welche Version gerade läuft.

@@ -31,5 +31,5 @@ function spieleKlang(richtig) {
 }
 function zeigeTonKnopf() {
   $('ton').setAttribute('aria-pressed', !data.settings.stumm);
-  $('ton').textContent = data.settings.stumm ? '♪ Töne aus' : '♪ Töne an';
+  $('ton').querySelector('use').setAttribute('href', data.settings.stumm ? '#i-stumm' : '#i-ton');
 }

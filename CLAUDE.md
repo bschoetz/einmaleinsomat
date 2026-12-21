@@ -125,8 +125,9 @@ Dateiliste in `docs/entwicklung.md`, Abschnitt „Dateien“.
 - Grüne Phase 500 ms und weiches Einblenden von Rot: Wunsch des Nutzers, war ihm zu „blitzig“. Die nächste
   Ziffer nach einem Fehler ist dagegen sofort türkis, sonst sähe sie kurz falsch aus.
 - Töne (21.12.2026, Wunsch des Kindes, vom Nutzer aus zehn Vorschlägen in `entwurf/sounds/` gewählt: Marimba). Im
-  Browser erzeugt, keine Tondateien. „Richtig“ nur auf Anhieb (wie der Jubel), „falsch“ bei jedem Fehler. Schalter in
-  der Hilfe, nicht im Übungsbildschirm (dort fehlt bei 320 px und 40 Punkten der Platz). Gespeichert wird nur
+  Browser erzeugt, keine Tondateien. „Richtig“ nur auf Anhieb (wie der Jubel), „falsch“ bei jedem Fehler. Schalter am Start
+  unten als Notenknopf zwischen „Auswertung“ und „?“ (Hilfe nur noch als Symbol, Wunsch des Nutzers); eine eigene
+  Zeile machte den Start 46 px zu hoch, im Übungsbildschirm fehlt bei 320 px und 40 Punkten der Platz. Gespeichert wird nur
   `settings.stumm: true`, damit Laden alte Stände nicht verändert. Der Ton ist erst nach einem Klick erlaubt,
   darum weckt `startRound()` ihn bei „Los!“/„Nochmal“.
 - Name bleibt „Einmal-Eins-O-Mat“ („Ein-Mal-Eins-O-Mat“ wurde erwogen).
