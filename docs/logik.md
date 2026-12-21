@@ -29,7 +29,7 @@
   gelöste Aufgaben in der nächsten Runde nicht gehäuft wiederkommen. Ausnahme: Sind über 66 % der
   Felder einer Rechenart flott (gezählt am ganzen Bild, egal welche Reihen gewählt sind), gilt dort
   auch für die Auswahl `level`, damit die letzten gelben Felder bald drankommen.
-- Auswahl: ca. 35 % Fokus (die 3 langsamsten), 25 % neue (zufällig aus allen gewählten Reihen), 20 % übrige
+- Auswahl: ca. 35 % Fokus (die 3 langsamsten, nach Zeit minus Zuschlag), 25 % neue (zufällig aus allen gewählten Reihen), 20 % übrige
   langsame und mittlere, 20 % schnelle; leere Töpfe: Fokus, dann neu, dann mittel, dann schnell. Bis 21.12.2026
   füllten neue nur die Fokus-Plätze, in der Reihenfolge 2, 5, 10, 1, 3 …; in echter Nutzung kamen so viele Runden
   lang nur leichte Aufgaben. Bei den schnellen kommen lange nicht geübte eher dran, solche mit erst

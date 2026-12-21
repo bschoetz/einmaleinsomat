@@ -16,7 +16,7 @@ export function testSpeicher(code) {
       setItem(k, v) { if (!app.schreibbar) throw Error('voll'); app.inhalt[k] = String(v); },
     };
     const teile = new Function('localStorage', 'toast', `'use strict';${code}
-      data = load(); return { data, save, ersetze, vorigeStaende, empty, dayKey, gesperrt: () => readFailed, umfang: () => stateSize(data) };`)(localStorage, () => {});
+      data = load(); return { data, save, ersetze, vorigeStaende, empty, dayKey, gesperrt: () => readFailed, speichernKlemmt: () => saveFailed, umfang: () => stateSize(data) };`)(localStorage, () => {});
     return Object.assign(app, teile);
   };
   const stand = (anzahl, rest) => JSON.stringify({ v: 1, settings: { mode: 'beides', rows: [2, 5], len: 20 },
@@ -76,10 +76,18 @@ export function testSpeicher(code) {
   falsch.ersetze(JSON.parse(stand(2)));
   gleich([falsch.inhalt[STORE], falsch.inhalt[VORHER]], [stand(2), raw], 'kleinerer Stand verdrängt den aufgehobenen nicht');
   falsch.ersetze(JSON.parse(stand(9))); falsch.ersetze(falsch.empty());
-  gleich(falsch.inhalt[VORHER], stand(9), 'größerer Stand wird aufgehoben');
+  gleich(falsch.vorigeStaende().map(s => s.n).sort(), [2, 3, 5, 9], 'jeder ersetzte Stand wird aufgehoben');
   const neuanfang = starte({ [STORE]: stand(3), [BACKUP]: stand(3), [TAG]: heute, [VORHER]: stand(9) });
   neuanfang.ersetze(neuanfang.empty());
   gleich([neuanfang.inhalt[VORHER], neuanfang.inhalt[VORHER + '.klein']], [stand(9), stand(3)], 'kleinerer Stand kommt nach .vorher.klein statt verloren zu gehen');
+  // Echter Stand (300) gelöscht, etwas geübt (25), dann den falschen (900) zurückgeholt: Die 300 müssen bleiben.
+  const irrtum = starte({ [STORE]: stand(25), [VORHER]: stand(900), [VORHER + '.klein']: stand(300) });
+  irrtum.ersetze(JSON.parse(stand(900)));
+  gleich(irrtum.vorigeStaende().map(s => s.n).sort((a, b) => a - b), [25, 300, 900], 'falschen Stand zurückgeholt: keiner geht verloren');
+  irrtum.ersetze(JSON.parse(stand(300)));
+  gleich(irrtum.vorigeStaende().length, 3, 'derselbe Stand wird nicht doppelt aufgehoben');
+  for (const k of [40, 50, 60, 70]) irrtum.ersetze(JSON.parse(stand(k)));
+  gleich(irrtum.vorigeStaende().map(s => s.n).sort((a, b) => a - b), [40, 50, 60, 300, 900], 'fünf Plätze: der kleinste weicht, die größten bleiben');
   const geuebt = (n, wann) => JSON.stringify({ ...JSON.parse(stand(n)), sessions: [[wann - 9e4, wann, 88000, 20, 18, 0]] });
   const zwei = starte({ [STORE]: raw, [VORHER]: geuebt(9, 1797700000000), [VORHER + '.klein']: geuebt(3, 1797800000000) });
   gleich(zwei.vorigeStaende().map(s => [s.n, s.wann]), [[3, 1797800000000], [9, 1797700000000]], 'Vorigen Stand zurückholen: beide angeboten, der zuletzt geübte zuerst');
@@ -91,5 +99,10 @@ export function testSpeicher(code) {
   const voll = starte({ [STORE]: raw, [BACKUP]: raw, [TAG]: heute });
   voll.schreibbar = false;
   gleich([voll.ersetze(voll.empty()), voll.umfang(), voll.inhalt[STORE]], [false, 6, raw], 'gelingt das Aufheben nicht, bleibt der Stand');
+  const klemmt = starte({ [STORE]: raw });
+  klemmt.schreibbar = false; klemmt.save();
+  const waehrend = klemmt.speichernKlemmt();
+  klemmt.schreibbar = true; klemmt.save();
+  gleich([waehrend, klemmt.speichernKlemmt()], [true, false], 'gescheitertes Speichern wird gemerkt, bis es wieder klappt');
   return n;
 }

@@ -11,22 +11,24 @@ Oberste Regel: Der Spielstand darf nie kaputtgehen. Alles liegt im
 | `einmaleinsomat.sicherung` | tägliche Sicherung, Datum in `.sicherung.tag` |
 | `einmaleinsomat.sicherung.ersetzt` | Tag des letzten Imports, Zurückholens oder Löschens, bis zur nächsten Sicherung |
 | `einmaleinsomat.sicherung.alt` | die Sicherung davor |
-| `einmaleinsomat.vorher` | größter Stand, der durch Import, Zurückholen oder Löschen ersetzt wurde („Vorigen Stand zurückholen“) |
-| `einmaleinsomat.vorher.klein` | zuletzt ersetzter Stand, wenn er kleiner war als der in `.vorher`; ebenfalls über „Vorigen Stand zurückholen“ |
+| `einmaleinsomat.vorher`, `.vorher.klein`, `.vorher.3` bis `.vorher.5` | bis zu fünf Stände, die durch Import, Zurückholen oder Löschen ersetzt wurden („Vorigen Stand zurückholen“) |
 | `einmaleinsomat.unlesbar.<Länge>` | aufgehobener Stand, den die App nicht lesen konnte |
 
 - Tägliche Sicherung: beim ersten Laden und beim ersten Rundenstart des Tages.
   Ein kleinerer Stand ersetzt nie eine größere Sicherung. Ausnahme: Nach Import, Zurückholen oder
   Löschen ist er gewollt und wird ab dem nächsten Tag einmal trotzdem gesichert, sonst hätte ein
   Neuanfang lange keine Sicherung. Die größere liegt dann in `.sicherung.alt`.
-- Import, Zurückholen und Löschen laufen alle über `ersetze()`: bisherigen Stand nach `.vorher`, dann
+- Import, Zurückholen und Löschen laufen alle über `ersetze()`: bisherigen Stand aufheben, dann
   ersetzen. Gelesen wird er dafür aus dem Speicher, denn nach einem kurzen Lesefehler ist er oft wieder da.
   Gelingt das Lesen oder Aufheben nicht, wird nichts ersetzt und es kommt eine Meldung.
-- In `.vorher` verdrängt ein kleinerer Stand nie einen größeren. „Vorigen Stand zurückholen“ holt also den
-  größten aufgehobenen Stand, nicht immer den letzten. Ein kleinerer ersetzter Stand landet in `.vorher.klein`,
-  sonst wäre z. B. das Kind nach einem Neuanfang und einem Fehltipp auf „Alles löschen“ ganz weg.
-  Liegen beide bereit, fragt „Vorigen Stand zurückholen“ nach (`vorigeStaende()`): zuerst der zuletzt geübte,
-  mit Datum und Zahl der Antworten, nach „Abbrechen“ der andere.
+- Jeder ersetzte Stand kommt auf einen freien der fünf Plätze; ist er dort schon wortgleich, nicht noch einmal.
+  Sind alle voll, weicht der kleinste, der größte bleibt also immer. Die Namen haben nur noch historische Gründe: Bis
+  Build 48 gab es nur `.vorher` (größter) und `.vorher.klein`. Wer dann den falschen Stand zurückholte, überschrieb
+  damit den richtigen.
+  Liegen mehrere bereit, fragt „Vorigen Stand zurückholen“ nach (`vorigeStaende()`): zuerst der zuletzt geübte,
+  mit Datum und Zahl der Antworten, nach „Abbrechen“ der nächste.
+- Scheitert das Speichern (`saveFailed`), warnen Start und Rundenende, bis es wieder klappt. Geübt werden kann weiter:
+  Der Stand ist nur im offenen Tab, jeder nächste Speicherversuch schreibt ihn ganz. „Exportieren“ enthält ihn schon.
 - `.sicherung.alt` und `.unlesbar.<Länge>` sind in der App nicht erreichbar, nur über die Entwicklerwerkzeuge.
 - Lesefehler-Sperre: Wirft der Browser beim Lesen einen Fehler, fehlt der Stand
   oder ist er unlesbar, obwohl eine Sicherung da ist, oder lässt sich ein unlesbarer Stand nicht

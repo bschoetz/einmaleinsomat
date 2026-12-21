@@ -49,9 +49,13 @@
     <h1>Einmal-Eins-<span>O</span>-Mat</h1>
     <button id="toBild" class="blase"></button>
   </div>
-  <div id="warn" hidden>
+  <div id="warn" class="warn" hidden>
     Der Spielstand konnte gerade nicht gelesen werden. Er ist nicht gelöscht. Bitte den Browser ganz schließen und neu öffnen. Bis dahin wird nichts gespeichert.
     <button id="toDaten" class="plain">Hilft das nicht: zu den Daten</button>
+  </div>
+  <div id="saveWarn" class="warn" hidden>
+    Speichern klappt gerade nicht. Was zuletzt geübt wurde, ist beim Schließen weg. Bitte die App offen lassen und den Stand unter „Daten“ exportieren.
+    <button id="saveDaten" class="plain">Zu den Daten</button>
   </div>
   <fieldset>
     <legend>Was üben?</legend>
@@ -113,6 +117,7 @@
 
 <section id="end" class="screen" hidden>
   <h2 id="score"></h2>
+  <p id="endWarn" class="warn" hidden>Speichern klappt gerade nicht. Lass die App offen und sag einem Erwachsenen Bescheid.</p>
   <p id="endMsg"></p>
   <p id="endMore"></p>
   <div id="bildArt">

@@ -32,6 +32,8 @@
   Runde wie ✕ (Gelöstes ist gespeichert). Erst vom Start aus verlässt sie die App.
 - Rote Warnung am Start: Der Spielstand ist gerade nicht lesbar. „Los!“, „Exportieren“ und „Alles löschen“ sind dann
   gesperrt, ein Knopf führt zu „Daten“ in der Auswertung (siehe [Spielstand](spielstand.md)).
+- Rote Warnung „Speichern klappt gerade nicht“ am Start und am Rundenende: Üben geht weiter, das Geübte ist aber nur in der
+  offenen App. Exportieren hilft; klappt das Speichern wieder, verschwindet sie.
 - Rundenende: wie viele richtig, ein Satz zum Fortschritt und das Einmaleins-Bild.
 - Einmaleins-Bild (fürs Kind; am Rundenende oder am Start per Tipp auf die
   Sprechblase des Schnabeltiers bzw. den ganzen Kopf):
@@ -53,7 +55,7 @@
   - Tagesverlauf: die letzten 7 Tage mit Aufgaben, Anteil richtig, mittlerer Zeit, Übungsdauer.
     Beide Listen wachsen mit „Mehr anzeigen“.
   - Daten: Exportieren, Importieren, Sicherung zurückholen, Vorigen Stand zurückholen (der Stand von vor
-    Import, Zurückholen oder Löschen; erst dann sichtbar; bei zwei aufgehobenen Ständen fragt es nach, welcher), Alles löschen.
+    Import, Zurückholen oder Löschen; erst dann sichtbar; bei mehreren aufgehobenen Ständen, höchstens fünf, fragt es nach, welcher), Alles löschen.
 - „Hilfe“ (am Start der Knopf „?“ unten rechts): oben fürs Kind, ohne Sekunden; darunter
   aufklappbar für Eltern mit den Regeln der Wertung. Wer Grenzen oder Regeln in
   `logik.js` ändert, muss die Texte in `src/hilfe.html` mitziehen.

@@ -16,6 +16,7 @@ function showBild(runde) {
   const [satz, zusatz] = runde ? fazit(runde.bilanz, runde.len, data.units) : ['', 'leer: noch nicht dran · halb: fast flott · ✓ flott'];
   $('endMsg').textContent = satz;
   $('endMore').textContent = zusatz;
+  $('endWarn').hidden = !saveFailed;
   $('again').hidden = !runde;
   renderBild();
   show('end');

@@ -29,7 +29,7 @@ const html = roh.replace(MARKE, stempel);
 writeFileSync(neu, html);
 
 function open(query, ...mehr) {
-  const r = spawnSync('chromium', ['--headless', '--enable-logging=stderr', '--dump-dom', ...mehr, neu + query], { encoding: 'utf8', timeout: 60000 });
+  const r = spawnSync('chromium', ['--headless', '--mute-audio', '--enable-logging=stderr', '--dump-dom', ...mehr, neu + query], { encoding: 'utf8', timeout: 60000 });
   if (r.error) throw r.error;
   return { dom: r.stdout, errors: r.stderr.split('\n').filter(l => l.includes('Uncaught')) };
 }

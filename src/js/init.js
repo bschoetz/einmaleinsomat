@@ -39,7 +39,7 @@ function init() {
     const b = e.target.closest('button'); if (b) tippBild(b);
   });
   $('toStats').addEventListener('click', openStats);
-  $('toDaten').addEventListener('click', () => { openStats(); $('daten').scrollIntoView(); });
+  for (const id of ['toDaten', 'saveDaten']) $(id).addEventListener('click', () => { openStats(); $('daten').scrollIntoView(); });
   $('back').addEventListener('click', () => show('start'));
   $('toHelp').addEventListener('click', () => { show('help'); $('help').scrollTop = 0; });
   $('ton').addEventListener('click', () => {
@@ -101,7 +101,6 @@ function init() {
   $('kind').addEventListener('click', e => {
     const b = e.target.closest('button'); if (!b) return;
     statKind = b.dataset.kind; selKey = null;
-    $('detail').innerHTML = '<span class="muted">Tippe auf ein Feld für Details.</span>';
     renderStats();
   });
   $('grid').addEventListener('click', e => {
@@ -110,6 +109,7 @@ function init() {
     $('detail').scrollIntoView({ block: 'nearest' });
   });
   const ersetzeStand = v => {
+    v.settings.mode = 'beides'; // wie beim Laden
     if (!ersetze(v)) return alert('Nichts geändert: Der bisherige Stand ließ sich nicht aufheben. Bitte den Browser ganz schließen und neu öffnen.');
     selKey = null; renderStart(); renderStats();
   };
@@ -139,10 +139,10 @@ function init() {
   $('undo').addEventListener('click', () => {
     const staende = vorigeStaende();
     if (!staende.length) return alert('Der vorige Stand ist nicht lesbar.');
-    // Zwei aufgehobene Stände (größter und kleinerer): nacheinander anbieten, der zuletzt geübte zuerst.
+    // Mehrere aufgehobene Stände: nacheinander anbieten, der zuletzt geübte zuerst.
     for (const [i, s] of staende.entries()) {
       const wann = s.wann ? `zuletzt geübt am ${ddmm(s.wann)}` : 'ohne Übungen';
-      const weiter = i < staende.length - 1 ? ' „Abbrechen“ zeigt den anderen aufgehobenen Stand.' : '';
+      const weiter = i < staende.length - 1 ? ' „Abbrechen“ zeigt den nächsten aufgehobenen Stand.' : '';
       if (confirm(`Stand ${wann}, ${s.n} Antworten, wieder einsetzen? Er ersetzt den aktuellen.${weiter}`)) return ersetzeStand(s.v);
     }
   });

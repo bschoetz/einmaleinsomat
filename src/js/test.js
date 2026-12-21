@@ -64,6 +64,11 @@ function runTests() {
   ok(!repeat, 'keine Wiederholung in den letzten 2');
   // 35 % Fokus, dazu die 25 % für Neues, weil es hier nichts Neues gibt.
   ok(hits / 10000 > 0.54 && hits / 10000 < 0.66, `Fokus-Anteil ~60 % ohne neue Aufgaben (ist ${(hits / 100).toFixed(1)} %)`);
+  // t:7 liegt 3,5 s über seiner Grenze, die anderen mit längeren Zeiten höchstens 2 s.
+  const tl = { 't:24': rec([10100]), 't:36': rec([11000]), 't:60': rec([12500]), 't:40': rec([12000]), 't:7': rec([9500]) }, tz = {};
+  rnd = seeded(21);
+  for (let i = 0; i < 2000; i++) { const k = pick(tl, Object.keys(tl), [], rnd, 0); tz[k] = (tz[k] || 0) + 1; }
+  ok(Math.min(tz['t:7'], tz['t:40'], tz['t:60']) > 1.5 * Math.max(tz['t:24'], tz['t:36']), `Fokus: langsamste nach Abzug des Zuschlags (${JSON.stringify(tz)})`);
   // Alle vier Töpfe gefüllt: legt 35 % Fokus und 25 % neu fest, nicht nur ihre Summe.
   const vier = { ...units }; for (const k of pool.slice(0, 10)) delete vier[k];
   rnd = seeded(7); let fok = 0, nNeu = 0;

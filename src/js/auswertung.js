@@ -10,7 +10,7 @@ function renderStats() {
       `<tr${s[5] ? ' class="abort"' : ''}><td>${ddmm(s[0])} ${hhmm(s[0])}–${hhmm(s[1])}${s[5] ? ' <small>abgebr.</small>' : ''}</td><td>${mmss(s[2])}</td><td>${s[3]}</td><td>${s[4]}</td></tr>`
     ).join('')}</tbody></table>` : '<p class="muted">Noch keine Übungsrunden.</p>';
   $('more').hidden = sessShown >= G.length;
-  for (const [id, k] of [['restore', BACKUP], ['undo', STORE + '.vorher']]) {
+  for (const [id, k] of [['restore', BACKUP], ['undo', VORHER[0]]]) {
     $(id).hidden = true;
     try { $(id).hidden = !localStorage.getItem(k); } catch {}
   }
@@ -53,7 +53,7 @@ function renderStats() {
 }
 function openStats() { sessShown = 5; daysShown = 7; renderStats(); show('stats'); $('stats').scrollTop = 0; }
 function renderDetail() {
-  if (!selKey) return;
+  if (!selKey) { $('detail').innerHTML = '<span class="muted">Tippe auf ein Feld für Details.</span>'; return; }
   const k = selKey, u = data.units[k], lv = level(k, u), v = value(u);
   const when = u?.last ? new Date(u.last).toLocaleString('de-DE', { dateStyle: 'medium', timeStyle: 'short' }) : 'nie';
   $('detail').innerHTML = `<h3>${solved(k)} <span class="pill lv-${lv}">${LV_SYM[lv]} ${lv}</span></h3>

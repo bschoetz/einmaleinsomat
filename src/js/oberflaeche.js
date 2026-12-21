@@ -23,6 +23,7 @@ function toast(msg) {
 
 function renderStart() {
   $('warn').hidden = !readFailed;
+  $('saveWarn').hidden = !saveFailed;
   $('go').disabled = $('export').disabled = $('wipe').disabled = readFailed; // der Export wäre leer und sähe aus wie eine Sicherung
   $('toBild').innerHTML = startText(data.units).replace(/^\d+ Aufgaben?/, '<b>$&</b>');
   for (const b of $('mode').children) b.setAttribute('aria-pressed', b.dataset.mode === data.settings.mode);

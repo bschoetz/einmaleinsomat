@@ -35,6 +35,7 @@ die passende Seite lesen und danach mitpflegen. Die `README.md` ist nur die kurz
   dem echten Spielstand und darf den `localStorage` nie anfassen.
 - Nach Änderungen an Oberfläche oder Abläufen nach dem Build: `node entwurf/pruefung/pruefen.mjs` (nur lokal, nicht im Repo;
   erwartet „N Prüfungen ok“, rund 15 s, Chromium und Firefox, 360×640 und 320×560). Neue Abläufe dort ergänzen.
+  Tests immer stumm (Wunsch des Nutzers): `pruefen.mjs` und `build.mjs` sind es, eigene Skripte ebenso starten.
   `… pruefen.mjs fotos` nimmt `bilder/` neu auf, danach ansehen. Schlägt etwas nur manchmal fehl, die Ursache suchen.
   Nach Änderungen an Pausenregel, `schedule` oder `pick`: `node entwurf/pruefung/verlernt.mjs` (nur lokal) simuliert, ob eine
   verlernte Aufgabe wieder zurückfällt; mit Commit als Argument gegen einen alten Stand.
@@ -75,7 +76,7 @@ Dateiliste in `docs/entwicklung.md`, Abschnitt „Dateien“.
     `isPrim`, `activeMs`, `groupSessions`, `practiceSums`, `validate`, `parseStored`;
     fürs Bild `felder`, `flottAlle`, `bilanz`, `neueReihen`, `fazit`, `damals`, `startText`.
   - **Speicher** (`speicher.js`): `load`, `save`, `backupDaily`, `ersetze` (einziger Weg, den ganzen Stand auszutauschen), `stateSize`, Schalter
-    `readFailed` (Schlüssel-Tabelle in `docs/spielstand.md`).
+    `readFailed`, `saveFailed` (Schlüssel-Tabelle in `docs/spielstand.md`).
   - **Oberfläche:** `oberflaeche.js`: `show`, `toast`, `renderStart`; `tier.js`: `zeigeTier` (reine Zierde, ändert nie Wertung oder Daten); `klang.js`: `klangWecken`, `spieleKlang` (ebenso Zierde); `runde.js`: `startRound` → `ask` → `key`/`tkey` → `judge` →
     `complete` → `finish`, `falscheEingabe` (rot stehen lassen); `bild.js`: `showBild`, `renderBild`, `tippBild`; `auswertung.js`: `openStats`, `renderStats`, `renderDetail`;
     `init.js`: `init` hängt alle Listener an.
@@ -106,9 +107,8 @@ Dateiliste in `docs/entwicklung.md`, Abschnitt „Dateien“.
   des Nutzers): Bei einem langsam rechnenden Kind zählte sonst nie etwas.
 - Die Wiederholung nach einer verworfenen Zeit zählt in derselben Runde immer, außer die App war im Hintergrund
   (19.12.2026, vom Nutzer bestätigt): sonst blieben verlernte Aufgaben für immer flott.
-- `.vorher` behält den größten Stand, nicht den letzten (19.12.2026, vom Nutzer bestätigt, siehe `docs/spielstand.md`);
-  ein kleinerer ersetzter Stand kommt nach `.vorher.klein` (Fable-Review 21.12.2026). Liegen beide bereit, bietet
-  „Vorigen Stand zurückholen“ beide nacheinander an, der zuletzt geübte zuerst (21.12.2026, vom Nutzer gewünscht).
+- Ersetzte Stände liegen auf fünf Plätzen (`VORHER` in `speicher.js`), sind alle voll, weicht der kleinste (21.12.2026,
+  siehe `docs/spielstand.md`). „Vorigen Stand zurückholen“ bietet alle nacheinander an, der zuletzt geübte zuerst.
 - Über 66 % flotte Felder einer Rechenart: `pick()` nimmt dort `level` statt `tempo` (19.12.2026, Vorgabe
   des Nutzers: die letzten gelben Felder kamen kaum noch dran).
 - Zurück-Geste (19.12.2026, vom Nutzer gewählt): beendet die Runde wie ✕, ohne Rückfrage. `show()` hält
@@ -180,6 +180,8 @@ Dateiliste in `docs/entwicklung.md`, Abschnitt „Dateien“.
   „Sicherung zurückholen“ konnte einige Tage nach dem Löschen den alten Stand endgültig überschreiben.
 - 21.12.2026, Fable-Review von `93c64b4`, `2525ec3`, `0c8388c`: ein Befund am Spielstand (kleinerer Stand ging beim
   Ersetzen verloren), behoben; Töne, Notenknopf, Tippsperre unauffällig.
+- 21.12.2026, Review der ganzen App durch Opus 5.6: fünf Befunde, alle behoben. Der schwerste: Falschen Stand zurückholen
+  überschrieb den richtigen in `.vorher.klein`. Dazu gescheitertes Speichern kaum sichtbar, „Mal“ nach dem Löschen.
 
 ## Offen / nie geprüft
 

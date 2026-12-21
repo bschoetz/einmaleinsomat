@@ -90,7 +90,7 @@ function pick(units, pool, recent, rnd, now) {
   const fehlerFlott = k => units[k]?.times.includes(15000) && value(units[k]) < 3000 + tol(k);
   const lv = k => { const l = (fast.includes(k[0]) ? level : tempo)(k, units[k]); return l === 'mittel' && fehlerFlott(k) ? 'schnell' : l; };
   const slow = pool.filter(k => lv(k) === 'langsam' || lv(k) === 'mittel')
-    .sort((x, y) => value(units[y]) - value(units[x]));
+    .sort((x, y) => value(units[y]) - tol(y) - value(units[x]) + tol(x)); // ohne Zuschlag wie „Hier hapert's“, sonst stünden Zahlen mit vielen Teilern immer vorn
   const fresh = pool.filter(k => lv(k) === 'neu');
   // Nur "langsam" belegt Fokus-Plätze: dauerhaft mittlere Aufgaben würden sonst den Fokus für immer belegen.
   const focus = slow.filter(k => lv(k) === 'langsam').slice(0, 3);
