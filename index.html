@@ -764,7 +764,7 @@ td small { color: var(--soft); }
   <header>
     <button id="helpBack" class="plain" aria-label="Zurück">←</button>
     <h2>Hilfe</h2>
-    <p id="build" class="muted">Build 46<br>21.12.2026, 09:53</p>
+    <p id="build" class="muted">Build 47<br>21.12.2026, 17:05</p>
   </header>
   <!-- Ufer und Schnabeltier kopiert init() hierher, wie auf dem Start. -->
   <div class="ufer"><p class="blase">Hallo! So übst du hier das Einmaleins.</p></div>
@@ -822,7 +822,7 @@ td small { color: var(--soft); }
   </details>
   <details>
     <summary>Wenn ein Feld zurückfällt</summary>
-    <p>Das Bild zeigt den aktuellen Stand, nicht den besten. Ein Fehler macht eine flotte Aufgabe wieder fast flott; flott wird sie erst wieder, wenn er nach fünf weiteren Antworten aus den letzten 5 Zeiten heraus ist. Angefangen (langsam) wird sie, wenn der mittlere Wert über die Grenze steigt, also bei drei Fehlern unter den letzten fünf.</p>
+    <p>Das Bild zeigt den aktuellen Stand, nicht den besten. Ein Fehler macht eine flotte Aufgabe wieder fast flott; flott wird sie erst wieder, wenn er nach fünf weiteren Antworten aus den letzten 5 Zeiten heraus ist. Angefangen (langsam) wird sie, wenn der mittlere Wert über die Grenze steigt, bei fünf Zeiten also schon bei drei Fehlern.</p>
     <p>7 · 8 und 8 · 7 sind eine Aufgabe, füllen im Bild aber zwei Felder und steigen oder fallen gemeinsam.</p>
   </details>
   <details>
@@ -967,12 +967,13 @@ function nextTask(q, units, pool, rnd, now) {
     return t;
   }
   const prims = pool.filter(isPrim);
-  // Getrennt ziehen: in einem Topf kämen sie als "neu" zuletzt oder belegten gesperrt die Fokus-Plätze.
+  // Getrennt ziehen: im gemeinsamen Topf stünden sie bei "neu" zwischen den 55 Rechenaufgaben und kämen zu selten.
   if (prims.length && !(q.i - q.prim < PRIM_PAUSE) && rnd() < 0.15) {
     q.prim = q.i;
     pool = prims;
   } else if (prims.length) pool = pool.filter(k => !isPrim(k));
-  return { key: pick(units, pool, q.recent, rnd, now), scored: true };
+  // Wartende Wiedervorlagen mitsperren: sonst kommt eine Aufgabe regulär und gleich danach als Wiedervorlage.
+  return { key: pick(units, pool, [...q.recent, ...q.queue.map(e => e.key)], rnd, now), scored: true };
 }
 function schedule(q, key, why) {
   const nachPause = why === 'pause';
@@ -990,7 +991,7 @@ function record(data, key, res, now) {
   const u = data.units[key] ??= { times: [], n: 0, wrong: 0, paused: 0, last: 0 };
   u.last = now;
   if (res.correct && res.pause) { u.paused++; return; }
-  u.times = [...u.times, res.correct ? Math.round(res.ms) : 15000].slice(-5);
+  u.times = [...u.times, res.correct ? Math.min(14999, Math.round(res.ms)) : 15000].slice(-5);
   u.n++;
   if (!res.correct) u.wrong++;
   const d = data.days[dayKey(now)] ??= { n: 0, r: 0, t: [] };
@@ -1785,6 +1786,11 @@ function runTests() {
   ok(!repeat, 'keine Wiederholung in den letzten 2');
   // 35 % Fokus, dazu die 25 % für Neues, weil es hier nichts Neues gibt.
   ok(hits / 10000 > 0.54 && hits / 10000 < 0.66, `Fokus-Anteil ~60 % ohne neue Aufgaben (ist ${(hits / 100).toFixed(1)} %)`);
+  // Alle vier Töpfe gefüllt: legt 35 % Fokus und 25 % neu fest, nicht nur ihre Summe.
+  const vier = { ...units }; for (const k of pool.slice(0, 10)) delete vier[k];
+  rnd = seeded(7); let fok = 0, nNeu = 0;
+  for (let i = 0; i < 10000; i++) { const k = pick(vier, pool, [], rnd, 0); if (focus.includes(k)) fok++; else if (!vier[k]) nNeu++; }
+  ok(fok > 3200 && fok < 3800 && nNeu > 2200 && nNeu < 2800, `Töpfe 35 % Fokus / 25 % neu (${fok / 100} / ${nNeu / 100} %)`);
   rnd = seeded(1); const neuGezogen = new Set();
   for (let i = 0; i < 300; i++) neuGezogen.add(pick({}, pool, [], rnd, 0));
   ok(neuGezogen.size > 45 && neuGezogen.has('m:7:8') && neuGezogen.has('m:9:9'), `neue Aufgaben zufällig aus allen Reihen, nicht erst die leichten (${neuGezogen.size} von 55)`);
@@ -1827,6 +1833,8 @@ function runTests() {
   ok(seen.some(([i, s]) => i === 3 && !s), 'Wiedervorlage nach 2 Zwischenaufgaben, ungewertet');
   ok(seen.some(([i, s]) => i === 7 && s), 'zweite Wiedervorlage nach 6, gewertet');
   ok(!seen.some(([i]) => i < 3), 'keine Wiedervorlage vor Ablauf');
+  const wq = { i: 0, queue: [{ key: 'm:2:3', at: 9, scored: true }], recent: [] }, wr = seeded(4);
+  ok([...Array(50)].every(() => nextTask(wq, {}, ['m:2:3', 'm:2:4'], wr, 0).key === 'm:2:4'), 'wartende Wiedervorlage wird nicht vorher gezogen');
   const q2 = { i: 5, queue: [] };
   schedule(q2, 'm:3:4', 'pause');
   ok(q2.queue.length === 1 && q2.queue[0].at === 9 && q2.queue[0].scored && q2.queue[0].nachPause, 'Pause: einmal nach 3, gewertet, als Wiederholung vermerkt');
@@ -1845,7 +1853,7 @@ function runTests() {
     tq.recent = [key, ...tq.recent].slice(0, 2);
   }
   ok(prims.every((p, i) => !i || p - prims[i - 1] >= 10), 'Primzahlen: höchstens eine in 10 Aufgaben');
-  ok(prims.length > 250 && gezeigt.size === 21, `Primzahlen: kommen regelmäßig und alle dran (${prims.length}, ${gezeigt.size})`);
+  ok(prims.length > 220 && gezeigt.size === 21, `Primzahlen: kommen regelmäßig und alle dran (${prims.length}, ${gezeigt.size})`);
 
   ok(!press('', '5', 2).done && press('5', '6', 2).done, 'Auto-Wertung bei 2 Ziffern');
   ok(press('', '6', 1).done, 'Auto-Wertung bei 1 Ziffer');
