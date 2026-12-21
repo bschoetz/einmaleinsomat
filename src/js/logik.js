@@ -86,7 +86,9 @@ function pick(units, pool, recent, rnd, now) {
   // tempo statt level: sonst kämen die einmal schnell gelösten Aufgaben in der nächsten Runde gehäuft wieder.
   // Sind über 66 % der Felder einer Rechenart flott, gilt dort doch level: Sonst gingen die letzten gelben zwischen den schnellen unter.
   const flott = flottAlle(units), fast = ['m', 'd', 't'].filter((kind, i) => flott[i] > 0.66 * felder(kind).length);
-  const lv = k => (fast.includes(k[0]) ? level : tempo)(k, units[k]);
+  // Schnell, aber ein Fehler im Fenster: in "mittel" wäre sie allein, wenn sonst alles flott ist, und käme jede dritte Aufgabe.
+  const fehlerFlott = k => units[k]?.times.includes(15000) && value(units[k]) < 3000 + tol(k);
+  const lv = k => { const l = (fast.includes(k[0]) ? level : tempo)(k, units[k]); return l === 'mittel' && fehlerFlott(k) ? 'schnell' : l; };
   const slow = pool.filter(k => lv(k) === 'langsam' || lv(k) === 'mittel')
     .sort((x, y) => value(units[y]) - value(units[x]));
   const fresh = pool.filter(k => lv(k) === 'neu');
@@ -103,8 +105,9 @@ function pick(units, pool, recent, rnd, now) {
   const name = [first, 'fokus', 'neu', 'mittel', 'schnell'].find(n => pots[n].length);
   const pot = pots[name];
   if (name !== 'schnell') return pot[Math.floor(rnd() * pot.length)];
-  // Lange nicht geübte kommen eher dran, und solche mit erst einer Zeit viermal so oft: Ihnen fehlt die zweite bis flott.
-  const w = pot.map(k => (units[k].times.length < 2 ? 4 : 1) * (1 + Math.max(0, now - (units[k].last || 0)) / 864e5));
+  // Lange nicht geübte kommen eher dran, solche mit erst einer Zeit oder einem Fehler im Fenster viermal so oft:
+  // Ihnen fehlen noch Zeiten bis flott.
+  const w = pot.map(k => (units[k].times.length < 2 || fehlerFlott(k) ? 4 : 1) * (1 + Math.max(0, now - (units[k].last || 0)) / 864e5));
   let x = rnd() * w.reduce((s, v) => s + v, 0);
   for (let i = 0; i < pot.length; i++) if ((x -= w[i]) < 0) return pot[i];
   return pot[pot.length - 1];

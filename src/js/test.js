@@ -85,6 +85,10 @@ function runTests() {
   const zwei = { 'm:2:2': einmal(1000), 'm:1:2': rec([1000, 1000]) };
   let offen = 0;
   for (let i = 0; i < 1000; i++) if (pick(zwei, Object.keys(zwei), [], rnd, 0) === 'm:2:2') offen++;
+  const vertippt = { ...Object.fromEntries(pool.map(k => [k, rec([1000, 1000, 1000, 1000, 1000])])), 'm:4:6': rec([1000, 1000, 15000, 1000, 1000]) };
+  rnd = seeded(13); let vt = 0;
+  for (let i = 0; i < 2000; i++) if (pick(vertippt, pool, [], rnd, 0) === 'm:4:6') vt++;
+  ok(level('m:4:6', vertippt['m:4:6']) === 'mittel' && vt > 80 && vt < 200, `ein Vertipper bei sonst flott: vierfach, nicht Dauerwiederholung (${vt}/2000, erwartet ~140)`);
   ok(offen > 740 && offen < 860, `schnelle mit erst einer Zeit kommen viermal so oft (${offen}/1000, erwartet ~800)`);
   // Nur 1 · 3 fehlt die zweite Zeit. 66 Felder (6 Quadrate, 30 Paare) reichen noch nicht, 68 schon.
   const anteil = flotte => {

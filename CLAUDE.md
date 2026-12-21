@@ -100,6 +100,8 @@ Dateiliste in `docs/entwicklung.md`, Abschnitt „Dateien“.
   (simuliert, Kind kann alles: mit `level` rund 41 % Wiederholung, mit `tempo` unverändert rund 30 %).
   Im Topf „schnell“ zählen Aufgaben mit erst einer Zeit vierfach, sonst wächst das Bild zu langsam
   (Review-Befund; Beides nach 20 Runden 185 statt 148 Felder, Wiederholung nicht höher).
+  Ebenso schnelle mit einem Fehler im Fenster: Sie zählen für die Auswahl als schnell (Bild: fast flott). Sonst kam ein
+  einzelner Vertipper bei sonst flottem Bild etwa jede dritte Aufgabe (Fable-Review 21.12.2026, Vorgabe des Nutzers).
 - Pausengrenze bei neuen Aufgaben 60 s statt 20 s, und nur die erste lange Zeit wird verworfen (19.12.2026, Vorgabe
   des Nutzers): Bei einem langsam rechnenden Kind zählte sonst nie etwas.
 - Die Wiederholung nach einer verworfenen Zeit zählt in derselben Runde immer, außer die App war im Hintergrund
